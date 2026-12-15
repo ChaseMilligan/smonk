@@ -795,5 +795,48 @@ board.addEventListener('toggle', (event) => {
   else openPanels.delete(panel.dataset.panel);
 }, true);
 
+function renderClan(clan) {
+  const root = document.querySelector('#clan');
+  if (!root || !clan || !clan.name) return;
+  const tiles = [
+    ['Clan level', String(clan.level)],
+    ['Rank', '#' + formatNumber(clan.rank) + ' / ' + formatNumber(clan.clans)],
+    ['Members', formatNumber(clan.members)],
+    ['Average level', String(clan.averageLevel)],
+    ['Highest level', formatNumber(clan.highestLevel)],
+    ['Career XP', formatNumber(clan.careerXp)],
+    ['This week', '+' + clan.weekXp],
+    ['To level ' + clan.nextLevel, clan.xpToNext + ' XP'],
+  ].map(([label, value]) => {
+    return '<div class="clan-stat"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>';
+  }).join('');
+  const since = clan.since || '';
+  root.hidden = false;
+  root.innerHTML = ''
+    + '<div class="clan-head"><div><p class="clan-kicker">[' + esc(clan.tag) + ']</p>'
+    + '<h2><a href="' + esc(safeUrl(clan.url)) + '">' + esc(clan.name) + '</a></h2>'
+    + '<p class="clan-about">' + esc(clan.about || '') + '</p></div>'
+    + '<p class="clan-meta">' + esc(clan.region || '') + (clan.language ? ' · ' + esc(clan.language) : '')
+    + (since ? ' · since ' + esc(since) : '') + '</p></div>'
+    + '<div class="clan-stats">' + tiles + '</div>'
+    + '<div class="clan-challenge"><p><strong>' + esc(clan.challenge || 'Weekly challenge') + '</strong> · '
+    + esc(String(clan.challengeDone)) + ' / ' + esc(String(clan.challengeGoal))
+    + ' · +' + esc(clan.challengeReward) + ' clan XP</p>'
+    + '<p>' + esc(clan.recruitingNote || clan.recruiting || '') + '</p></div>';
+}
+
+async function loadClan() {
+  const root = document.querySelector('#clan');
+  if (!root) return;
+  try {
+    const response = await fetch('clan.json', { cache: 'no-store' });
+    if (!response.ok) return;
+    renderClan(await response.json());
+  } catch {
+    root.hidden = true;
+  }
+}
+
+loadClan();
 loadSnapshot();
 setInterval(loadSnapshot, POLL_MS);
