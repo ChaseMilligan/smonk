@@ -23,49 +23,40 @@
   "recruiting": "Invite only",
   "recruitingNote": "Invite only — ask a member for the invite link.",
   "about": "SMONK ON TOP. KINGS OF THE HOG.",
-  "fetchedAt": "2026-12-15T20:24:32.419Z",
+  "fetchedAt": "2026-12-15T20:30:41.133Z",
   "source": "WARDOGS Tracker",
   "sourceUrl": "https://wardogstracker.gg/clan/cmxk6s4dyeswkqwnhel1yvzns",
   "place": {
-    "rank": 16,
+    "rank": 58,
     "tag": "SMNK",
     "name": "SMONK ONE WEED",
     "url": "https://wardogstracker.gg/clan/cmxk6s4dyeswkqwnhel1yvzns",
-    "averageLevel": "106.2",
     "level": 2,
+    "clanXp": "425,650",
+    "averageLevel": "106.2",
     "members": 5,
-    "weekXp": "425,650",
-    "movement": {
-      "direction": "flat",
-      "places": 0
-    }
+    "weekXp": "425,650"
   },
   "ahead": {
-    "rank": 15,
-    "tag": "84TH",
-    "name": "The 84th Wardogs Community",
-    "url": "https://wardogstracker.gg/clan/84wardogs",
-    "averageLevel": "106.3",
-    "level": 8,
-    "members": 8,
-    "weekXp": "944,845",
-    "movement": {
-      "direction": "up",
-      "places": 2
-    }
+    "rank": 57,
+    "tag": "KFC",
+    "name": "Kian is Fat",
+    "url": "https://wardogstracker.gg/clan/cmvvf1by704d06m09q24d1njp",
+    "level": 2,
+    "clanXp": "467,581",
+    "averageLevel": "36",
+    "members": 2,
+    "weekXp": "—"
   },
   "behind": {
-    "rank": 17,
-    "tag": "EXE",
-    "name": ".exe",
-    "url": "https://wardogstracker.gg/clan/cmwumuah81abhqwnhrbqofyxb",
-    "averageLevel": "105",
-    "level": 4,
-    "members": 2,
-    "weekXp": "—",
-    "movement": {
-      "direction": "down",
-      "places": 2
-    }
+    "rank": 59,
+    "tag": "BTEC",
+    "name": "BTEC",
+    "url": "https://wardogstracker.gg/clan/cmv5dyveo000ws55hk285vn7g",
+    "level": 2,
+    "clanXp": "303,135",
+    "averageLevel": "—",
+    "members": 11,
+    "weekXp": "—"
   }
 }

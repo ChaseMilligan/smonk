@@ -777,21 +777,16 @@ function renderClan(clan) {
     + '<p class="clan-note">' + esc(clan.recruitingNote || clan.recruiting || '') + '</p>';
 }
 
-function standingMove(movement) {
-  if (!movement || movement.direction === 'flat' || !movement.places) return '';
-  const label = movement.direction === 'up' ? 'up ' : 'down ';
-  return '<i class="move move-' + movement.direction + '">' + label + esc(String(movement.places)) + '</i>';
-}
-
 function standingRow(entry, ours) {
   if (!entry || !entry.name) return '';
   const tag = entry.tag ? '[' + entry.tag + '] ' : '';
-  const week = entry.weekXp && entry.weekXp !== '—' ? '+' + entry.weekXp : '—';
+  const details = [entry.clanXp + ' XP', entry.members + ' members'];
+  if (entry.averageLevel && entry.averageLevel !== '—') details.push('avg ' + entry.averageLevel);
   return '<li class="' + (ours ? 'us' : '') + '"><a href="' + esc(safeUrl(entry.url)) + '">'
-    + '<b class="standing-rank">#' + esc(String(entry.rank)) + standingMove(entry.movement) + '</b>'
+    + '<b class="standing-rank">#' + esc(String(entry.rank)) + '</b>'
     + '<span class="standing-name"><strong>' + esc(tag + entry.name) + '</strong>'
-    + '<em>Lvl ' + esc(String(entry.level)) + ' · ' + esc(String(entry.members)) + ' members · ' + esc(week) + ' this week</em></span>'
-    + '<span class="standing-avg"><small>Avg</small>' + esc(String(entry.averageLevel)) + '</span>'
+    + '<em>' + esc(details.join(' · ')) + '</em></span>'
+    + '<span class="standing-avg"><small>Level</small>' + esc(String(entry.level)) + '</span>'
     + '</a></li>';
 }
 
@@ -803,6 +798,7 @@ function renderStandings(clan) {
   ].join('');
   if (!clan.place || !rows) return '';
   return '<section class="standings"><p class="clan-kicker">Around us</p>'
+    + '<p class="standings-note">By clan level</p>'
     + '<ol>' + rows + '</ol></section>';
 }
 

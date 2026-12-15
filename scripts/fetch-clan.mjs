@@ -89,70 +89,75 @@ function parseClan(html) {
   };
 }
 
-function stripTags(value) {
-  return decode(value)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function parseMovement(cell) {
-  const title = decode((cell.match(/title="([^"]*)"/) || [])[1] || '');
-  const up = title.match(/Up (\d+)/);
-  const down = title.match(/Down (\d+)/);
-  if (up) return { direction: 'up', places: Number(up[1]) };
-  if (down) return { direction: 'down', places: Number(down[1]) };
-  return { direction: 'flat', places: 0 };
-}
-
-function parseBoard(html) {
-  const start = html.indexOf('<table');
-  const end = html.indexOf('</table>', start);
-  if (start < 0 || end < 0) throw new Error('Clan leaderboard layout changed.');
-  const rows = html.slice(start, end).split('<tr').slice(1);
-  const clans = [];
-  for (const row of rows) {
-    const cells = [...row.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((match) => match[1]);
-    if (cells.length < 7) continue;
-    const link = cells[1].match(/href="\/clan\/([^"]+)"/);
-    const rank = Number((cells[0].match(/text-ink-dim">(\d+)</) || [])[1]);
-    if (!link || !rank) continue;
-    const tagSpan = cells[1].match(/font-mono[\s\S]*?>([\s\S]*?)<\/span>/);
-    const names = [...cells[1].matchAll(/<span class="truncate[^"]*">([\s\S]*?)<\/span>/g)];
-    const week = stripTags(cells[6]).replace(/^\+/, '');
-    clans.push({
-      rank,
-      tag: tagSpan ? stripTags(tagSpan[1]).replace(/^\[|\]$/g, '') : '',
-      name: names.length ? stripTags(names[0][1]) : stripTags(cells[1]),
-      url: 'https://wardogstracker.gg/clan/' + link[1],
-      averageLevel: stripTags(cells[2]),
-      level: Number(stripTags(cells[3])),
-      members: Number(stripTags(cells[5])),
-      weekXp: week || '—',
-      movement: parseMovement(cells[0]),
-    });
+function extractEscapedValue(html, marker) {
+  const at = html.indexOf(marker);
+  if (at < 0) throw new Error('Clan leaderboard payload changed.');
+  const chunk = html.slice(at, at + 150000).replace(/\\"/g, '"');
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < chunk.length; i += 1) {
+    const ch = chunk[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      continue;
+    }
+    if (ch === '{' || ch === '[') depth += 1;
+    else if (ch === '}' || ch === ']') {
+      depth -= 1;
+      if (depth === 0) return JSON.parse(chunk.slice(0, i + 1));
+    }
   }
-  if (!clans.length) throw new Error('Clan leaderboard had no rows.');
-  return clans;
+  throw new Error('Clan leaderboard payload changed.');
+}
+
+function formatCount(value) {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function boardEntry(row, rank, weekXp) {
+  return {
+    rank,
+    tag: row.tag || '',
+    name: row.name,
+    url: 'https://wardogstracker.gg/clan/' + (row.slug || row.id),
+    level: row.clanLevel,
+    clanXp: formatCount(row.clanXp),
+    averageLevel: row.avgLevel == null ? '—' : String(row.avgLevel),
+    members: row.members,
+    weekXp: weekXp == null ? '—' : formatCount(weekXp),
+  };
 }
 
 function attachNeighbors(clan, html) {
-  const board = parseBoard(html);
-  const index = board.findIndex((row) => row.url.endsWith('/' + CLAN_SLUG));
-  const total = html.match(/(\d+)\s*clans/);
-  if (total) clan.clans = Number(total[1]);
+  const payload = extractEscapedValue(html, '{\\"season\\":null,\\"rows\\":');
+  const rows = payload.rows;
+  if (!Array.isArray(rows) || !rows.length) throw new Error('Clan leaderboard had no rows.');
+  const week = payload.past && payload.past.week ? payload.past.week : {};
+  const ranked = rows.slice().sort((a, b) => {
+    if (a.clanLevel !== b.clanLevel) return b.clanLevel - a.clanLevel;
+    if (a.clanXp !== b.clanXp) return b.clanXp - a.clanXp;
+    return String(a.name).localeCompare(String(b.name));
+  });
+  const index = ranked.findIndex((row) => row.id === CLAN_SLUG);
   if (index < 0) {
-    console.warn('SMONK is outside the first page of the clan leaderboard, so neighbors were skipped.');
+    console.warn('SMONK was not on the clan leaderboard, so neighbors were skipped.');
+    clan.place = null;
     clan.ahead = null;
     clan.behind = null;
     return;
   }
-  const place = board[index];
-  clan.rank = place.rank;
-  clan.place = place;
-  clan.ahead = index > 0 ? board[index - 1] : null;
-  clan.behind = index < board.length - 1 ? board[index + 1] : null;
+  clan.place = boardEntry(ranked[index], index + 1, week[ranked[index].id]);
+  clan.ahead = index > 0 ? boardEntry(ranked[index - 1], index, week[ranked[index - 1].id]) : null;
+  clan.behind = index < ranked.length - 1
+    ? boardEntry(ranked[index + 1], index + 2, week[ranked[index + 1].id])
+    : null;
 }
 
 const headers = { 'User-Agent': 'smonk-board/1.0 (+https://chasemilligan.github.io/smonk/)' };
