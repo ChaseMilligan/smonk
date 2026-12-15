@@ -6,8 +6,8 @@ compatibility_date = "2024-12-01"
 crons = ["5 * * * *"]
 
 [vars]
-CHALLENGES_URL = "https://chasemilligan.github.io/smonk/challenges.json"
-ROSTER_URL = "https://chasemilligan.github.io/smonk/players.json"
+CHALLENGES_URL = "http://smonk.valhallamc.ca/challenges.json"
+ROSTER_URL = "http://smonk.valhallamc.ca/players.json"
 
 [[d1_databases]]
 binding = "DB"

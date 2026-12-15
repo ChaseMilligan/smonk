@@ -2,13 +2,14 @@ import { periodKeyFor, periodKeys } from './period.js';
 import { knownMetric, measureChallenge, snapshotStats } from './stats.js';
 
 const TRACKER_TOKEN = 'https://wardogstracker.gg/api/v1/connect/token';
-const PAGES = 'https://chasemilligan.github.io/smonk';
+const PAGES = 'http://smonk.valhallamc.ca';
 const SESSION_SECONDS = 14 * 24 * 60 * 60;
 
 let catalogCache = { at: 0, challenges: null, roster: null };
 
 function allowedOrigin(origin) {
   if (origin === 'https://chasemilligan.github.io') return origin;
+  if (origin === 'https://smonk.valhallamc.ca' || origin === 'http://smonk.valhallamc.ca') return origin;
   if (origin === 'http://localhost' || origin === 'http://127.0.0.1') return origin;
   if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return origin;
   return '';
@@ -125,7 +126,7 @@ async function fetchStats(steamId) {
   const response = await fetch('https://wardogstracker.gg/api/v1/players/' + steamId, {
     headers: {
       accept: 'application/json',
-      'user-agent': 'smonk-bank/1.0 (+https://chasemilligan.github.io/smonk/)',
+      'user-agent': 'smonk-bank/1.0 (+http://smonk.valhallamc.ca/)',
     },
   });
   if (!response.ok) throw new Error('Could not read WARDOGS stats.');
@@ -197,7 +198,7 @@ async function exchangeCode(env, code, redirectUri) {
       accept: 'application/json',
       'content-type': 'application/json',
       authorization: 'Bearer ' + env.TRACKER_KEY,
-      'user-agent': 'smonk-bank/1.0 (+https://chasemilligan.github.io/smonk/)',
+      'user-agent': 'smonk-bank/1.0 (+http://smonk.valhallamc.ca/)',
     },
     body: JSON.stringify({ code, redirect_uri: redirectUri }),
   });
@@ -226,6 +227,8 @@ async function postSession(request, env, origin) {
   const code = body && typeof body.code === 'string' ? body.code.trim() : '';
   const redirectUri = body && typeof body.redirectUri === 'string' ? body.redirectUri.trim() : '';
   const redirectOk = redirectUri === 'https://chasemilligan.github.io/smonk/auth/callback.html'
+    || redirectUri === 'https://smonk.valhallamc.ca/auth/callback.html'
+    || redirectUri === 'http://smonk.valhallamc.ca/auth/callback.html'
     || redirectUri === 'http://localhost/wdt/auth/callback.html';
   if (!code || !redirectOk) return json({ error: 'Sign-in did not finish. Try again.' }, 400, origin);
   const exchanged = await exchangeCode(env, code, redirectUri);
