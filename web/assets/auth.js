@@ -59,7 +59,7 @@ async function start() {
   if (/^7656119\d{10}$/.test(steam)) sessionStorage.setItem('wdt_return', steam);
   let clientId = '';
   try {
-    const response = await fetch('../connect.json', { cache: 'no-store' });
+    const response = await fetch('../connect.json?v=21', { cache: 'no-store' });
     const data = await response.json();
     clientId = data && typeof data.clientId === 'string' ? data.clientId.trim() : '';
   } catch {
