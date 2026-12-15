@@ -153,6 +153,8 @@ function attachNeighbors(clan, html) {
     clan.behind = null;
     return;
   }
+  clan.rank = index + 1;
+  clan.clans = ranked.length;
   clan.place = boardEntry(ranked[index], index + 1, week[ranked[index].id]);
   clan.ahead = index > 0 ? boardEntry(ranked[index - 1], index, week[ranked[index - 1].id]) : null;
   clan.behind = index < ranked.length - 1

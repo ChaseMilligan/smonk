@@ -738,9 +738,10 @@ board.addEventListener('toggle', (event) => {
 function renderClan(clan) {
   const root = document.querySelector('#clan');
   if (!root || !clan || !clan.name) return;
+  const levelRank = clan.place && clan.place.rank ? clan.place.rank : clan.rank;
   const tiles = [
     ['Clan level', String(clan.level)],
-    ['Rank', '#' + formatNumber(clan.rank) + ' / ' + formatNumber(clan.clans)],
+    ['Rank', '#' + formatNumber(levelRank) + ' / ' + formatNumber(clan.clans)],
     ['Members', formatNumber(clan.members)],
     ['Average level', String(clan.averageLevel)],
     ['Highest level', formatNumber(clan.highestLevel)],
