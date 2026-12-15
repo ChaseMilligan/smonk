@@ -707,18 +707,29 @@ function renderClan(clan) {
     return '<div class="clan-stat"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>';
   }).join('');
   const since = clan.since || '';
+  const done = Number(clan.challengeDone);
+  const goal = Number(clan.challengeGoal);
+  const safeDone = Number.isFinite(done) ? done : 0;
+  const safeGoal = Number.isFinite(goal) && goal > 0 ? goal : 0;
+  const pct = safeGoal ? Math.max(0, Math.min(100, Math.round((safeDone / safeGoal) * 100))) : 0;
+  const challengeTitle = clan.challenge || 'Weekly challenge';
   root.hidden = false;
   root.innerHTML = ''
+    + '<section class="challenge">'
+    + '<p class="clan-kicker">Weekly challenge</p>'
+    + '<h2>' + esc(challengeTitle) + '</h2>'
+    + '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + esc(String(safeGoal)) + '" aria-valuenow="' + esc(String(safeDone)) + '" aria-label="' + esc(challengeTitle) + '">'
+    + '<span style="width:' + pct + '%"></span></div>'
+    + '<p class="challenge-meta"><strong>' + esc(String(safeDone)) + ' / ' + esc(String(safeGoal)) + '</strong>'
+    + '<span>' + pct + '% · +' + esc(clan.challengeReward || '') + ' clan XP</span></p>'
+    + '</section>'
     + '<div class="clan-head"><div><p class="clan-kicker">[' + esc(clan.tag) + ']</p>'
     + '<h2><a href="' + esc(safeUrl(clan.url)) + '">' + esc(clan.name) + '</a></h2>'
     + '<p class="clan-about">' + esc(clan.about || '') + '</p></div>'
     + '<p class="clan-meta">' + esc(clan.region || '') + (clan.language ? ' · ' + esc(clan.language) : '')
     + (since ? ' · since ' + esc(since) : '') + '</p></div>'
     + '<div class="clan-stats">' + tiles + '</div>'
-    + '<div class="clan-challenge"><p><strong>' + esc(clan.challenge || 'Weekly challenge') + '</strong> · '
-    + esc(String(clan.challengeDone)) + ' / ' + esc(String(clan.challengeGoal))
-    + ' · +' + esc(clan.challengeReward) + ' clan XP</p>'
-    + '<p>' + esc(clan.recruitingNote || clan.recruiting || '') + '</p></div>';
+    + '<p class="clan-note">' + esc(clan.recruitingNote || clan.recruiting || '') + '</p>';
 }
 
 async function loadClan() {

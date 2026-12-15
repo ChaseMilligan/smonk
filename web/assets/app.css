@@ -143,6 +143,50 @@ button:disabled { opacity: 0.55; cursor: wait; }
   border-top: 3px solid var(--brand);
 }
 
+.challenge {
+  margin: -18px -18px 18px;
+  padding: 20px 18px 16px;
+  background:
+    linear-gradient(90deg, rgba(128, 255, 0, 0.16), transparent 70%),
+    var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.challenge h2 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 40px);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.bar {
+  height: 16px;
+  margin-top: 14px;
+  background: #0c0e0a;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--brand);
+}
+
+.challenge-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.challenge-meta strong {
+  color: var(--text);
+  font-size: 18px;
+}
+
 .clan-head {
   display: flex;
   justify-content: space-between;
@@ -206,17 +250,6 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-size: 22px;
   font-weight: 600;
 }
-
-.clan-challenge {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: center;
-  margin-top: 12px;
-  color: var(--muted);
-}
-
-.clan-challenge strong { color: var(--text); }
 
 .sync-panel {
   display: flex;
@@ -602,7 +635,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 @media (max-width: 800px) {
   body { padding: 18px 14px 48px; }
-  .top, .dossier-head, .sync-panel, .clan-head, .clan-challenge { display: grid; grid-template-columns: 1fr; }
+  .top, .dossier-head, .sync-panel, .clan-head, .challenge-meta { display: grid; grid-template-columns: 1fr; }
   .clan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   h1 { font-size: 42px; }
   .member-card { flex-basis: 78vw; }
