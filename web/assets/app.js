@@ -25,11 +25,7 @@ let loading = false;
 let carouselScroll = 0;
 
 const board = document.querySelector('#board');
-const statusEl = document.querySelector('#status');
 const freshnessEl = document.querySelector('#freshness');
-const form = document.querySelector('#add-form');
-const formError = document.querySelector('#form-error');
-const addButton = document.querySelector('#add-button');
 
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -160,41 +156,6 @@ function rosterOrder(players) {
 
 function memberHref(player) {
   return 'member.html?steam=' + encodeURIComponent(player.steamId);
-}
-
-function sparkline(values) {
-  if (!Array.isArray(values) || values.length < 2) return '';
-  const width = 240;
-  const height = 36;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  const points = values.map((value, index) => {
-    const x = (index / (values.length - 1)) * width;
-    const y = height - ((value - min) / span) * (height - 4) - 2;
-    return x.toFixed(1) + ',' + y.toFixed(1);
-  }).join(' ');
-  return '<svg class="spark" viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Players online over the last 24 hours"><polyline points="' + points + '"></polyline></svg>';
-}
-
-function renderStatus(status) {
-  if (!status) {
-    statusEl.innerHTML = '<p class="status-detail">Game status unavailable.</p>';
-    return;
-  }
-  const health = ['ok', 'degraded', 'down', 'unknown'].includes(status.overall) ? status.overall : 'unknown';
-  const count = status.players == null ? '—' : formatNumber(status.players);
-  const usual = status.usualPlayers == null ? '' : 'Usually about ' + formatNumber(status.usualPlayers) + ' this hour';
-  const servers = status.officialServers == null ? '' : formatNumber(status.officialServers) + ' official servers';
-  const page = safeUrl(status.page) || 'https://wardogstracker.gg/status';
-  statusEl.innerHTML = ''
-    + '<div class="status-row"><span class="status-label"><i class="dot ' + health + '"></i> Servers ' + esc(health) + '</span>'
-    + '<a href="' + esc(page) + '">Status</a></div>'
-    + '<div class="status-count">' + count + '</div>'
-    + '<p class="status-meta">in game now' + (servers ? ' · ' + esc(servers) : '') + '</p>'
-    + (usual ? '<p class="status-detail">' + esc(usual) + '</p>' : '')
-    + '<p class="status-detail">Login ' + esc(status.login || 'unknown') + '</p>'
-    + sparkline(status.playersHourly);
 }
 
 function avatar(player, large) {
@@ -388,7 +349,6 @@ function renderDossier(player) {
 }
 
 function render() {
-  renderStatus(snapshot && snapshot.status);
   if (!snapshot) {
     freshnessEl.textContent = 'No snapshot yet.';
     board.innerHTML = '';
@@ -412,7 +372,7 @@ function render() {
 
   if (players.length === 0) {
     board.innerHTML = '<section class="empty"><h2>SMNK is clear</h2>'
-      + '<p>Add a SteamID64. They need to have signed in on WARDOGS Tracker at least once. Private profiles are never returned.</p></section>';
+      + '<p>Nobody on the roster has synced with WARDOGS Tracker yet.</p></section>';
     return;
   }
 
@@ -458,12 +418,6 @@ function readStored(key) {
 
 function writeStored(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
-}
-
-function normalizeSteamId(raw) {
-  const match = String(raw).match(/(7656119\d{10})/);
-  if (!match) throw new Error('Enter a SteamID64 (17 digits) or a WARDOGS / Steam profile URL.');
-  return match[1];
 }
 
 async function apiGet(path) {
@@ -599,25 +553,6 @@ async function mapPool(items, limit, mapper) {
   return results;
 }
 
-function collectStatus(data) {
-  if (!data) return null;
-  const servers = data.servers || {};
-  const login = data.login || {};
-  return {
-    overall: data.overall || 'unknown',
-    summary: servers.summary || '',
-    detail: servers.detail || '',
-    players: servers.players ?? null,
-    usualPlayers: servers.usualPlayers ?? null,
-    officialServers: servers.officialServers ?? null,
-    login: login.health || 'unknown',
-    loginSummary: login.summary || '',
-    playersHourly: Array.isArray(data.playersHourly) ? data.playersHourly : [],
-    checkedAt: servers.checkedAt || null,
-    page: data.page || 'https://wardogstracker.gg/status',
-  };
-}
-
 async function loadRoster() {
   const response = await fetch('players.json', { cache: 'no-store' });
   if (!response.ok) throw new Error('Could not load the SMNK roster.');
@@ -639,17 +574,13 @@ async function loadSnapshot() {
   loading = true;
   try {
     const roster = await loadRoster();
-    const [statusResponse, players] = await Promise.all([
-      apiGet('/status'),
-      mapPool(roster, 4, collectPlayer),
-    ]);
+    const players = await mapPool(roster, 4, collectPlayer);
     const fetchedAt = new Date().toISOString();
     snapshot = {
       fetchedAt,
       nextRefreshAt: new Date(Date.now() + POLL_MS).toISOString(),
       source: 'WARDOGS Tracker',
       sourceUrl: 'https://wardogstracker.gg',
-      status: statusResponse.ok ? collectStatus(statusResponse.data) : null,
       players,
     };
     lastFetchedAt = fetchedAt;
@@ -661,12 +592,6 @@ async function loadSnapshot() {
   } finally {
     loading = false;
   }
-}
-
-function showFormError(message) {
-  if (!formError) return;
-  formError.textContent = message;
-  formError.hidden = false;
 }
 
 function bindCarousel(scroller) {
@@ -714,35 +639,6 @@ function bindCarousel(scroller) {
   }, { passive: true });
 }
 
-if (form) {
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    formError.hidden = true;
-    addButton.disabled = true;
-    addButton.textContent = 'Adding';
-    try {
-      const steamId = normalizeSteamId(document.querySelector('#steam-id').value);
-      const note = document.querySelector('#note').value.trim().slice(0, 40);
-      const hidden = readStored(HIDDEN_KEY).filter((id) => id !== steamId);
-      writeStored(HIDDEN_KEY, hidden);
-      const extras = readStored(EXTRA_KEY).filter((entry) => entry && entry.steamId !== steamId);
-      extras.push({ steamId, note });
-      writeStored(EXTRA_KEY, extras);
-      const player = await collectPlayer({ steamId, note });
-      if (!snapshot) snapshot = { players: [], fetchedAt: new Date().toISOString(), nextRefreshAt: new Date(Date.now() + POLL_MS).toISOString(), status: null };
-      snapshot.players = (snapshot.players || []).filter((item) => item.steamId !== steamId).concat(player);
-      snapshot.fetchedAt = new Date().toISOString();
-      form.reset();
-      render();
-    } catch (error) {
-      showFormError(error.message || 'Could not add that player.');
-    } finally {
-      addButton.disabled = false;
-      addButton.textContent = 'Add';
-    }
-  });
-}
-
 board.addEventListener('click', async (event) => {
   const scrollButton = event.target.closest('[data-scroll]');
   if (scrollButton) {
@@ -783,7 +679,7 @@ board.addEventListener('click', async (event) => {
     }
     render();
   } catch (error) {
-    showFormError(error.message || 'Could not remove that player.');
+    freshnessEl.textContent = error.message || 'Could not remove that player.';
     removeButton.disabled = false;
   }
 });
