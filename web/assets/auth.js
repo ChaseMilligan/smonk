@@ -104,7 +104,7 @@ async function openDollarSession(code) {
     name: data.name || '',
     exp: data.exp,
   }));
-  return { ok: true };
+  return { ok: true, steamId: data.steamId };
 }
 
 async function finish() {
@@ -127,6 +127,7 @@ async function finish() {
       show('Stats were read, but SMONK Dollars did not sign in', [session.error]);
       return;
     }
+    if (session.steamId && !returnSteam()) sessionStorage.setItem('wdt_return', session.steamId);
   }
   window.location.replace(homeUrl(true));
 }

@@ -826,6 +826,28 @@ const bankState = {
   error: '',
 };
 
+function renderAccount() {
+  const link = document.querySelector('#account');
+  if (!link) return;
+  const session = readSession();
+  if (!session) {
+    link.className = 'account';
+    link.href = 'auth/start.html';
+    link.textContent = 'Sign in';
+    return;
+  }
+  const fromBank = bankState.me && bankState.me.steamId === session.steamId ? bankState.me.name : '';
+  const name = String(session.name || fromBank || 'My profile').replace(/[\u0000-\u001f]/g, '').trim() || 'My profile';
+  link.className = 'account is-in';
+  link.href = 'member.html?steam=' + encodeURIComponent(session.steamId);
+  link.replaceChildren();
+  const state = document.createElement('span');
+  state.textContent = 'Signed in';
+  const who = document.createElement('strong');
+  who.textContent = name;
+  link.append(state, who);
+}
+
 function readSession() {
   try {
     const value = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
@@ -976,6 +998,7 @@ async function claimChallenge(id, button) {
     bankState.error = 'Could not reach the dollar bank.';
   }
   renderBank();
+  renderAccount();
 }
 
 async function loadBank() {
@@ -1015,6 +1038,7 @@ async function loadBank() {
     bankState.error = 'Could not load SMONK Dollars.';
   }
   renderBank();
+  renderAccount();
 }
 
 if (bankRoot) {
@@ -1025,6 +1049,7 @@ if (bankRoot) {
   });
 }
 
+renderAccount();
 loadClan();
 loadBank();
 loadSnapshot();
