@@ -773,7 +773,37 @@ function renderClan(clan) {
     + '<p class="clan-meta">' + esc(clan.region || '') + (clan.language ? ' · ' + esc(clan.language) : '')
     + (since ? ' · since ' + esc(since) : '') + '</p></div>'
     + '<div class="clan-stats">' + tiles + '</div>'
+    + renderStandings(clan)
     + '<p class="clan-note">' + esc(clan.recruitingNote || clan.recruiting || '') + '</p>';
+}
+
+function standingMove(movement) {
+  if (!movement || movement.direction === 'flat' || !movement.places) return '';
+  const label = movement.direction === 'up' ? 'up ' : 'down ';
+  return '<i class="move move-' + movement.direction + '">' + label + esc(String(movement.places)) + '</i>';
+}
+
+function standingRow(entry, ours) {
+  if (!entry || !entry.name) return '';
+  const tag = entry.tag ? '[' + entry.tag + '] ' : '';
+  const week = entry.weekXp && entry.weekXp !== '—' ? '+' + entry.weekXp : '—';
+  return '<li class="' + (ours ? 'us' : '') + '"><a href="' + esc(safeUrl(entry.url)) + '">'
+    + '<b class="standing-rank">#' + esc(String(entry.rank)) + standingMove(entry.movement) + '</b>'
+    + '<span class="standing-name"><strong>' + esc(tag + entry.name) + '</strong>'
+    + '<em>Lvl ' + esc(String(entry.level)) + ' · ' + esc(String(entry.members)) + ' members · ' + esc(week) + ' this week</em></span>'
+    + '<span class="standing-avg"><small>Avg</small>' + esc(String(entry.averageLevel)) + '</span>'
+    + '</a></li>';
+}
+
+function renderStandings(clan) {
+  const rows = [
+    standingRow(clan.ahead, false),
+    standingRow(clan.place, true),
+    standingRow(clan.behind, false),
+  ].join('');
+  if (!clan.place || !rows) return '';
+  return '<section class="standings"><p class="clan-kicker">Around us</p>'
+    + '<ol>' + rows + '</ol></section>';
 }
 
 async function loadClan() {

@@ -251,6 +251,85 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-weight: 600;
 }
 
+.standings { margin-top: 16px; }
+
+.standings ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 1px solid var(--line);
+}
+
+.standings a {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.standings li:last-child a { border-bottom: 0; }
+
+.standings .us a {
+  background: rgba(128, 255, 0, 0.12);
+  box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.standings a:hover { background: var(--raise-2); color: var(--text); }
+
+.standing-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.move {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+  letter-spacing: 0.04em;
+}
+
+.move-up { color: #5fdc7b; }
+.move-down { color: #ff6d5e; }
+
+.standing-name strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.standing-name em {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.standing-avg {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.standing-avg small {
+  display: block;
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 .sync-panel {
   display: flex;
   justify-content: space-between;
