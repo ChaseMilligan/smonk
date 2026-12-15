@@ -709,6 +709,15 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-size: 22px;
 }
 
+.avatar-frame {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: 8px;
+  line-height: 0;
+}
+
+.avatar-frame img, .avatar-frame .avatar-fallback { border-radius: 3px; }
+
 .identity h2 {
   margin: 0;
   font-size: 28px;

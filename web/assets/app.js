@@ -75,19 +75,33 @@ function clanLink(clan) {
   return href ? '<a href="' + esc(href) + '">' + esc(label) + '</a>' : esc(label);
 }
 
-function frameLabel(frame) {
-  if (!frame) return '';
-  if (typeof frame === 'string') return prettyKey(frame);
-  return frame.name || prettyKey(frame.key || '');
-}
+const FRAMES = {
+  recruit: { name: 'Gunmetal', border: 'linear-gradient(135deg, #747c87, #2a2e34 42%, #5b636d 68%, #1f2226)', thickness: 0.07 },
+  camo: { name: 'Brass', border: 'linear-gradient(135deg, #d6b46a, #7a5a22 48%, #b08a3e 72%, #4a3512)', thickness: 0.08 },
+  hazard: { name: 'Corners', border: 'linear-gradient(135deg, #e0a72e 0 16%, #2a2f37 16% 84%, #e0a72e 84%)', thickness: 0.08 },
+  veteran: { name: 'Veteran', border: 'linear-gradient(135deg, #f0c867 0 7%, #5a626d 13%, #262a30 42%, #4a515b 64%, #262a30 87%, #f0c867 93%)', thickness: 0.08 },
+  centurion: { name: 'Centurion', border: 'linear-gradient(135deg, #f0c867, #a77d2a 22%, #2a2f37 40%, #2a2f37 60%, #a77d2a 78%, #f0c867)', thickness: 0.1 },
+  millionaire: { name: 'Millionaire', border: 'linear-gradient(135deg, #9fe3a2, #3f8a4c 22%, #2a2f37 40%, #2a2f37 60%, #3f8a4c 78%, #9fe3a2)', thickness: 0.1 },
+  tycoon: { name: 'Tycoon', border: 'linear-gradient(135deg, #f0c867, #a77d2a 14%, #3f8a4c 24%, #22302a 42%, #22302a 58%, #3f8a4c 76%, #a77d2a 86%, #f0c867)', thickness: 0.1 },
+  hoarder: { name: 'Gold Hoarder', border: 'linear-gradient(135deg, #fff0b3, #e3bb4f 8%, #5c4512 11%, #5c4512 13%, #d9ad3f 16%, #8a6a1c 26%, #2a2f37 40%, #2a2f37 60%, #8a6a1c 74%, #d9ad3f 84%, #5c4512 87%, #5c4512 89%, #e3bb4f 92%, #fff0b3)', thickness: 0.1 },
+  battle: { name: 'Battle-Hardened', border: 'linear-gradient(135deg, #ff8a7a, #a8321f 22%, #2a2f37 40%, #2a2f37 60%, #a8321f 78%, #ff8a7a)', thickness: 0.1 },
+  allrounder: { name: 'All-Rounder', border: 'linear-gradient(135deg, #f4f7fa, #a9b3be 22%, #2a2f37 40%, #2a2f37 60%, #a9b3be 78%, #f4f7fa)', thickness: 0.1 },
+  legend: { name: 'Legend', border: 'linear-gradient(135deg, #ffe3a0, #ff9a3c 9%, #8a2a0c 20%, #2a0b05 34%, #140504 50%, #2a0b05 66%, #8a2a0c 80%, #ff9a3c 91%, #ffe3a0)', thickness: 0.065 },
+};
 
-function frameName(player) {
+function frameKey(player) {
   const frame = player.avatarFrame;
   if (!frame) return '';
-  if (typeof frame !== 'string') return frameLabel(frame);
-  const earned = player.frames && Array.isArray(player.frames.earned) ? player.frames.earned : [];
-  const match = earned.find((item) => item && item.key === frame);
-  return match && match.name ? match.name : prettyKey(frame);
+  return typeof frame === 'string' ? frame : (frame.key || '');
+}
+
+function frameLabel(frame) {
+  if (!frame) return '';
+  if (typeof frame === 'string') {
+    const known = FRAMES[frame];
+    return known && known.name ? known.name : prettyKey(frame);
+  }
+  return frame.name || prettyKey(frame.key || '');
 }
 
 function numeric(player, key) {
@@ -204,9 +218,13 @@ function renderLeaders(players) {
 
 function avatar(player, large) {
   const url = safeUrl(player.avatarUrl);
-  if (url) return '<img src="' + esc(url) + '" alt="">';
-  const letter = esc((player.name || '?').slice(0, 1).toUpperCase());
-  return '<span class="avatar-fallback" aria-hidden="true">' + letter + '</span>';
+  const face = url
+    ? '<img src="' + esc(url) + '" alt="">'
+    : '<span class="avatar-fallback" aria-hidden="true">' + esc((player.name || '?').slice(0, 1).toUpperCase()) + '</span>';
+  const frame = large ? FRAMES[frameKey(player)] : null;
+  if (!frame) return face;
+  const pad = Math.max(3, Math.round(64 * frame.thickness));
+  return '<span class="avatar-frame" style="background:' + esc(frame.border) + ';padding:' + pad + 'px">' + face + '</span>';
 }
 
 function clanTag(player) {
@@ -333,12 +351,10 @@ function renderUnlocks(player) {
 function renderDossier(player) {
   const profile = safeUrl(player.profileUrl);
   const twitch = safeUrl(player.twitch);
-  const frame = frameName(player);
   const links = [
     profile ? '<a href="' + esc(profile) + '">Tracker profile</a>' : '',
     twitch ? '<a href="' + esc(twitch) + '">Twitch</a>' : '',
     clanLink(player.clan),
-    frame ? 'Frame ' + esc(frame) : '',
   ].filter(Boolean).join(' · ');
 
   const shown = {
