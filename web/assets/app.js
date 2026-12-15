@@ -173,31 +173,26 @@ function statLeaders(players, key, direction) {
   const scored = [];
   for (const player of players) {
     const value = numeric(player, key);
-    if (value == null || Number.isNaN(value)) continue;
+    if (value == null || Number.isNaN(value) || value === 0) continue;
     const shown = cell(player, key);
     if (shown.hidden) continue;
     scored.push({ player, value, text: shown.text });
   }
-  if (!scored.length) return null;
-  const best = direction === 'low'
-    ? Math.min(...scored.map((item) => item.value))
-    : Math.max(...scored.map((item) => item.value));
-  if (best === 0) return null;
-  const winners = scored
-    .filter((item) => item.value === best)
-    .map((item) => item.player)
-    .sort((a, b) => a.name.localeCompare(b.name));
-  return { winners, text: scored.find((item) => item.value === best).text };
+  scored.sort((a, b) => {
+    if (a.value !== b.value) return direction === 'low' ? a.value - b.value : b.value - a.value;
+    return a.player.name.localeCompare(b.player.name);
+  });
+  return scored.slice(0, 3);
 }
 
 function renderLeaders(players) {
   const cards = LEADERS.map(([key, label, direction]) => {
-    const result = statLeaders(players, key, direction);
-    if (!result) return '';
-    const names = result.winners.map((player) => {
-      return '<a href="' + esc(memberHref(player)) + '">' + esc(player.name) + '</a>';
-    }).join(', ');
-    return '<article class="leader"><span>' + esc(label) + '</span><strong>' + names + '</strong><em>' + esc(result.text) + '</em></article>';
+    const ranked = statLeaders(players, key, direction);
+    if (!ranked.length) return '';
+    const rows = ranked.map((item, index) => {
+      return '<li><i>' + (index + 1) + '</i><a href="' + esc(memberHref(item.player)) + '">' + esc(item.player.name) + '</a><em>' + esc(item.text) + '</em></li>';
+    }).join('');
+    return '<article class="leader"><span>' + esc(label) + '</span><ol>' + rows + '</ol></article>';
   }).join('');
   if (!cards) return '';
   return '<section class="leaders"><h2>Stat leaders</h2><div class="leader-grid">' + cards + '</div></section>';

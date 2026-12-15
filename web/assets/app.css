@@ -356,7 +356,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 .leader-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-top: 12px;
 }
@@ -375,23 +375,41 @@ button:disabled { opacity: 0.55; cursor: wait; }
   text-transform: uppercase;
 }
 
-.leader strong {
-  display: block;
-  margin-top: 6px;
-  font-size: 16px;
-  font-weight: 600;
+.leader ol {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
 }
 
-.leader strong a { color: var(--text); text-decoration: none; }
-.leader strong a:hover { color: var(--brand); }
+.leader li {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  margin-top: 6px;
+}
 
-.leader em {
-  display: block;
-  margin-top: 2px;
+.leader i {
   color: var(--brand);
   font-style: normal;
-  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.leader a {
+  color: var(--text);
   font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leader a:hover { color: var(--brand); }
+
+.leader em {
+  color: var(--muted);
+  font-style: normal;
   font-variant-numeric: tabular-nums;
 }
 
@@ -688,7 +706,8 @@ button:disabled { opacity: 0.55; cursor: wait; }
 @media (max-width: 800px) {
   body { padding: 18px 14px 48px; }
   .top, .dossier-head, .sync-panel, .clan-head, .challenge-meta { display: grid; grid-template-columns: 1fr; }
-  .clan-stats, .leader-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .leader-grid { grid-template-columns: 1fr; }
   h1 { font-size: 42px; }
   .member-card { flex-basis: 78vw; }
   .card-level { font-size: 56px; }
