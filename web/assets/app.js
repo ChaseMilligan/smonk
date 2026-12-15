@@ -381,8 +381,7 @@ function renderDossier(player) {
     + '<div class="dossier-head"><div class="identity">' + avatar(player, true)
     + '<div><h2><a href="' + esc(profile || '#player-' + player.steamId) + '">' + esc(player.name) + '</a></h2>'
     + '<p class="meta-links">' + (player.note && player.note !== player.name ? esc(player.note) + ' · ' : '') + links + '</p>'
-    + '</div></div>'
-    + '<button type="button" class="remove" data-remove="' + esc(player.steamId) + '">Remove</button></div>'
+    + '</div></div></div>'
     + problem
     + '<div class="stat-grid">' + tiles + '</div>'
     + '<div class="role-grid">' + roles + '</div>'
@@ -684,7 +683,7 @@ function bindCarousel(scroller) {
   }, { passive: true });
 }
 
-board.addEventListener('click', async (event) => {
+board.addEventListener('click', (event) => {
   const scrollButton = event.target.closest('[data-scroll]');
   if (scrollButton) {
     const scroller = board.querySelector('.scroller');
@@ -695,37 +694,6 @@ board.addEventListener('click', async (event) => {
       left: scrollButton.dataset.scroll === 'next' ? distance : -distance,
       behavior: 'smooth',
     });
-    return;
-  }
-
-  const removeButton = event.target.closest('[data-remove]');
-  if (!removeButton) return;
-  if (!removeButton.classList.contains('confirm')) {
-    board.querySelectorAll('.remove.confirm').forEach((button) => {
-      button.classList.remove('confirm');
-      button.textContent = 'Remove';
-    });
-    removeButton.classList.add('confirm');
-    removeButton.textContent = 'Confirm';
-    return;
-  }
-
-  removeButton.disabled = true;
-  try {
-    const steamId = removeButton.dataset.remove;
-    const hidden = readStored(HIDDEN_KEY);
-    if (!hidden.includes(steamId)) hidden.push(steamId);
-    writeStored(HIDDEN_KEY, hidden);
-    writeStored(EXTRA_KEY, readStored(EXTRA_KEY).filter((entry) => !entry || entry.steamId !== steamId));
-    if (snapshot) snapshot.players = (snapshot.players || []).filter((item) => item.steamId !== steamId);
-    if (page === 'member') {
-      window.location.href = './';
-      return;
-    }
-    render();
-  } catch (error) {
-    freshnessEl.textContent = error.message || 'Could not remove that player.';
-    removeButton.disabled = false;
   }
 });
 

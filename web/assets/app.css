@@ -722,17 +722,6 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .meta-links { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .meta-links a { margin-right: 12px; }
 
-.remove {
-  padding: 6px 10px;
-  background: transparent;
-  color: var(--faint);
-  border: 1px solid var(--line);
-  letter-spacing: 0.1em;
-  font-size: 11px;
-}
-
-.remove:hover, .remove.confirm { color: var(--down); border-color: var(--down); background: transparent; }
-
 .stat-grid, .role-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
