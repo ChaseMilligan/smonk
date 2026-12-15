@@ -158,6 +158,51 @@ function memberHref(player) {
   return 'member.html?steam=' + encodeURIComponent(player.steamId);
 }
 
+const LEADERS = [
+  ['level', 'Wardog level', 'high'],
+  ['xp', 'Career XP', 'high'],
+  ['cash', 'Cash', 'high'],
+  ['gold', 'Gold', 'high'],
+  ['unlocks', 'Unlocks', 'high'],
+  ['value', 'Unlock value', 'high'],
+  ['achievements', 'Achievements', 'high'],
+  ['rank', 'Global rank', 'low'],
+].concat(ROLES.map(([key, label]) => ['role:' + key, label, 'high']));
+
+function statLeaders(players, key, direction) {
+  const scored = [];
+  for (const player of players) {
+    const value = numeric(player, key);
+    if (value == null || Number.isNaN(value)) continue;
+    const shown = cell(player, key);
+    if (shown.hidden) continue;
+    scored.push({ player, value, text: shown.text });
+  }
+  if (!scored.length) return null;
+  const best = direction === 'low'
+    ? Math.min(...scored.map((item) => item.value))
+    : Math.max(...scored.map((item) => item.value));
+  if (best === 0) return null;
+  const winners = scored
+    .filter((item) => item.value === best)
+    .map((item) => item.player)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { winners, text: scored.find((item) => item.value === best).text };
+}
+
+function renderLeaders(players) {
+  const cards = LEADERS.map(([key, label, direction]) => {
+    const result = statLeaders(players, key, direction);
+    if (!result) return '';
+    const names = result.winners.map((player) => {
+      return '<a href="' + esc(memberHref(player)) + '">' + esc(player.name) + '</a>';
+    }).join(', ');
+    return '<article class="leader"><span>' + esc(label) + '</span><strong>' + names + '</strong><em>' + esc(result.text) + '</em></article>';
+  }).join('');
+  if (!cards) return '';
+  return '<section class="leaders"><h2>Stat leaders</h2><div class="leader-grid">' + cards + '</div></section>';
+}
+
 function avatar(player, large) {
   const url = safeUrl(player.avatarUrl);
   if (url) return '<img src="' + esc(url) + '" alt="">';
@@ -376,7 +421,7 @@ function render() {
     return;
   }
 
-  board.innerHTML = renderCarousel(players);
+  board.innerHTML = renderCarousel(players) + renderLeaders(players);
   const scroller = board.querySelector('.scroller');
   if (scroller) {
     scroller.scrollLeft = carouselScroll;

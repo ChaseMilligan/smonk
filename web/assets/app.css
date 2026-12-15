@@ -343,6 +343,58 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 .carousel-actions { display: flex; gap: 8px; }
 
+.leaders { margin-top: 28px; }
+
+.leaders h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.leader-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.leader {
+  padding: 12px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+}
+
+.leader span {
+  display: block;
+  color: var(--faint);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.leader strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.leader strong a { color: var(--text); text-decoration: none; }
+.leader strong a:hover { color: var(--brand); }
+
+.leader em {
+  display: block;
+  margin-top: 2px;
+  color: var(--brand);
+  font-style: normal;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 .nav-button {
   padding: 8px 14px;
   background: transparent;
@@ -636,7 +688,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
 @media (max-width: 800px) {
   body { padding: 18px 14px 48px; }
   .top, .dossier-head, .sync-panel, .clan-head, .challenge-meta { display: grid; grid-template-columns: 1fr; }
-  .clan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clan-stats, .leader-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   h1 { font-size: 42px; }
   .member-card { flex-basis: 78vw; }
   .card-level { font-size: 56px; }
