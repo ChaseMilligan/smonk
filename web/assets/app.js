@@ -189,10 +189,14 @@ function renderLeaders(players) {
   const cards = LEADERS.map(([key, label, direction]) => {
     const ranked = statLeaders(players, key, direction);
     if (!ranked.length) return '';
-    const rows = ranked.map((item, index) => {
-      return '<li><i>' + (index + 1) + '</i><a href="' + esc(memberHref(item.player)) + '">' + esc(item.player.name) + '</a><em>' + esc(item.text) + '</em></li>';
+    const steps = ranked.map((item, index) => {
+      const place = index + 1;
+      return '<a class="place place-' + place + '" href="' + esc(memberHref(item.player)) + '">'
+        + '<b>' + place + '</b>'
+        + '<strong>' + esc(item.player.name) + '</strong>'
+        + '<em>' + esc(item.text) + '</em></a>';
     }).join('');
-    return '<article class="leader"><span>' + esc(label) + '</span><ol>' + rows + '</ol></article>';
+    return '<article class="leader"><span>' + esc(label) + '</span><div class="podium">' + steps + '</div></article>';
   }).join('');
   if (!cards) return '';
   return '<section class="leaders"><h2>Stat leaders</h2><div class="leader-grid">' + cards + '</div></section>';
