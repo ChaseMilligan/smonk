@@ -62,10 +62,6 @@ function formatWhen(iso) {
   }).format(date);
 }
 
-function prettyKey(value) {
-  return String(value).replace(/[-_]+/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
-}
-
 function clanLink(clan) {
   if (!clan) return '';
   if (typeof clan === 'string') return esc(clan);
@@ -93,15 +89,6 @@ function frameKey(player) {
   const frame = player.avatarFrame;
   if (!frame) return '';
   return typeof frame === 'string' ? frame : (frame.key || '');
-}
-
-function frameLabel(frame) {
-  if (!frame) return '';
-  if (typeof frame === 'string') {
-    const known = FRAMES[frame];
-    return known && known.name ? known.name : prettyKey(frame);
-  }
-  return frame.name || prettyKey(frame.key || '');
 }
 
 function numeric(player, key) {
@@ -284,22 +271,6 @@ function statTile(label, text, hidden) {
   return '<div class="stat"><span>' + esc(label) + '</span><strong class="' + (hidden ? 'hidden-val' : '') + '">' + esc(text) + '</strong></div>';
 }
 
-function renderFrames(player) {
-  const frames = player.frames;
-  if (!frames) return '';
-  const earned = Array.isArray(frames.earned) ? frames.earned : [];
-  const equippedKey = frames.equipped;
-  const equipped = earned.find((frame) => frame && (frame.key === equippedKey || frame.name === equippedKey));
-  const equippedText = equipped ? frameLabel(equipped) : frameLabel(equippedKey) || 'None equipped';
-  const items = earned.map((frame) => {
-    const flag = frame.permanent ? 'Permanent' : 'Seasonal';
-    return '<li><strong>' + esc(frameLabel(frame)) + '</strong> · ' + esc(flag)
-      + (frame.how ? '<small>' + esc(frame.how) + '</small>' : '') + '</li>';
-  }).join('');
-  return '<section class="frames"><h3>Frames</h3><p class="synced">Equipped · ' + esc(equippedText) + '</p>'
-    + (items ? '<ul class="frame-list">' + items + '</ul>' : '') + '</section>';
-}
-
 function renderUnlocks(player) {
   if (player.error && !player.unlocks) return '';
   if (!player.unlocks) {
@@ -402,7 +373,6 @@ function renderDossier(player) {
     + '<div class="stat-grid">' + tiles + '</div>'
     + '<div class="role-grid">' + roles + '</div>'
     + '<p class="synced">' + esc(synced) + '</p>'
-    + renderFrames(player)
     + renderUnlocks(player)
     + '</article>';
 }

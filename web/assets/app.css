@@ -776,7 +776,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-size: 13px;
 }
 
-.frames h3, .unlocks h3 {
+.unlocks h3 {
   margin: 8px 0;
   font-size: 12px;
   font-weight: 600;
@@ -784,10 +784,6 @@ button:disabled { opacity: 0.55; cursor: wait; }
   text-transform: uppercase;
   color: var(--muted);
 }
-
-.frame-list { list-style: none; margin: 0 0 12px; padding: 0; }
-.frame-list li { padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
-.frame-list small { display: block; color: var(--faint); }
 
 .group {
   margin: 0 0 10px;
