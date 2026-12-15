@@ -1,18 +1,22 @@
 {
   "challenges": [
     {
-      "id": "daily-queue",
+      "id": "daily-xp",
       "cadence": "daily",
-      "title": "Queue up",
-      "detail": "Play a WARDOGS match today.",
-      "reward": 25
+      "title": "Gain career XP",
+      "detail": "Play, then sync. Career XP has to rise from the number at the start of the day.",
+      "reward": 25,
+      "metric": "careerXp",
+      "goal": 1
     },
     {
-      "id": "weekly-squad",
+      "id": "weekly-driver",
       "cadence": "weekly",
-      "title": "Run it back",
-      "detail": "Play with the clan sometime this week.",
-      "reward": 100
+      "title": "Gain a Driver level",
+      "detail": "Raise your Driver level once this week, then sync.",
+      "reward": 100,
+      "metric": "driver",
+      "goal": 1
     }
   ]
 }

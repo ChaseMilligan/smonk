@@ -1,4 +1,5 @@
 import { periodKeyFor, periodKeys } from './period.js';
+import { knownMetric, measureChallenge, snapshotStats } from './stats.js';
 
 const TRACKER_TOKEN = 'https://wardogstracker.gg/api/v1/connect/token';
 const PAGES = 'https://chasemilligan.github.io/smonk';
@@ -111,6 +112,70 @@ function validReward(value) {
   return Number.isInteger(value) && value > 0 && value <= 100000;
 }
 
+function openChallenge(challenge) {
+  return challenge
+    && (challenge.cadence === 'daily' || challenge.cadence === 'weekly')
+    && validReward(challenge.reward)
+    && knownMetric(challenge.metric)
+    && Number.isInteger(challenge.goal)
+    && challenge.goal > 0;
+}
+
+async function fetchStats(steamId) {
+  const response = await fetch('https://wardogstracker.gg/api/v1/players/' + steamId, {
+    headers: {
+      accept: 'application/json',
+      'user-agent': 'smonk-bank/1.0 (+https://chasemilligan.github.io/smonk/)',
+    },
+  });
+  if (!response.ok) throw new Error('Could not read WARDOGS stats.');
+  const body = await response.json();
+  const player = body.player || body;
+  if (!player || !player.stats) throw new Error('WARDOGS Tracker did not return stats.');
+  return snapshotStats(player.stats);
+}
+
+async function baselineFor(env, steamId, periodKey, live) {
+  const existing = await env.DB.prepare(
+    'SELECT stats_json FROM baselines WHERE steam_id = ? AND period_key = ?'
+  ).bind(steamId, periodKey).first();
+  if (existing && existing.stats_json) return { stats: JSON.parse(existing.stats_json), fresh: false };
+  try {
+    await env.DB.prepare(
+      'INSERT INTO baselines (steam_id, period_key, stats_json, captured_at) VALUES (?, ?, ?, ?)'
+    ).bind(steamId, periodKey, JSON.stringify(live), new Date().toISOString()).run();
+    return { stats: live, fresh: true };
+  } catch (error) {
+    if (!/UNIQUE|constraint/i.test(String(error && error.message || error))) throw error;
+    const raced = await env.DB.prepare(
+      'SELECT stats_json FROM baselines WHERE steam_id = ? AND period_key = ?'
+    ).bind(steamId, periodKey).first();
+    return { stats: JSON.parse(raced.stats_json), fresh: false };
+  }
+}
+
+async function progressFor(env, steamId, challenges) {
+  const live = await fetchStats(steamId);
+  const keys = periodKeys();
+  const daily = await baselineFor(env, steamId, keys.daily, live);
+  const weekly = await baselineFor(env, steamId, keys.weekly, live);
+  return challenges.filter(openChallenge).map((challenge) => {
+    const baseline = challenge.cadence === 'weekly' ? weekly : daily;
+    const measured = measureChallenge(challenge, baseline.stats, live);
+    return { ...measured, fresh: baseline.fresh };
+  });
+}
+
+async function seedBaselines(env) {
+  const catalog = await loadCatalog(env);
+  const keys = periodKeys();
+  for (const steamId of catalog.roster) {
+    const live = await fetchStats(steamId);
+    await baselineFor(env, steamId, keys.daily, live);
+    await baselineFor(env, steamId, keys.weekly, live);
+  }
+}
+
 async function dollarsFor(env, steamId) {
   const row = await env.DB.prepare(
     'SELECT COALESCE(SUM(amount), 0) AS dollars FROM claims WHERE steam_id = ?'
@@ -189,15 +254,18 @@ async function getMe(request, env, origin) {
   const session = await readSession(env, request);
   if (!session) return json({ error: 'Sign in to claim.' }, 401, origin);
   const keys = periodKeys();
-  const [dollars, claims] = await Promise.all([
+  const catalog = await loadCatalog(env);
+  const [dollars, claims, progress] = await Promise.all([
     dollarsFor(env, session.steamId),
     currentClaims(env, session.steamId, keys),
+    progressFor(env, session.steamId, catalog.challenges),
   ]);
   return json({
     steamId: session.steamId,
     name: session.name || '',
     dollars,
     claims,
+    progress,
     periods: keys,
   }, 200, origin);
 }
@@ -212,11 +280,19 @@ async function postClaim(request, env, origin) {
     return json({ error: 'That Steam account is not on the SMNK roster.' }, 403, origin);
   }
   const challenge = challengeById(catalog, challengeId);
-  if (!challenge || (challenge.cadence !== 'daily' && challenge.cadence !== 'weekly') || !validReward(challenge.reward)) {
-    return json({ error: 'That challenge is not open.' }, 404, origin);
-  }
+  if (!openChallenge(challenge)) return json({ error: 'That challenge is not open.' }, 404, origin);
   const keys = periodKeys();
   const periodKey = periodKeyFor(challenge.cadence);
+  const progress = await progressFor(env, session.steamId, catalog.challenges);
+  const current = progress.find((item) => item.id === challenge.id);
+  if (!current || !current.ready) {
+    const dollars = await dollarsFor(env, session.steamId);
+    const claims = await currentClaims(env, session.steamId, keys);
+    const note = current && current.fresh
+      ? 'Tracking starts from this sync. Play, sync again, then check.'
+      : (current ? current.delta + ' / ' + current.goal + ' so far.' : 'That stat has not moved yet.');
+    return json({ error: note, dollars, claims, progress }, 422, origin);
+  }
   try {
     await env.DB.prepare(
       'INSERT INTO claims (steam_id, challenge_id, period_key, amount, claimed_at) VALUES (?, ?, ?, ?, ?)'
@@ -226,14 +302,17 @@ async function postClaim(request, env, origin) {
     if (!/UNIQUE|constraint/i.test(message)) throw error;
     const dollars = await dollarsFor(env, session.steamId);
     const claims = await currentClaims(env, session.steamId, keys);
-    return json({ error: 'Already claimed.', dollars, claims }, 409, origin);
+    return json({ error: 'Already claimed.', dollars, claims, progress }, 409, origin);
   }
   const dollars = await dollarsFor(env, session.steamId);
   const claims = await currentClaims(env, session.steamId, keys);
-  return json({ ok: true, dollars, claims }, 200, origin);
+  return json({ ok: true, dollars, claims, progress }, 200, origin);
 }
 
 export default {
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(seedBaselines(env));
+  },
   async fetch(request, env) {
     const origin = allowedOrigin(request.headers.get('origin') || '');
     if (request.method === 'OPTIONS') {

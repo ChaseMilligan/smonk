@@ -871,20 +871,33 @@ function dollarRows() {
   return rows;
 }
 
+function challengeProgress(challenge) {
+  const rows = bankState.me && Array.isArray(bankState.me.progress) ? bankState.me.progress : [];
+  return rows.find((item) => item.id === challenge.id) || null;
+}
+
 function challengeCard(challenge, session) {
   const reward = '$' + formatNumber(challenge.reward);
   const claimed = bankState.me && Array.isArray(bankState.me.claims) && bankState.me.claims.includes(challenge.id);
+  const progress = challengeProgress(challenge);
   let action = '<span class="claim-wait">Bank offline</span>';
   if (bankState.api && !session) {
     const steam = page === 'member' && memberId ? '?steam=' + encodeURIComponent(memberId) : '';
-    action = '<a class="claim" href="auth/start.html' + steam + '">Sign in to claim</a>';
+    action = '<a class="claim" href="auth/start.html' + steam + '">Sign in to check</a>';
   } else if (bankState.api && claimed) {
     action = '<span class="claim-done">Claimed</span>';
-  } else if (bankState.api) {
+  } else if (bankState.api && progress && progress.ready) {
     action = '<button type="button" class="claim" data-claim="' + esc(challenge.id) + '">Claim ' + esc(reward) + '</button>';
+  } else if (bankState.api) {
+    action = '<button type="button" class="claim" data-claim="' + esc(challenge.id) + '">Check stats</button>';
   }
-  return '<article class="dollar-challenge"><div><h3>' + esc(challenge.title) + '</h3><p>' + esc(challenge.detail || '') + '</p></div>'
-    + '<div class="dollar-reward"><strong>' + esc(reward) + '</strong>' + action + '</div></article>';
+  const meter = progress
+    ? '<p class="challenge-progress">' + (progress.fresh
+      ? 'Tracking from this sync.'
+      : esc(formatNumber(progress.delta)) + ' / ' + esc(formatNumber(progress.goal))) + '</p>'
+    : '';
+  return '<article class="dollar-challenge"><div><h3>' + esc(challenge.title) + '</h3><p>' + esc(challenge.detail || '') + '</p>'
+    + meter + '</div><div class="dollar-reward"><strong>' + esc(reward) + '</strong>' + action + '</div></article>';
 }
 
 function renderBank() {
@@ -912,7 +925,7 @@ function renderBank() {
   const you = session
     ? '<p class="bank-you">Signed in as ' + esc(session.name || namedPlayer(session.steamId))
       + (dollars == null ? '' : ' · $' + formatNumber(dollars)) + '</p>'
-    : '<p class="bank-you"><a href="auth/start.html">Sign in with Steam</a> to claim.</p>';
+    : '<p class="bank-you"><a href="auth/start.html">Sign in with Steam</a> to check your stats.</p>';
   const boardRows = dollarRows().map((row, index) => {
     return '<li><a href="member.html?steam=' + encodeURIComponent(row.steamId) + '"><b>' + (index + 1) + '</b><strong>'
       + esc(row.name) + '</strong><em>$' + formatNumber(row.dollars) + '</em></a></li>';
@@ -945,17 +958,20 @@ async function claimChallenge(id, button) {
     });
     const data = await response.json().catch(() => ({}));
     if (response.status === 401) sessionStorage.removeItem(SESSION_KEY);
-    if (data && Array.isArray(data.claims)) {
+    if (data && (Array.isArray(data.claims) || Array.isArray(data.progress))) {
       bankState.me = {
         steamId: session.steamId,
         dollars: Number(data.dollars) || 0,
-        claims: data.claims,
+        claims: Array.isArray(data.claims) ? data.claims : (bankState.me && bankState.me.claims) || [],
+        progress: Array.isArray(data.progress) ? data.progress : (bankState.me && bankState.me.progress) || [],
       };
       const existing = bankState.balances.find((row) => row.steamId === session.steamId);
       if (existing) existing.dollars = bankState.me.dollars;
       else bankState.balances.push({ steamId: session.steamId, dollars: bankState.me.dollars });
     }
-    bankState.error = response.ok || response.status === 409 ? '' : (data.error || 'Could not claim that.');
+    bankState.error = response.ok || response.status === 409 || response.status === 422
+      ? ''
+      : (data.error || 'Could not claim that.');
   } catch {
     bankState.error = 'Could not reach the dollar bank.';
   }
@@ -973,8 +989,11 @@ async function loadBank() {
     const catalog = challengeResponse.ok ? await challengeResponse.json() : {};
     const api = config && typeof config.api === 'string' ? config.api.trim().replace(/\/$/, '') : '';
     bankState.api = api.startsWith('https://') ? api : '';
+    const metrics = new Set(['careerXp', 'wardogLevel', 'unlocks', 'assault', 'medic', 'recon', 'support', 'driver', 'pilot']);
     bankState.challenges = Array.isArray(catalog.challenges) ? catalog.challenges.filter((item) => {
-      return item && (item.cadence === 'daily' || item.cadence === 'weekly') && Number.isInteger(item.reward) && item.reward > 0;
+      return item && (item.cadence === 'daily' || item.cadence === 'weekly')
+        && Number.isInteger(item.reward) && item.reward > 0
+        && metrics.has(item.metric) && Number.isInteger(item.goal) && item.goal > 0;
     }) : [];
     if (bankState.api) {
       const balancesResponse = await fetch(bankEndpoint('/balances'), { cache: 'no-store' });

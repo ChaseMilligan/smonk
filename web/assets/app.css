@@ -859,6 +859,11 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-size: 13px;
 }
 
+.challenge-progress {
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
 .dollar-reward {
   display: grid;
   justify-items: end;
