@@ -362,7 +362,9 @@ button:disabled { opacity: 0.55; cursor: wait; }
 }
 
 .leader {
-  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 12px 0;
   background: var(--raise);
   border: 1px solid var(--line);
 }
@@ -378,11 +380,11 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .podium {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 1fr;
   align-items: end;
   gap: 6px;
-  min-height: 168px;
-  margin-top: 14px;
-  border-bottom: 3px solid var(--line);
+  height: 168px;
+  margin: 14px -12px 0;
 }
 
 .place {
@@ -390,6 +392,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
   flex-direction: column;
   justify-content: flex-end;
   gap: 4px;
+  grid-row: 1;
   min-width: 0;
   padding: 8px 6px 10px;
   background: var(--bg);
@@ -400,9 +403,9 @@ button:disabled { opacity: 0.55; cursor: wait; }
   text-decoration: none;
 }
 
-.place-1 { grid-column: 2; min-height: 148px; background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
-.place-2 { grid-column: 1; min-height: 112px; }
-.place-3 { grid-column: 3; min-height: 84px; background: #12140f; }
+.place-1 { grid-column: 2; height: 148px; background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.place-2 { grid-column: 1; height: 112px; }
+.place-3 { grid-column: 3; height: 84px; background: #12140f; }
 
 .place b {
   font-size: 18px;
