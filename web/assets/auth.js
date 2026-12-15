@@ -79,7 +79,35 @@ async function start() {
   window.location.replace(target.href);
 }
 
-function finish() {
+async function openDollarSession(code) {
+  let api = '';
+  try {
+    const response = await fetch('../bank.json', { cache: 'no-store' });
+    const data = await response.json();
+    api = data && typeof data.api === 'string' ? data.api.replace(/\/$/, '') : '';
+  } catch {
+    api = '';
+  }
+  if (!api.startsWith('https://')) return { skipped: true };
+  const response = await fetch(api + '/session', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code, redirectUri: callbackUrl() }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.token) {
+    return { error: data.error || 'Could not open a SMONK Dollar session.' };
+  }
+  sessionStorage.setItem('smonk-session', JSON.stringify({
+    token: data.token,
+    steamId: data.steamId,
+    name: data.name || '',
+    exp: data.exp,
+  }));
+  return { ok: true };
+}
+
+async function finish() {
   const expected = sessionStorage.getItem('wdt_state');
   const returned = params.get('state') || '';
   if (!expected || expected !== returned) {
@@ -91,6 +119,14 @@ function finish() {
   if (error) {
     show('Stats were not updated', [errorMessage(error, params.get('error_code') || '')]);
     return;
+  }
+  const code = params.get('code') || '';
+  if (code) {
+    const session = await openDollarSession(code);
+    if (session.error) {
+      show('Stats were read, but SMONK Dollars did not sign in', [session.error]);
+      return;
+    }
   }
   window.location.replace(homeUrl(true));
 }

@@ -1,0 +1,265 @@
+import { periodKeyFor, periodKeys } from './period.js';
+
+const TRACKER_TOKEN = 'https://wardogstracker.gg/api/v1/connect/token';
+const PAGES = 'https://chasemilligan.github.io/smonk';
+const SESSION_SECONDS = 14 * 24 * 60 * 60;
+
+let catalogCache = { at: 0, challenges: null, roster: null };
+
+function allowedOrigin(origin) {
+  if (origin === 'https://chasemilligan.github.io') return origin;
+  if (origin === 'http://localhost' || origin === 'http://127.0.0.1') return origin;
+  if (/^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) return origin;
+  return '';
+}
+
+function json(body, status, origin) {
+  const headers = {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+  };
+  if (origin) {
+    headers['access-control-allow-origin'] = origin;
+    headers['access-control-allow-headers'] = 'authorization, content-type';
+    headers['access-control-allow-methods'] = 'GET, POST, OPTIONS';
+    headers.vary = 'Origin';
+  }
+  return new Response(JSON.stringify(body), { status, headers });
+}
+
+function bytesToBase64Url(bytes) {
+  let binary = '';
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function base64UrlToBytes(value) {
+  const padded = value.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((value.length + 3) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
+async function hmac(secret, value) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const signature = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value));
+  return bytesToBase64Url(new Uint8Array(signature));
+}
+
+async function signSession(env, payload) {
+  const body = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
+  return body + '.' + await hmac(env.SESSION_SECRET, body);
+}
+
+async function readSession(env, request) {
+  const header = request.headers.get('authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const parts = token.split('.');
+  if (parts.length !== 2 || !env.SESSION_SECRET) return null;
+  const expected = await hmac(env.SESSION_SECRET, parts[0]);
+  if (expected.length !== parts[1].length) return null;
+  let mismatch = 0;
+  for (let index = 0; index < expected.length; index += 1) {
+    mismatch |= expected.charCodeAt(index) ^ parts[1].charCodeAt(index);
+  }
+  if (mismatch !== 0) return null;
+  try {
+    const payload = JSON.parse(new TextDecoder().decode(base64UrlToBytes(parts[0])));
+    if (!payload || payload.exp < Math.floor(Date.now() / 1000)) return null;
+    if (!/^7656119\d{10}$/.test(payload.steamId || '')) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+async function loadCatalog(env) {
+  if (catalogCache.challenges && Date.now() - catalogCache.at < 60_000) return catalogCache;
+  const challengesUrl = env.CHALLENGES_URL || PAGES + '/challenges.json';
+  const rosterUrl = env.ROSTER_URL || PAGES + '/players.json';
+  const [challengesResponse, rosterResponse] = await Promise.all([
+    fetch(challengesUrl, { cf: { cacheTtl: 60 } }),
+    fetch(rosterUrl, { cf: { cacheTtl: 60 } }),
+  ]);
+  if (!challengesResponse.ok || !rosterResponse.ok) {
+    throw new Error('Could not read the challenge list.');
+  }
+  const challengesBody = await challengesResponse.json();
+  const rosterBody = await rosterResponse.json();
+  const challenges = Array.isArray(challengesBody.challenges) ? challengesBody.challenges : [];
+  const roster = new Set(
+    (Array.isArray(rosterBody.players) ? rosterBody.players : [])
+      .map((entry) => entry && entry.steamId)
+      .filter((steamId) => /^7656119\d{10}$/.test(steamId || ''))
+  );
+  catalogCache = { at: Date.now(), challenges, roster };
+  return catalogCache;
+}
+
+function challengeById(catalog, id) {
+  return catalog.challenges.find((entry) => entry && entry.id === id) || null;
+}
+
+function validReward(value) {
+  return Number.isInteger(value) && value > 0 && value <= 100000;
+}
+
+async function dollarsFor(env, steamId) {
+  const row = await env.DB.prepare(
+    'SELECT COALESCE(SUM(amount), 0) AS dollars FROM claims WHERE steam_id = ?'
+  ).bind(steamId).first();
+  return Number(row && row.dollars) || 0;
+}
+
+async function currentClaims(env, steamId, keys) {
+  const result = await env.DB.prepare(
+    'SELECT challenge_id FROM claims WHERE steam_id = ? AND period_key IN (?, ?)'
+  ).bind(steamId, keys.daily, keys.weekly).all();
+  return (result.results || []).map((row) => row.challenge_id);
+}
+
+async function exchangeCode(env, code, redirectUri) {
+  const response = await fetch(TRACKER_TOKEN, {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'content-type': 'application/json',
+      authorization: 'Bearer ' + env.TRACKER_KEY,
+      'user-agent': 'smonk-bank/1.0 (+https://chasemilligan.github.io/smonk/)',
+    },
+    body: JSON.stringify({ code, redirect_uri: redirectUri }),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    const codeName = data && (data.errorCode || data.error);
+    const message = codeName === 'invalid_grant'
+      ? 'That sign-in expired. Close WARDOGS and try again.'
+      : 'WARDOGS Tracker could not finish the sign-in.';
+    return { ok: false, status: response.status || 502, error: message };
+  }
+  const player = data.player && typeof data.player === 'object' ? data.player : {};
+  const steamId = String(player.steamId || data.steamId || '');
+  if (!/^7656119\d{10}$/.test(steamId)) {
+    return { ok: false, status: 502, error: 'WARDOGS Tracker did not return a player.' };
+  }
+  const name = String(player.name || '').replace(/[\u0000-\u001f]/g, '').slice(0, 40);
+  return { ok: true, steamId, name };
+}
+
+async function postSession(request, env, origin) {
+  if (!env.TRACKER_KEY || !env.SESSION_SECRET) {
+    return json({ error: 'The dollar bank is not configured yet.' }, 503, origin);
+  }
+  const body = await request.json().catch(() => null);
+  const code = body && typeof body.code === 'string' ? body.code.trim() : '';
+  const redirectUri = body && typeof body.redirectUri === 'string' ? body.redirectUri.trim() : '';
+  const redirectOk = redirectUri === 'https://chasemilligan.github.io/smonk/auth/callback.html'
+    || redirectUri === 'http://localhost/wdt/auth/callback.html';
+  if (!code || !redirectOk) return json({ error: 'Sign-in did not finish. Try again.' }, 400, origin);
+  const exchanged = await exchangeCode(env, code, redirectUri);
+  if (!exchanged.ok) return json({ error: exchanged.error }, exchanged.status, origin);
+  const catalog = await loadCatalog(env);
+  if (!catalog.roster.has(exchanged.steamId)) {
+    return json({ error: 'That Steam account is not on the SMNK roster.' }, 403, origin);
+  }
+  const exp = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
+  const token = await signSession(env, { steamId: exchanged.steamId, name: exchanged.name, exp });
+  return json({ token, steamId: exchanged.steamId, name: exchanged.name, exp }, 200, origin);
+}
+
+async function getBalances(env, origin) {
+  const result = await env.DB.prepare(
+    'SELECT steam_id AS steamId, SUM(amount) AS dollars FROM claims GROUP BY steam_id'
+  ).all();
+  const balances = (result.results || []).map((row) => ({
+    steamId: row.steamId,
+    dollars: Number(row.dollars) || 0,
+  }));
+  return json({ balances }, 200, origin);
+}
+
+async function getMe(request, env, origin) {
+  const session = await readSession(env, request);
+  if (!session) return json({ error: 'Sign in to claim.' }, 401, origin);
+  const keys = periodKeys();
+  const [dollars, claims] = await Promise.all([
+    dollarsFor(env, session.steamId),
+    currentClaims(env, session.steamId, keys),
+  ]);
+  return json({
+    steamId: session.steamId,
+    name: session.name || '',
+    dollars,
+    claims,
+    periods: keys,
+  }, 200, origin);
+}
+
+async function postClaim(request, env, origin) {
+  const session = await readSession(env, request);
+  if (!session) return json({ error: 'Sign in to claim.' }, 401, origin);
+  const body = await request.json().catch(() => null);
+  const challengeId = body && typeof body.challengeId === 'string' ? body.challengeId.trim() : '';
+  const catalog = await loadCatalog(env);
+  if (!catalog.roster.has(session.steamId)) {
+    return json({ error: 'That Steam account is not on the SMNK roster.' }, 403, origin);
+  }
+  const challenge = challengeById(catalog, challengeId);
+  if (!challenge || (challenge.cadence !== 'daily' && challenge.cadence !== 'weekly') || !validReward(challenge.reward)) {
+    return json({ error: 'That challenge is not open.' }, 404, origin);
+  }
+  const keys = periodKeys();
+  const periodKey = periodKeyFor(challenge.cadence);
+  try {
+    await env.DB.prepare(
+      'INSERT INTO claims (steam_id, challenge_id, period_key, amount, claimed_at) VALUES (?, ?, ?, ?, ?)'
+    ).bind(session.steamId, challenge.id, periodKey, challenge.reward, new Date().toISOString()).run();
+  } catch (error) {
+    const message = String(error && error.message || error);
+    if (!/UNIQUE|constraint/i.test(message)) throw error;
+    const dollars = await dollarsFor(env, session.steamId);
+    const claims = await currentClaims(env, session.steamId, keys);
+    return json({ error: 'Already claimed.', dollars, claims }, 409, origin);
+  }
+  const dollars = await dollarsFor(env, session.steamId);
+  const claims = await currentClaims(env, session.steamId, keys);
+  return json({ ok: true, dollars, claims }, 200, origin);
+}
+
+export default {
+  async fetch(request, env) {
+    const origin = allowedOrigin(request.headers.get('origin') || '');
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        status: 204,
+        headers: origin ? {
+          'access-control-allow-origin': origin,
+          'access-control-allow-headers': 'authorization, content-type',
+          'access-control-allow-methods': 'GET, POST, OPTIONS',
+          'access-control-max-age': '86400',
+          vary: 'Origin',
+        } : {},
+      });
+    }
+    const url = new URL(request.url);
+    try {
+      if (request.method === 'GET' && url.pathname === '/') {
+        return json({ ok: true, periods: periodKeys() }, 200, origin);
+      }
+      if (request.method === 'POST' && url.pathname === '/session') return postSession(request, env, origin);
+      if (request.method === 'GET' && url.pathname === '/balances') return getBalances(env, origin);
+      if (request.method === 'GET' && url.pathname === '/me') return getMe(request, env, origin);
+      if (request.method === 'POST' && url.pathname === '/claims') return postClaim(request, env, origin);
+      return json({ error: 'Not found.' }, 404, origin);
+    } catch (error) {
+      return json({ error: error.message || 'The dollar bank failed.' }, 500, origin);
+    }
+  },
+};

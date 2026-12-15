@@ -1,4 +1,7 @@
 config/connect.json
+.wrangler/
+bank/.dev.vars
+bank/node_modules/
 data/connected.json
 data/snapshot.json
 data/snapshot.json.tmp

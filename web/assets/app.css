@@ -791,10 +791,155 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-size: 13px;
 }
 
+.bank {
+  margin: 18px 0 4px;
+  padding: 18px;
+  background: var(--raise);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brand);
+}
+
+.bank h2, .bank-column h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bank-you {
+  margin: 8px 0 0;
+  color: var(--text);
+}
+
+.bank-you a { color: var(--brand); }
+
+.bank-error {
+  margin: 8px 0 0;
+  color: var(--down);
+}
+
+.bank-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.dollar-heading { margin-top: 16px; }
+
+.bank-column p {
+  margin: 4px 0 10px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.dollar-challenge {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.dollar-challenge h3 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dollar-challenge p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dollar-reward {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.dollar-reward strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.claim, a.claim {
+  padding: 8px 12px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
+.claim:disabled { opacity: 0.55; cursor: wait; }
+
+.claim-done, .claim-wait {
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.dollar-board {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 1px solid var(--line);
+}
+
+.dollar-board a {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.dollar-board li:last-child a { border-bottom: 0; }
+.dollar-board a:hover { background: var(--raise-2); color: var(--text); }
+.dollar-board b { font-variant-numeric: tabular-nums; }
+.dollar-board em {
+  color: var(--brand);
+  font-style: normal;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.member-balance strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 42px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 800px) {
   body { padding: 18px 14px 48px; }
   .top, .dossier-head, .sync-panel, .clan-head, .challenge-meta { display: grid; grid-template-columns: 1fr; }
   .clan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bank-columns { grid-template-columns: 1fr; }
+  .dollar-challenge { display: grid; }
+  .dollar-reward { justify-items: start; }
   h1 { font-size: 42px; }
   .member-card { flex-basis: 78vw; }
   .card-level { font-size: 56px; }

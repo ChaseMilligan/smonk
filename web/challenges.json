@@ -1,0 +1,18 @@
+{
+  "challenges": [
+    {
+      "id": "daily-queue",
+      "cadence": "daily",
+      "title": "Queue up",
+      "detail": "Play a WARDOGS match today.",
+      "reward": 25
+    },
+    {
+      "id": "weekly-squad",
+      "cadence": "weekly",
+      "title": "Run it back",
+      "detail": "Play with the clan sometime this week.",
+      "reward": 100
+    }
+  ]
+}

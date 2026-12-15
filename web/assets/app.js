@@ -393,6 +393,7 @@ function renderDossier(player) {
 }
 
 function render() {
+  renderBank();
   if (!snapshot) {
     freshnessEl.textContent = 'No snapshot yet.';
     board.innerHTML = '';
@@ -815,6 +816,197 @@ async function loadClan() {
   }
 }
 
+const SESSION_KEY = 'smonk-session';
+const bankRoot = document.querySelector('#bank');
+const bankState = {
+  api: '',
+  challenges: [],
+  balances: [],
+  me: null,
+  error: '',
+};
+
+function readSession() {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    if (!value || typeof value.token !== 'string' || !/^7656119\d{10}$/.test(value.steamId || '')) return null;
+    if (value.exp && Number(value.exp) * 1000 < Date.now()) return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+function bankEndpoint(path) {
+  return bankState.api.replace(/\/$/, '') + path;
+}
+
+function namedPlayer(steamId) {
+  const players = snapshot && Array.isArray(snapshot.players) ? snapshot.players : [];
+  const player = players.find((item) => item.steamId === steamId);
+  if (player && player.name) return player.name;
+  const session = readSession();
+  if (session && session.steamId === steamId && session.name) return session.name;
+  return steamId;
+}
+
+function dollarRows() {
+  const amounts = new Map(bankState.balances.map((row) => [row.steamId, Number(row.dollars) || 0]));
+  const players = snapshot && Array.isArray(snapshot.players) ? snapshot.players : [];
+  const rows = players.map((player) => ({
+    steamId: player.steamId,
+    name: player.name || player.steamId,
+    dollars: amounts.get(player.steamId) || 0,
+  }));
+  for (const balance of bankState.balances) {
+    if (!rows.some((row) => row.steamId === balance.steamId)) {
+      rows.push({
+        steamId: balance.steamId,
+        name: namedPlayer(balance.steamId),
+        dollars: Number(balance.dollars) || 0,
+      });
+    }
+  }
+  rows.sort((a, b) => b.dollars - a.dollars || a.name.localeCompare(b.name));
+  return rows;
+}
+
+function challengeCard(challenge, session) {
+  const reward = '$' + formatNumber(challenge.reward);
+  const claimed = bankState.me && Array.isArray(bankState.me.claims) && bankState.me.claims.includes(challenge.id);
+  let action = '<span class="claim-wait">Bank offline</span>';
+  if (bankState.api && !session) {
+    const steam = page === 'member' && memberId ? '?steam=' + encodeURIComponent(memberId) : '';
+    action = '<a class="claim" href="auth/start.html' + steam + '">Sign in to claim</a>';
+  } else if (bankState.api && claimed) {
+    action = '<span class="claim-done">Claimed</span>';
+  } else if (bankState.api) {
+    action = '<button type="button" class="claim" data-claim="' + esc(challenge.id) + '">Claim ' + esc(reward) + '</button>';
+  }
+  return '<article class="dollar-challenge"><div><h3>' + esc(challenge.title) + '</h3><p>' + esc(challenge.detail || '') + '</p></div>'
+    + '<div class="dollar-reward"><strong>' + esc(reward) + '</strong>' + action + '</div></article>';
+}
+
+function renderBank() {
+  if (!bankRoot) return;
+  const session = readSession();
+  if (page === 'member') {
+    if (!memberId) {
+      bankRoot.hidden = true;
+      return;
+    }
+    const match = bankState.balances.find((row) => row.steamId === memberId);
+    const dollars = match ? Number(match.dollars) || 0 : 0;
+    bankRoot.hidden = false;
+    bankRoot.innerHTML = '<p class="clan-kicker">SMONK Dollars</p>'
+      + '<p class="member-balance"><strong>$' + formatNumber(dollars) + '</strong></p>';
+    return;
+  }
+  const dailies = bankState.challenges.filter((item) => item.cadence === 'daily');
+  const weeklies = bankState.challenges.filter((item) => item.cadence === 'weekly');
+  if (!dailies.length && !weeklies.length && !bankState.error) {
+    bankRoot.hidden = true;
+    return;
+  }
+  const dollars = session && bankState.me ? Number(bankState.me.dollars) || 0 : null;
+  const you = session
+    ? '<p class="bank-you">Signed in as ' + esc(session.name || namedPlayer(session.steamId))
+      + (dollars == null ? '' : ' · $' + formatNumber(dollars)) + '</p>'
+    : '<p class="bank-you"><a href="auth/start.html">Sign in with Steam</a> to claim.</p>';
+  const boardRows = dollarRows().map((row, index) => {
+    return '<li><a href="member.html?steam=' + encodeURIComponent(row.steamId) + '"><b>' + (index + 1) + '</b><strong>'
+      + esc(row.name) + '</strong><em>$' + formatNumber(row.dollars) + '</em></a></li>';
+  }).join('');
+  bankRoot.hidden = false;
+  bankRoot.innerHTML = '<h2>SMONK Dollars</h2>'
+    + you
+    + (bankState.error ? '<p class="bank-error">' + esc(bankState.error) + '</p>' : '')
+    + '<div class="bank-columns">'
+    + '<div class="bank-column"><h3>Today</h3><p>Resets at midnight.</p>' + dailies.map((item) => challengeCard(item, session)).join('') + '</div>'
+    + '<div class="bank-column"><h3>This week</h3><p>Resets Monday.</p>' + weeklies.map((item) => challengeCard(item, session)).join('') + '</div>'
+    + '</div>'
+    + '<div class="bank-column dollar-heading"><h3>Dollar board</h3>'
+    + (boardRows ? '<ol class="dollar-board">' + boardRows + '</ol>' : '<p>No balances yet.</p>')
+    + '</div>';
+}
+
+async function claimChallenge(id, button) {
+  const session = readSession();
+  if (!session || !bankState.api) return;
+  button.disabled = true;
+  try {
+    const response = await fetch(bankEndpoint('/claims'), {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: 'Bearer ' + session.token,
+      },
+      body: JSON.stringify({ challengeId: id }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) sessionStorage.removeItem(SESSION_KEY);
+    if (data && Array.isArray(data.claims)) {
+      bankState.me = {
+        steamId: session.steamId,
+        dollars: Number(data.dollars) || 0,
+        claims: data.claims,
+      };
+      const existing = bankState.balances.find((row) => row.steamId === session.steamId);
+      if (existing) existing.dollars = bankState.me.dollars;
+      else bankState.balances.push({ steamId: session.steamId, dollars: bankState.me.dollars });
+    }
+    bankState.error = response.ok || response.status === 409 ? '' : (data.error || 'Could not claim that.');
+  } catch {
+    bankState.error = 'Could not reach the dollar bank.';
+  }
+  renderBank();
+}
+
+async function loadBank() {
+  if (!bankRoot) return;
+  try {
+    const [configResponse, challengeResponse] = await Promise.all([
+      fetch('bank.json', { cache: 'no-store' }),
+      fetch('challenges.json', { cache: 'no-store' }),
+    ]);
+    const config = configResponse.ok ? await configResponse.json() : {};
+    const catalog = challengeResponse.ok ? await challengeResponse.json() : {};
+    const api = config && typeof config.api === 'string' ? config.api.trim().replace(/\/$/, '') : '';
+    bankState.api = api.startsWith('https://') ? api : '';
+    bankState.challenges = Array.isArray(catalog.challenges) ? catalog.challenges.filter((item) => {
+      return item && (item.cadence === 'daily' || item.cadence === 'weekly') && Number.isInteger(item.reward) && item.reward > 0;
+    }) : [];
+    if (bankState.api) {
+      const balancesResponse = await fetch(bankEndpoint('/balances'), { cache: 'no-store' });
+      if (balancesResponse.ok) {
+        const body = await balancesResponse.json();
+        bankState.balances = Array.isArray(body.balances) ? body.balances : [];
+      }
+      const session = readSession();
+      if (session) {
+        const meResponse = await fetch(bankEndpoint('/me'), {
+          cache: 'no-store',
+          headers: { authorization: 'Bearer ' + session.token },
+        });
+        if (meResponse.ok) bankState.me = await meResponse.json();
+        else if (meResponse.status === 401) sessionStorage.removeItem(SESSION_KEY);
+      }
+    }
+  } catch {
+    bankState.error = 'Could not load SMONK Dollars.';
+  }
+  renderBank();
+}
+
+if (bankRoot) {
+  bankRoot.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-claim]');
+    if (!button) return;
+    claimChallenge(button.getAttribute('data-claim'), button);
+  });
+}
+
 loadClan();
+loadBank();
 loadSnapshot();
 setInterval(loadSnapshot, POLL_MS);
