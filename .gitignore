@@ -1,0 +1,7 @@
+config/connect.json
+data/connected.json
+data/snapshot.json
+data/snapshot.json.tmp
+data/refresh.log
+data/refresh.lock
+data/*.tmp
