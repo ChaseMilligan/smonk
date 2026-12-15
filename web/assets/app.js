@@ -304,9 +304,11 @@ function renderUnlocks(player) {
     const chips = items.map((item) => {
       const name = item.name || item.gameId || 'Unknown';
       const href = safeUrl(item.url);
+      const image = safeUrl(item.imageUrl);
       const level = item.level && item.level > 1 ? '<i>lvl ' + esc(item.level) + '</i>' : '';
       const title = esc(item.gameId || '');
-      const inner = esc(name) + level;
+      const icon = image ? '<img src="' + esc(image) + '" alt="" loading="lazy">' : '';
+      const inner = icon + esc(name) + level;
       return href
         ? '<a class="chip" href="' + esc(href) + '" title="' + title + '">' + inner + '</a>'
         : '<span class="chip" title="' + title + '">' + inner + '</span>';

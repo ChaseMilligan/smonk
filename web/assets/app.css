@@ -821,6 +821,12 @@ button:disabled { opacity: 0.55; cursor: wait; }
 }
 
 .chip:hover { border-color: var(--brand); color: var(--text); }
+.chip img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
 .chip i { color: var(--faint); font-style: normal; font-size: 11px; }
 
 .notice { margin: 0 0 14px; color: var(--down); }
