@@ -2,7 +2,7 @@ import { periodKeyFor, periodKeys } from './period.js';
 import { knownMetric, measureChallenge, snapshotStats } from './stats.js';
 
 const TRACKER_TOKEN = 'https://wardogstracker.gg/api/v1/connect/token';
-const PAGES = 'http://smonk.valhallamc.ca';
+const PAGES = 'https://smonk.valhallamc.ca';
 const SESSION_SECONDS = 14 * 24 * 60 * 60;
 
 let catalogCache = { at: 0, challenges: null, roster: null };
@@ -126,7 +126,7 @@ async function fetchStats(steamId) {
   const response = await fetch('https://wardogstracker.gg/api/v1/players/' + steamId, {
     headers: {
       accept: 'application/json',
-      'user-agent': 'smonk-bank/1.0 (+http://smonk.valhallamc.ca/)',
+      'user-agent': 'smonk-bank/1.0 (+https://smonk.valhallamc.ca/)',
     },
   });
   if (!response.ok) throw new Error('Could not read WARDOGS stats.');
@@ -198,7 +198,7 @@ async function exchangeCode(env, code, redirectUri) {
       accept: 'application/json',
       'content-type': 'application/json',
       authorization: 'Bearer ' + env.TRACKER_KEY,
-      'user-agent': 'smonk-bank/1.0 (+http://smonk.valhallamc.ca/)',
+      'user-agent': 'smonk-bank/1.0 (+https://smonk.valhallamc.ca/)',
     },
     body: JSON.stringify({ code, redirect_uri: redirectUri }),
   });
