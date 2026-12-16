@@ -285,7 +285,11 @@ function renderCard(player, topLevel) {
   const gold = cell(player, 'gold');
   const unlocks = cell(player, 'unlocks');
   const rank = cell(player, 'rank');
-  const tag = clanTag(player);
+  const affiliation = clanTag(player);
+  const ourTag = clanData?.tag || 'SMNK';
+  const ourName = clanData?.name || 'SMONK ONE WEED';
+  const ours = [ourTag, '[' + ourTag + ']', ourName, '[' + ourTag + '] ' + ourName];
+  const tag = ours.some((label) => label.toUpperCase() === affiliation.toUpperCase()) ? '' : affiliation;
   const onTop = topLevel != null && numeric(player, 'level') === topLevel;
   const facts = [
     ['Rank', rank],
@@ -834,6 +838,15 @@ board.addEventListener('input', (event) => {
 function renderClan(clan) {
   const root = document.querySelector('#clan');
   if (!root || !clan || !clan.name) return;
+  const title = document.querySelector('#clan-title');
+  title.textContent = clan.name;
+  const url = safeUrl(clan.url);
+  if (url) title.href = url;
+  if (clan.tag) document.querySelector('.brand .mark').textContent = '[' + clan.tag + ']';
+  const description = document.querySelector('#clan-description');
+  description.textContent = clan.about || '';
+  description.hidden = !description.textContent.trim();
+
   const levelRank = clan.place && clan.place.rank ? clan.place.rank : clan.rank;
   const tiles = [
     ['Clan level', String(clan.level)],
@@ -864,11 +877,8 @@ function renderClan(clan) {
     + '<p class="challenge-meta"><strong>' + esc(String(safeDone)) + ' / ' + esc(String(safeGoal)) + '</strong>'
     + '<span>' + pct + '% · +' + esc(clan.challengeReward || '') + ' clan XP</span></p>'
     + '</section>'
-    + '<div class="clan-head"><div><p class="clan-kicker">[' + esc(clan.tag) + ']</p>'
-    + '<h2><a href="' + esc(safeUrl(clan.url)) + '">' + esc(clan.name) + '</a></h2>'
-    + '<p class="clan-about">' + esc(clan.about || '') + '</p></div>'
     + '<p class="clan-meta">' + esc(clan.region || '') + (clan.language ? ' · ' + esc(clan.language) : '')
-    + (since ? ' · since ' + esc(since) : '') + '</p></div>'
+    + (since ? ' · since ' + esc(since) : '') + '</p>'
     + '<div class="clan-stats">' + tiles + '</div>'
     + renderStandings(clan)
     + '<p class="clan-note">' + esc(clan.recruitingNote || clan.recruiting || '') + '</p>';
@@ -881,7 +891,7 @@ function standingRow(entry, ours) {
   if (entry.averageLevel && entry.averageLevel !== '—') details.push('avg ' + entry.averageLevel);
   return '<li class="' + (ours ? 'us' : '') + '"><a href="' + esc(safeUrl(entry.url)) + '">'
     + '<b class="standing-rank">#' + esc(String(entry.rank)) + '</b>'
-    + '<span class="standing-name"><strong>' + esc(tag + entry.name) + '</strong>'
+    + '<span class="standing-name"><strong>' + esc(ours ? 'Our clan' : tag + entry.name) + '</strong>'
     + '<em>' + esc(details.join(' · ')) + '</em></span>'
     + '<span class="standing-avg"><small>Level</small>' + esc(String(entry.level)) + '</span>'
     + '</a></li>';
@@ -912,7 +922,7 @@ function renderStandings(clan) {
     : '';
   const weekly = weeklyRows
     ? '<section class="standings weekly-standings"><p class="clan-kicker">Top this week</p>'
-      + '<p class="standings-note">Clan XP earned by SMNK members</p>'
+      + '<p class="standings-note">Clan XP earned by members</p>'
       + '<ol>' + weeklyRows + '</ol></section>'
     : '';
   if (!around && !weekly) return '';

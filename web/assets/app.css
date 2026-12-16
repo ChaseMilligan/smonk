@@ -233,22 +233,8 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-size: 18px;
 }
 
-.clan-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: end;
-}
-
-.clan-head h2 {
-  margin: 0;
-  font-size: clamp(26px, 4vw, 36px);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.clan-head h2 a { color: var(--text); text-decoration: none; }
-.clan-head h2 a:hover { color: var(--brand); }
+#clan-title { color: inherit; text-decoration: none; }
+#clan-title[href]:hover { color: var(--brand); }
 
 .clan-kicker {
   margin: 0 0 4px;
@@ -258,12 +244,12 @@ button:disabled { opacity: 0.55; cursor: wait; }
   letter-spacing: 0.16em;
 }
 
-.clan-meta, .clan-note, .clan-about {
+.clan-meta, .clan-note {
   margin: 8px 0 0;
   color: var(--muted);
 }
 
-.clan-about {
+.brand .lede {
   color: var(--text);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -1152,7 +1138,7 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
 
 @media (max-width: 800px) {
   body { padding: 18px 14px 48px; }
-  .sync-panel, .clan-head, .challenge-meta { display: grid; grid-template-columns: 1fr; }
+  .sync-panel, .challenge-meta { display: grid; grid-template-columns: 1fr; }
   .top { gap: 12px; }
   .account.is-in strong { max-width: 120px; }
   .clan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1167,4 +1153,13 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   h1 { font-size: 42px; }
   .member-card { flex-basis: 78vw; }
   .card-level { font-size: 56px; }
+}
+
+@media (max-width: 600px) {
+  .top { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .top .brand { display: contents; }
+  .top .account { grid-area: 1 / 2; }
+  .top .mark, .top .lede { margin: 0; }
+  .top h1, .top .lede { grid-column: 1 / -1; }
+  .top h1 { font-size: clamp(30px, 9vw, 42px); line-height: 1; }
 }
