@@ -468,7 +468,26 @@ function render() {
   });
 }
 
+function renderMemberSync(session) {
+  const panel = document.querySelector('#member-sync');
+  if (!panel) return;
+  const visible = snapshot?.players.some((player) => player.steamId === memberId)
+    && (!session || session.steamId === memberId);
+  panel.hidden = !visible;
+  panel.classList.toggle('sync-panel', !!visible);
+  if (!visible) return;
+
+  panel.querySelector('h2').textContent = session ? 'Update your stats' : 'Sign in to SMNK';
+  panel.querySelector('p').textContent = session
+    ? 'Close WARDOGS, then sign in with Steam to refresh your stats.'
+    : 'Sign in with Steam to view your profile and update your stats.';
+  const link = panel.querySelector('a');
+  link.textContent = session ? 'Update my stats' : 'Sign in with Steam';
+  link.href = session ? 'auth/start.html?steam=' + encodeURIComponent(memberId) : 'auth/start.html';
+}
+
 function renderMember(players) {
+  renderMemberSync(readSession());
   const player = players.find((item) => item.steamId === memberId);
   if (!player) {
     document.title = 'Not on the roster · SMNK';
@@ -476,8 +495,6 @@ function renderMember(players) {
       + '<p>That SteamID is not on this board. <a href="./">Back to the clan</a>.</p></section>';
     return;
   }
-  const syncLink = document.querySelector('.sync-button');
-  if (syncLink) syncLink.href = 'auth/start.html?steam=' + encodeURIComponent(player.steamId);
   document.title = player.name + ' · SMNK';
   board.innerHTML = renderDossier(player);
 }
@@ -860,6 +877,7 @@ function renderAccount() {
   const link = document.querySelector('#account');
   if (!link) return;
   const session = readSession();
+  renderMemberSync(session);
   if (!session) {
     link.className = 'account';
     link.href = 'auth/start.html';
