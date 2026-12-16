@@ -114,8 +114,9 @@ async function loadCatalog(env) {
   return catalogCache;
 }
 
-function challengeById(catalog, id) {
-  return catalog.challenges.find((entry) => entry && entry.id === id) || null;
+export function activeChallengeById(catalog, keys, id) {
+  const active = activeChallenges(catalog.challenges.filter(openChallenge), keys, catalog.averageLevel);
+  return active.find((entry) => entry && entry.id === id) || null;
 }
 
 function activeChallenges(challenges, keys = periodKeys(), averageLevel = 100) {
@@ -313,7 +314,7 @@ async function postClaim(request, env, origin) {
   if (!catalog.roster.has(session.steamId)) {
     return json({ error: 'That Steam account is not on the SMNK roster.' }, 403, origin);
   }
-  const challenge = challengeById(activeChallenges(catalog.challenges.filter(openChallenge), keys, catalog.averageLevel), challengeId);
+  const challenge = activeChallengeById(catalog, keys, challengeId);
   if (!openChallenge(challenge)) return json({ error: 'That challenge is not open.' }, 404, origin);
   const periodKey = challenge.cadence === 'weekly' ? keys.weekly : keys.daily;
   const progress = await progressFor(env, session.steamId, catalog.challenges, catalog.averageLevel);
@@ -368,7 +369,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/session') return postSession(request, env, origin);
       if (request.method === 'GET' && url.pathname === '/balances') return getBalances(env, origin);
       if (request.method === 'GET' && url.pathname === '/me') return getMe(request, env, origin);
-      if (request.method === 'POST' && url.pathname === '/claims') return postClaim(request, env, origin);
+      if (request.method === 'POST' && url.pathname === '/claims') return await postClaim(request, env, origin);
       return json({ error: 'Not found.' }, 404, origin);
     } catch (error) {
       return json({ error: error.message || 'The dollar bank failed.' }, 500, origin);
