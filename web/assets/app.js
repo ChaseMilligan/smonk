@@ -364,6 +364,38 @@ function unlockCard(item, ownership) {
     : '<div class="unlock-card" data-percent="' + percent + '">' + content + '</div>';
 }
 
+function renderCosmetics(player) {
+  const items = player.cosmetics;
+  const heading = '<section class="cosmetics"><h2>Cosmetics</h2>';
+  if (!items?.length) {
+    return heading + '<p class="synced">' + (items ? 'No cosmetics owned.' : 'Cosmetics unavailable.')
+      + '</p></section>';
+  }
+  const equipped = items.filter((item) => item.equipped).length;
+  const cards = items.map((item) => {
+    const image = safeUrl(item.imageUrl);
+    const link = safeUrl(item.url);
+    const art = image ? '<img loading="lazy" src="' + esc(image) + '" alt="">' : leaderIcon('achievements');
+    const price = item.gold != null
+      ? formatNumber(item.gold) + (item.gold === 1 ? ' gold bar' : ' gold bars')
+      : esc(item.source || 'Price unavailable');
+    const cash = item.cashToday != null ? '$' + formatNumber(item.cashToday) + ' cash today' : '';
+    const owners = item.owners == null ? '—' : formatNumber(item.owners);
+    const facts = '<div class="cosmetic-facts"><span>' + price + '</span>'
+      + (cash ? '<span>' + cash + '</span>' : '')
+      + '<span>Tracked owners <b>' + owners + '</b></span></div>';
+    const content = '<div class="unlock-art">' + art
+      + (item.equipped ? '<span class="equipped">Equipped</span>' : '') + '</div>'
+      + '<div class="unlock-meta">' + esc(item.type) + '</div>'
+      + '<strong>' + esc(item.name) + (link ? '<span aria-hidden="true"> ↗</span>' : '') + '</strong>' + facts;
+    return link ? '<a class="unlock-card" href="' + esc(link) + '">' + content + '</a>'
+      : '<div class="unlock-card">' + content + '</div>';
+  }).join('');
+  return heading + '<div class="unlock-summary"><span>' + items.length + ' owned · ' + equipped + ' equipped</span>'
+    + '<a href="https://wardogstracker.gg/profile/' + encodeURIComponent(player.steamId) + '/skins">View on Tracker ↗</a></div>'
+    + '<div class="unlock-group">' + cards + '</div></section>';
+}
+
 function renderUnlocks(player, players) {
   if (player.error && !player.unlocks) return '';
   const heading = '<section class="unlocks"><h2>Unlocks</h2>';
@@ -510,6 +542,7 @@ function renderDossier(player, players) {
     + '<h2 class="role-title">Role breakdown</h2><p class="role-caption">Progress toward the next level in each role</p><div class="role-grid">' + roles + '</div>'
     + '<p class="synced">' + esc(synced) + '</p>'
     + renderUnlocks(player, players)
+    + renderCosmetics(player)
     + '</article>';
 }
 
@@ -583,7 +616,7 @@ function renderMember(players) {
   }
   document.title = player.name + ' · SMNK';
   board.innerHTML = renderDossier(player, players);
-  if (bankRoot) board.querySelector('.dossier').insertBefore(bankRoot, board.querySelector('.unlocks'));
+  if (bankRoot) board.querySelector('.dossier').insertBefore(bankRoot, board.querySelector('.unlocks, .cosmetics'));
   filterUnlocks();
 }
 
@@ -631,6 +664,7 @@ function blankPlayer(entry) {
     error: null,
     stats: null,
     achievements: entry.steamAchievements ?? null,
+    cosmetics: Array.isArray(entry.cosmetics) ? entry.cosmetics : null,
     leaderboardRank: null,
     leaderboardPlayers: null,
     unlocks: null,
@@ -748,7 +782,7 @@ async function loadRoster() {
   for (const entry of [].concat(data.players || [], extras)) {
     if (!entry || !entry.steamId || hidden.has(entry.steamId) || seen.has(entry.steamId)) continue;
     seen.add(entry.steamId);
-    roster.push({ steamId: String(entry.steamId), note: entry.note || '', steamAchievements: entry.steamAchievements });
+    roster.push({ steamId: String(entry.steamId), note: entry.note || '', steamAchievements: entry.steamAchievements, cosmetics: entry.cosmetics });
   }
   return roster;
 }

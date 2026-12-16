@@ -28,6 +28,8 @@ jobs:
         run: node scripts/fetch-clan.mjs
       - name: Refresh public Steam achievements
         run: node scripts/fetch-achievements.mjs
+      - name: Refresh public member cosmetics
+        run: node scripts/fetch-cosmetics.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -922,8 +922,8 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-size: 13px;
 }
 
-.unlocks { margin-top: 32px; border-top: 1px solid var(--line); }
-.unlocks h2 { margin: 22px 0 4px; font-size: 23px; }
+.cosmetics, .unlocks { margin-top: 32px; border-top: 1px solid var(--line); }
+.cosmetics h2, .unlocks h2 { margin: 22px 0 4px; font-size: 23px; }
 .unlock-summary, .unlock-tools, .unlock-filters, .unlock-meta {
   display: flex;
   align-items: center;
@@ -968,6 +968,35 @@ button:disabled { opacity: 0.55; cursor: wait; }
   color: var(--text);
   padding: 14px;
   text-decoration: none;
+}
+.cosmetics .unlock-card { display: flex; flex-direction: column; }
+.cosmetics .unlock-card strong { margin-bottom: 14px; }
+.cosmetic-facts {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--olive);
+}
+.cosmetic-facts span:first-child { color: var(--amber); font-size: 15px; font-weight: 700; }
+.cosmetic-facts span:last-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px; color: var(--muted); }
+.cosmetic-facts b { color: var(--text); }
+.cosmetics .unlock-group { margin-top: 16px; }
+.cosmetics .unlock-art { position: relative; }
+.cosmetics .equipped {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  padding: 3px 7px;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
 }
 .unlock-art {
   display: grid;
