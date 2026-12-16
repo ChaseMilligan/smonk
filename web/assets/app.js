@@ -117,7 +117,7 @@ function numeric(player, key) {
 }
 
 function cell(player, key) {
-  if (player.error && !player.stats && key !== 'name') {
+  if (player.error && !player.stats && key !== 'name' && key !== 'achievements') {
     return { text: '—', title: player.error, hidden: false };
   }
   const stats = player.stats;
@@ -602,7 +602,7 @@ function blankPlayer(entry) {
     clan: null,
     error: null,
     stats: null,
-    achievements: null,
+    achievements: entry.steamAchievements ?? null,
     leaderboardRank: null,
     leaderboardPlayers: null,
     unlocks: null,
@@ -618,7 +618,6 @@ function applyPlayer(base, player) {
   base.profileUrl = player.profileUrl || base.profileUrl;
   base.twitch = player.twitch || null;
   base.clan = player.clan || null;
-  base.achievements = player.achievements ?? null;
   base.leaderboardRank = player.leaderboardRank ?? null;
   base.leaderboardPlayers = player.leaderboardPlayers ?? null;
   base.error = null;
@@ -721,7 +720,7 @@ async function loadRoster() {
   for (const entry of [].concat(data.players || [], extras)) {
     if (!entry || !entry.steamId || hidden.has(entry.steamId) || seen.has(entry.steamId)) continue;
     seen.add(entry.steamId);
-    roster.push({ steamId: String(entry.steamId), note: entry.note || '' });
+    roster.push({ steamId: String(entry.steamId), note: entry.note || '', steamAchievements: entry.steamAchievements });
   }
   return roster;
 }

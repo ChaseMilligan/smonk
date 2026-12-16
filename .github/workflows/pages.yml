@@ -26,6 +26,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Refresh clan stats
         run: node scripts/fetch-clan.mjs
+      - name: Refresh public Steam achievements
+        run: node scripts/fetch-achievements.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
