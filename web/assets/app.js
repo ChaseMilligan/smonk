@@ -745,6 +745,7 @@ async function loadSnapshot() {
       players,
     };
     lastFetchedAt = fetchedAt;
+    renderAccount();
     render();
   } catch (error) {
     if (!snapshot) {
@@ -937,6 +938,7 @@ async function loadClan() {
     if (!response.ok) return;
     clanData = await response.json();
     if (root) renderClan(clanData);
+    renderAccount();
     renderBank();
   } catch {
     if (root) root.hidden = true;
@@ -968,12 +970,16 @@ function renderAccount() {
   const name = String(session.name || fromBank || 'My profile').replace(/[\u0000-\u001f]/g, '').trim() || 'My profile';
   link.className = 'account is-in';
   link.href = 'member.html?steam=' + encodeURIComponent(session.steamId);
-  link.replaceChildren();
+  const portrait = document.createElement('span');
+  portrait.className = 'member-list-avatar';
+  portrait.setAttribute('aria-hidden', 'true');
+  portrait.innerHTML = memberAvatar(session.steamId, name);
   const state = document.createElement('span');
+  state.className = 'account-status';
   state.textContent = 'Signed in';
   const who = document.createElement('strong');
   who.textContent = name;
-  link.append(state, who);
+  link.replaceChildren(portrait, state, who);
 }
 
 function readSession() {
