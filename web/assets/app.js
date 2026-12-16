@@ -950,7 +950,7 @@ function standingRow(entry, ours) {
   if (entry.averageLevel && entry.averageLevel !== '—') details.push('avg ' + entry.averageLevel);
   return '<li class="' + (ours ? 'us' : '') + '"><a href="' + esc(safeUrl(entry.url)) + '">'
     + '<b class="standing-rank">#' + esc(String(entry.rank)) + '</b>'
-    + '<span class="standing-name"><strong>' + esc(ours ? 'Our clan' : tag + entry.name) + '</strong>'
+    + '<span class="standing-name"><strong>' + esc(tag + entry.name) + '</strong>'
     + '<em>' + esc(details.join(' · ')) + '</em></span>'
     + '<span class="standing-avg"><small>Level</small>' + esc(String(entry.level)) + '</span>'
     + '</a></li>';
