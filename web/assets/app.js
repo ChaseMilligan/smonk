@@ -159,6 +159,31 @@ function memberHref(player) {
   return 'member.html?steam=' + encodeURIComponent(player.steamId);
 }
 
+const LEADER_ICONS = {
+  level: 'progression',
+  xp: 'growth',
+  cash: 'cash',
+  gold: 'gold-nuggets',
+  unlocks: 'key',
+  value: 'emerald',
+  achievements: 'achievement',
+  rank: 'laurels-trophy',
+  'role:assault': 'ak47',
+  'role:medic': 'ambulance',
+  'role:recon': 'binoculars',
+  'role:support': 'healing-shield',
+  'role:driver': 'steering-wheel',
+  'role:pilot': 'jet-fighter',
+};
+
+function leaderIcon(key) {
+  return '<img class="leader-icon" src="assets/stat-' + LEADER_ICONS[key] + '.png" alt="">';
+}
+
+function dogRankIcon() {
+  return '<span class="leader-rank-icon" aria-hidden="true"></span>';
+}
+
 const LEADERS = [
   ['level', 'Wardog level', 'high'],
   ['xp', 'Career XP', 'high'],
@@ -192,12 +217,13 @@ function renderLeaders(players) {
     if (!ranked.length) return '';
     const steps = ranked.map((item, index) => {
       const place = index + 1;
-      return '<a class="place place-' + place + '" href="' + esc(memberHref(item.player)) + '">'
-        + '<b>' + place + '</b>'
-        + '<strong>' + esc(item.player.name) + '</strong>'
-        + '<em>' + esc(item.text) + '</em></a>';
+      return '<a class="leader-entry place-' + place + '" href="' + esc(memberHref(item.player)) + '">'
+        + '<span class="leader-rank" role="img" aria-label="Rank ' + place + ', wolf howl">' + dogRankIcon() + '</span>'
+        + avatar(item.player, true)
+        + '<span class="leader-details"><strong>' + esc(item.player.name) + '</strong>'
+        + '<em>' + esc(item.text) + '</em></span></a>';
     }).join('');
-    return '<article class="leader"><span>' + esc(label) + '</span><div class="podium">' + steps + '</div></article>';
+    return '<article class="leader"><h3 class="leader-label">' + leaderIcon(key) + '<span>' + esc(label) + '</span></h3><div class="podium">' + steps + '</div></article>';
   }).join('');
   if (!cards) return '';
   return '<section class="leaders"><h2>Stat leaders</h2><div class="leader-grid">' + cards + '</div></section>';
@@ -241,7 +267,7 @@ function renderCard(player, topLevel) {
   const problem = player.error ? '<span class="card-problem">' + esc(player.error) + '</span>' : '';
 
   return '<a class="member-card' + (player.error ? ' is-missing' : '') + '" href="' + esc(memberHref(player)) + '">'
-    + '<span class="card-id">' + avatar(player) + '<span><span class="card-name">' + esc(player.name) + '</span>'
+    + '<span class="card-id">' + avatar(player, true) + '<span><span class="card-name">' + esc(player.name) + '</span>'
     + (tag ? '<span class="card-tag">' + esc(tag) + '</span>' : '') + '</span>'
     + (onTop ? '<span class="badge">On top</span>' : '') + '</span>'
     + '<span class="card-level ' + (level.hidden ? 'hidden-val' : '') + '">' + esc(level.text) + '</span>'
