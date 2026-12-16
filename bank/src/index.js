@@ -1,3 +1,4 @@
+import { AWARD_CRON, payWeeklyLeaders } from './weekly-awards.js';
 import { inventory, rewardUpdate, shopAction, shopItems } from './shop.js';
 import { challengeForPeriod, periodKeys } from './period.js';
 import { knownMetric, measureChallenge, scaleCareerXpGoal, snapshotStats } from './stats.js';
@@ -367,8 +368,10 @@ async function postClaim(request, env, origin) {
 }
 
 export default {
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(seedBaselines(env));
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(event.cron === AWARD_CRON
+      ? payWeeklyLeaders(env, event.scheduledTime, PAGES)
+      : seedBaselines(env));
   },
   async fetch(request, env) {
     const origin = allowedOrigin(request.headers.get('origin') || '');
