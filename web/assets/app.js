@@ -20,9 +20,11 @@ const openPanels = new Set();
 const page = document.body.dataset.page || 'home';
 const memberId = new URLSearchParams(window.location.search).get('steam') || '';
 let snapshot = null;
+let clanData = null;
 let lastFetchedAt = null;
 let loading = false;
 let carouselScroll = 0;
+let leaderCarouselScroll = 0;
 
 const board = document.querySelector('#board');
 const freshnessEl = document.querySelector('#freshness');
@@ -88,7 +90,10 @@ const FRAMES = {
 function frameKey(player) {
   const frame = player.avatarFrame;
   if (!frame) return '';
-  return typeof frame === 'string' ? frame : (frame.key || '');
+  const value = typeof frame === 'string' ? frame : (frame.key || frame.name || '');
+  if (FRAMES[value]) return value;
+  const match = Object.entries(FRAMES).find(([, detail]) => detail.name.toLowerCase() === value.toLowerCase());
+  return match ? match[0] : '';
 }
 
 function numeric(player, key) {
@@ -226,18 +231,35 @@ function renderLeaders(players) {
     return '<article class="leader"><h3 class="leader-label">' + leaderIcon(key) + '<span>' + esc(label) + '</span></h3><div class="podium">' + steps + '</div></article>';
   }).join('');
   if (!cards) return '';
-  return '<section class="leaders"><h2>Stat leaders</h2><div class="leader-grid">' + cards + '</div></section>';
+  return '<section class="leaders carousel"><div class="carousel-head"><h2>Stat leaders</h2><div class="carousel-actions">'
+    + '<button type="button" class="nav-button" data-scroll="prev" aria-label="Show previous stat leaders">Prev</button>'
+    + '<button type="button" class="nav-button" data-scroll="next" aria-label="Show next stat leaders">Next</button>'
+    + '</div></div><div class="leader-grid scroller" tabindex="0" aria-label="Stat leader categories">'
+    + cards + '</div></section>';
 }
 
-function avatar(player, large) {
+function avatar(player, large, size) {
   const url = safeUrl(player.avatarUrl);
   const face = url
     ? '<img src="' + esc(url) + '" alt="">'
     : '<span class="avatar-fallback" aria-hidden="true">' + esc((player.name || '?').slice(0, 1).toUpperCase()) + '</span>';
   const frame = large ? FRAMES[frameKey(player)] : null;
   if (!frame) return face;
-  const pad = Math.max(3, Math.round(64 * frame.thickness));
+  const pad = Math.max(3, Math.round((size || 64) * frame.thickness));
   return '<span class="avatar-frame" style="background:' + esc(frame.border) + ';padding:' + pad + 'px">' + face + '</span>';
+}
+
+function memberAvatar(steamId, name) {
+  const players = snapshot && Array.isArray(snapshot.players) ? snapshot.players : [];
+  const player = players.find((item) => item.steamId === String(steamId));
+  const clanMember = clanData && Array.isArray(clanData.memberProfiles)
+    ? clanData.memberProfiles.find((item) => item.steamId === String(steamId))
+    : null;
+  return avatar({
+    name: player && player.name ? player.name : name,
+    avatarUrl: player && player.avatarUrl ? player.avatarUrl : (clanMember && clanMember.avatarUrl),
+    avatarFrame: player && player.avatarFrame ? player.avatarFrame : (clanMember && clanMember.avatarFrame),
+  }, true, 32);
 }
 
 function clanTag(player) {
@@ -423,6 +445,7 @@ function render() {
   freshnessEl.textContent = signedIn + 'Read from WARDOGS Tracker ' + updated + '. This page checks again around ' + next + '.' + problem;
 
   const players = Array.isArray(snapshot.players) ? snapshot.players : [];
+  if (page !== 'member' && clanData) renderClan(clanData);
   if (page === 'member') {
     renderMember(players);
     return;
@@ -435,11 +458,14 @@ function render() {
   }
 
   board.innerHTML = renderCarousel(players) + renderLeaders(players);
-  const scroller = board.querySelector('.scroller');
-  if (scroller) {
-    scroller.scrollLeft = carouselScroll;
-    bindCarousel(scroller);
-  }
+  board.querySelectorAll('.scroller').forEach((scroller) => {
+    const isLeaders = scroller.classList.contains('leader-grid');
+    scroller.scrollLeft = isLeaders ? leaderCarouselScroll : carouselScroll;
+    bindCarousel(scroller, (scrollLeft) => {
+      if (isLeaders) leaderCarouselScroll = scrollLeft;
+      else carouselScroll = scrollLeft;
+    });
+  });
 }
 
 function renderMember(players) {
@@ -652,7 +678,7 @@ async function loadSnapshot() {
   }
 }
 
-function bindCarousel(scroller) {
+function bindCarousel(scroller, rememberScroll) {
   let pointerId = null;
   let startX = 0;
   let startScroll = 0;
@@ -682,7 +708,7 @@ function bindCarousel(scroller) {
     if (pointerId !== event.pointerId) return;
     pointerId = null;
     scroller.classList.remove('is-dragging');
-    carouselScroll = scroller.scrollLeft;
+    rememberScroll(scroller.scrollLeft);
   };
   scroller.addEventListener('pointerup', endDrag);
   scroller.addEventListener('pointercancel', endDrag);
@@ -693,17 +719,19 @@ function bindCarousel(scroller) {
     dragged = false;
   }, true);
   scroller.addEventListener('scroll', () => {
-    carouselScroll = scroller.scrollLeft;
+    rememberScroll(scroller.scrollLeft);
   }, { passive: true });
 }
 
 board.addEventListener('click', (event) => {
   const scrollButton = event.target.closest('[data-scroll]');
   if (scrollButton) {
-    const scroller = board.querySelector('.scroller');
-    const card = scroller && scroller.querySelector('.member-card');
+    const carousel = scrollButton.closest('.carousel');
+    const scroller = carousel && carousel.querySelector('.scroller');
+    const card = scroller && scroller.firstElementChild;
     if (!scroller || !card) return;
-    const distance = card.getBoundingClientRect().width + 14;
+    const gap = parseFloat(getComputedStyle(scroller).columnGap) || 14;
+    const distance = card.getBoundingClientRect().width + gap;
     scroller.scrollBy({
       left: scrollButton.dataset.scroll === 'next' ? distance : -distance,
       behavior: 'smooth',
@@ -774,16 +802,36 @@ function standingRow(entry, ours) {
     + '</a></li>';
 }
 
+function weeklyLeaderRow(entry) {
+  if (!entry || !entry.name) return '';
+  const name = String(entry.name).replace(/^\*\*(.*)\*\*$/, '$1');
+  return '<li><a href="' + esc(memberHref({ steamId: entry.steamId })) + '">'
+    + '<b class="standing-rank">#' + esc(String(entry.rank)) + '</b>'
+    + '<span class="member-list-avatar" aria-hidden="true">' + memberAvatar(entry.steamId, name) + '</span>'
+    + '<span class="standing-name"><strong>' + esc(name) + '</strong></span>'
+    + '<span class="standing-avg"><small>Weekly XP</small>' + esc(String(entry.weekXp)) + '</span>'
+    + '</a></li>';
+}
+
 function renderStandings(clan) {
   const rows = [
     standingRow(clan.ahead, false),
     standingRow(clan.place, true),
     standingRow(clan.behind, false),
   ].join('');
-  if (!clan.place || !rows) return '';
-  return '<section class="standings"><p class="clan-kicker">Around us</p>'
-    + '<p class="standings-note">By clan level</p>'
-    + '<ol>' + rows + '</ol></section>';
+  const weeklyRows = (clan.weeklyLeaders || []).map(weeklyLeaderRow).join('');
+  const around = clan.place && rows
+    ? '<section class="standings"><p class="clan-kicker">Around us</p>'
+      + '<p class="standings-note">By clan level</p>'
+      + '<ol>' + rows + '</ol></section>'
+    : '';
+  const weekly = weeklyRows
+    ? '<section class="standings weekly-standings"><p class="clan-kicker">Top this week</p>'
+      + '<p class="standings-note">Clan XP earned by SMNK members</p>'
+      + '<ol>' + weeklyRows + '</ol></section>'
+    : '';
+  if (!around && !weekly) return '';
+  return '<div class="clan-rankings">' + around + weekly + '</div>';
 }
 
 async function loadClan() {
@@ -792,7 +840,9 @@ async function loadClan() {
   try {
     const response = await fetch('clan.json', { cache: 'no-store' });
     if (!response.ok) return;
-    renderClan(await response.json());
+    clanData = await response.json();
+    renderClan(clanData);
+    renderBank();
   } catch {
     root.hidden = true;
   }
@@ -931,7 +981,8 @@ function renderBank() {
       + (dollars == null ? '' : ' · $' + formatNumber(dollars)) + '</p>'
     : '<p class="bank-you"><a href="auth/start.html">Sign in with Steam</a> to check your stats.</p>';
   const boardRows = dollarRows().map((row, index) => {
-    return '<li><a href="member.html?steam=' + encodeURIComponent(row.steamId) + '"><b>' + (index + 1) + '</b><strong>'
+    return '<li><a href="member.html?steam=' + encodeURIComponent(row.steamId) + '"><b>' + (index + 1) + '</b>'
+      + '<span class="member-list-avatar" aria-hidden="true">' + memberAvatar(row.steamId, row.name) + '</span><strong>'
       + esc(row.name) + '</strong><em>$' + formatNumber(row.dollars) + '</em></a></li>';
   }).join('');
   bankRoot.hidden = false;

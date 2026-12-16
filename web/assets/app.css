@@ -299,6 +299,15 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 .standings { margin-top: 16px; }
 
+.clan-rankings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.clan-rankings .standings { min-width: 0; margin-top: 0; }
+
 .standings-note {
   margin: 0;
   color: var(--muted);
@@ -323,6 +332,34 @@ button:disabled { opacity: 0.55; cursor: wait; }
   color: var(--text);
   text-decoration: none;
 }
+
+.weekly-standings a { grid-template-columns: 52px 40px minmax(0, 1fr) auto; }
+
+.member-list-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+}
+
+.member-list-avatar > img, .member-list-avatar > .avatar-fallback,
+.member-list-avatar .avatar-frame img, .member-list-avatar .avatar-frame .avatar-fallback {
+  width: 32px;
+  height: 32px;
+  border-radius: 2px;
+  object-fit: cover;
+  background: var(--raise-2);
+}
+
+.member-list-avatar > .avatar-fallback, .member-list-avatar .avatar-frame .avatar-fallback {
+  display: grid;
+  place-items: center;
+  color: var(--brand);
+  font-size: 15px;
+}
+
+.member-list-avatar .avatar-frame { border-radius: 5px; }
 
 .standings li:last-child a { border-bottom: 0; }
 
@@ -473,13 +510,12 @@ button:disabled { opacity: 0.55; cursor: wait; }
 }
 
 .leader-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 12px;
   margin-top: 12px;
 }
 
 .leader {
+  flex: 0 0 310px;
+  scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   padding: 12px;
@@ -622,6 +658,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 .scroller.is-dragging { cursor: grabbing; scroll-snap-type: none; }
 .scroller.is-dragging .member-card { pointer-events: none; }
+.scroller.is-dragging .leader-entry { pointer-events: none; }
 
 .member-card {
   flex: 0 0 280px;
@@ -1008,7 +1045,7 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
 
 .dollar-board a {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
+  grid-template-columns: 36px 40px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
@@ -1043,6 +1080,7 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   .top { gap: 12px; }
   .account.is-in strong { max-width: 120px; }
   .clan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .clan-rankings { grid-template-columns: 1fr; }
   .bank-columns { grid-template-columns: 1fr; }
   .dollar-challenge { display: grid; }
   .dollar-reward { justify-items: start; }

@@ -33,6 +33,41 @@ function read(text, pattern, label) {
   return match;
 }
 
+function parseWeeklyLeaders(html) {
+  const marker = html.indexOf('Top this week');
+  if (marker < 0) return [];
+  const section = html.slice(marker, marker + 16000);
+  const rows = [...section.matchAll(/<div class="flex items-center justify-between[^\"]*">([\s\S]*?)<\/div>/g)];
+  return rows.flatMap(([markup]) => {
+    const profile = markup.match(/<a[^>]+href="\/profile\/(\d+)"[^>]*>([\s\S]*?)<\/a>/);
+    if (!profile) return [];
+    const name = decode(profile[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+    const amount = decode(markup.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ')).match(/\+\s*([\d,.]+\s*[KMB]?)/i);
+    if (!name || !amount) return [];
+    return [{
+      rank: 0,
+      steamId: profile[1],
+      name,
+      weekXp: '+' + amount[1].replace(/\s+/g, ''),
+    }];
+  }).slice(0, 3).map((leader, index) => ({ ...leader, rank: index + 1 }));
+}
+
+function parseMemberProfiles(html) {
+  const profiles = new Map();
+  for (const [, steamId, markup] of html.matchAll(/<a\b[^>]*href="\/profile\/(\d+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const avatar = markup.match(/<img\b[^>]*src="(https:\/\/avatars\.steamstatic\.com\/[^\"]+)"/);
+    if (!avatar || profiles.has(steamId)) continue;
+    const frame = markup.match(/data-frame-tip="([^\"]+)"/);
+    profiles.set(steamId, {
+      steamId,
+      avatarUrl: decode(avatar[1]),
+      avatarFrame: frame ? decode(frame[1]) : null,
+    });
+  }
+  return [...profiles.values()];
+}
+
 function parseClan(html) {
   const text = flatten(html);
   const summary = read(
@@ -86,6 +121,8 @@ function parseClan(html) {
     fetchedAt: new Date().toISOString(),
     source: 'WARDOGS Tracker',
     sourceUrl: CLAN_URL,
+    weeklyLeaders: parseWeeklyLeaders(html),
+    memberProfiles: parseMemberProfiles(html),
   };
 }
 
