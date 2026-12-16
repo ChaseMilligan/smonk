@@ -16,7 +16,8 @@ const GROUPS = [
   ['unmatched', 'Unmatched'],
 ];
 
-const openPanels = new Set();
+let unlockFilter = '';
+let unlockSearch = '';
 const page = document.body.dataset.page || 'home';
 const memberId = new URLSearchParams(window.location.search).get('steam') || '';
 let snapshot = null;
@@ -322,54 +323,77 @@ function renderCarousel(players) {
     + '</div></section>';
 }
 
+function unlockCard(item) {
+  const name = item.name || item.gameId || 'Unknown item';
+  const href = safeUrl(item.url);
+  const image = safeUrl(item.imageUrl);
+  const level = item.level != null ? '<span>Level ' + esc(item.level) + '</span>' : '';
+  const art = image ? '<img loading="lazy" src="' + esc(image) + '" alt="">' : leaderIcon('unlocks');
+  const content = '<div class="unlock-art">' + art + '</div>'
+    + '<div class="unlock-meta">' + esc(item.type || 'Unmatched') + level + '</div>'
+    + '<strong>' + esc(name) + (href ? '<span aria-hidden="true"> ↗</span>' : '') + '</strong>';
+  return href
+    ? '<a class="unlock-card" href="' + esc(href) + '">' + content + '</a>'
+    : '<div class="unlock-card">' + content + '</div>';
+}
+
 function renderUnlocks(player) {
   if (player.error && !player.unlocks) return '';
+  const heading = '<section class="unlocks"><h2>Unlocks</h2>';
   if (!player.unlocks) {
-    return '<section class="unlocks"><h3>Unlocks</h3><p class="synced">Hidden by the player.</p></section>';
+    return heading + '<p class="synced">' + (player.unlockError ? 'Unlocks unavailable.' : 'Hidden by the player.') + '</p></section>';
   }
+  const { items, total, matched, unmatched } = player.unlocks;
   const summary = [
-    player.unlocks.total != null ? formatNumber(player.unlocks.total) + ' total' : '',
-    player.unlocks.matched != null ? formatNumber(player.unlocks.matched) + ' matched' : '',
-    player.unlocks.unmatched != null ? formatNumber(player.unlocks.unmatched) + ' unmatched' : '',
+    formatNumber(total ?? items.length) + ' total',
+    matched != null ? formatNumber(matched) + ' matched' : '',
+    unmatched != null ? formatNumber(unmatched) + ' unmatched' : '',
   ].filter(Boolean).join(' · ');
-  const value = player.unlockValue && player.unlockValue.cash != null
+  const value = player.unlockValue?.cash != null
     ? formatNumber(player.unlockValue.cash) + ' cash across ' + formatNumber(player.unlockValue.itemsCounted || 0) + ' priced items'
     : 'Unlock value hidden';
+  const intro = heading + '<div class="unlock-summary"><span>' + summary + '</span><span>' + value + '</span></div>';
+  if (!items.length) return intro + '</section>';
 
-  const grouped = new Map();
-  for (const item of player.unlocks.items || []) {
-    const group = item.group || 'unmatched';
-    if (!grouped.has(group)) grouped.set(group, []);
-    grouped.get(group).push(item);
+  const groups = new Map(GROUPS.map(([key, label]) => [key, { label, items: [] }]));
+  for (const item of items) {
+    const key = item.group || 'unmatched';
+    if (!groups.has(key)) groups.set(key, { label: key, items: [] });
+    groups.get(key).items.push(item);
   }
-  const known = new Set(GROUPS.map(([key]) => key));
-  const order = GROUPS.map(([key, label]) => [key, label]).concat(
-    [...grouped.keys()].filter((key) => !known.has(key)).sort().map((key) => [key, key])
-  );
+  const filters = [['', 'All', items.length]];
+  const cards = [];
+  for (const [key, group] of groups) {
+    if (!group.items.length) continue;
+    filters.push([key, group.label, group.items.length]);
+    group.items.sort((a, b) => String(a.name || a.gameId).localeCompare(String(b.name || b.gameId)));
+    cards.push('<div class="unlock-group" data-group="' + esc(key) + '">' + group.items.map(unlockCard).join('') + '</div>');
+  }
+  const buttons = filters.map(([key, label, count]) =>
+    '<button type="button" data-filter="' + esc(key) + '" aria-pressed="' + (key === unlockFilter) + '">'
+      + esc(label) + ' <span>' + count + '</span></button>').join('');
+  return intro + '<div class="unlock-tools"><div class="unlock-filters" role="group" aria-label="Unlock categories">'
+    + buttons + '</div><input type="search" aria-label="Search unlocks" placeholder="Search unlocks" value="' + esc(unlockSearch) + '"></div>'
+    + '<p class="synced" role="status" hidden>No matching unlocks.</p>' + cards.join('') + '</section>';
+}
 
-  const sections = order.map(([key, label]) => {
-    const items = grouped.get(key);
-    if (!items || items.length === 0) return '';
-    items.sort((a, b) => String(a.name || a.gameId).localeCompare(String(b.name || b.gameId)));
-    const panelKey = player.steamId + ':' + key;
-    const chips = items.map((item) => {
-      const name = item.name || item.gameId || 'Unknown';
-      const href = safeUrl(item.url);
-      const image = safeUrl(item.imageUrl);
-      const level = item.level && item.level > 1 ? '<i>lvl ' + esc(item.level) + '</i>' : '';
-      const title = esc(item.gameId || '');
-      const icon = image ? '<img src="' + esc(image) + '" alt="" loading="lazy">' : '';
-      const inner = icon + esc(name) + level;
-      return href
-        ? '<a class="chip" href="' + esc(href) + '" title="' + title + '">' + inner + '</a>'
-        : '<span class="chip" title="' + title + '">' + inner + '</span>';
-    }).join('');
-    return '<details class="group" data-panel="' + esc(panelKey) + '"' + (openPanels.has(panelKey) ? ' open' : '') + '>'
-      + '<summary>' + esc(label) + ' · ' + items.length + '</summary><div class="chips">' + chips + '</div></details>';
-  }).join('');
-
-  return '<section class="unlocks"><h3>Unlocks</h3><p class="synced">' + esc(summary) + '</p>'
-    + '<p class="synced">' + esc(value) + '</p>' + sections + '</section>';
+function filterUnlocks() {
+  const section = board.querySelector('.unlocks');
+  if (!section?.querySelector('.unlock-tools')) return;
+  const query = unlockSearch.trim().toLowerCase();
+  let found = false;
+  for (const button of section.querySelectorAll('[data-filter]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.filter === unlockFilter));
+  }
+  for (const group of section.querySelectorAll('.unlock-group')) {
+    group.hidden = !!unlockFilter && group.dataset.group !== unlockFilter;
+    if (group.hidden) continue;
+    for (const card of group.children) {
+      card.hidden = !card.querySelector('strong').textContent.toLowerCase().includes(query);
+      if (!card.hidden) found = true;
+    }
+  }
+  section.querySelector('[role="status"]').hidden = found;
 }
 
 function renderDossier(player) {
@@ -497,6 +521,7 @@ function renderMember(players) {
   }
   document.title = player.name + ' · SMNK';
   board.innerHTML = renderDossier(player);
+  filterUnlocks();
 }
 
 const API = 'https://wardogstracker.gg/api/v1';
@@ -753,12 +778,18 @@ board.addEventListener('click', (event) => {
   }
 });
 
-board.addEventListener('toggle', (event) => {
-  const panel = event.target;
-  if (!panel.dataset || !panel.dataset.panel) return;
-  if (panel.open) openPanels.add(panel.dataset.panel);
-  else openPanels.delete(panel.dataset.panel);
-}, true);
+board.addEventListener('click', (event) => {
+  const button = event.target.closest('.unlock-filters button');
+  if (!button) return;
+  unlockFilter = button.dataset.filter;
+  filterUnlocks();
+});
+
+board.addEventListener('input', (event) => {
+  if (!event.target.matches('.unlock-tools input')) return;
+  unlockSearch = event.target.value;
+  filterUnlocks();
+});
 
 function renderClan(clan) {
   const root = document.querySelector('#clan');

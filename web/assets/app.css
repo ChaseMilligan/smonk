@@ -935,58 +935,79 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-size: 13px;
 }
 
-.unlocks h3 {
-  margin: 8px 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.group {
-  margin: 0 0 10px;
-  border-top: 1px solid var(--line);
-}
-
-.group summary {
-  cursor: pointer;
-  padding: 8px 0;
-  color: var(--text);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 13px;
-}
-
-.chips {
+.unlocks { margin-top: 32px; border-top: 1px solid var(--line); }
+.unlocks h2 { margin: 22px 0 4px; font-size: 23px; }
+.unlock-summary, .unlock-tools, .unlock-filters, .unlock-meta {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 0 0 10px;
 }
-
-.chip {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  padding: 4px 8px;
-  background: var(--bg);
+.unlock-summary, .unlock-tools, .unlock-meta { justify-content: space-between; }
+.unlock-summary { color: var(--muted); font-size: 14px; }
+.unlock-summary span:last-child { color: var(--amber); }
+.unlock-tools { margin: 18px 0; gap: 12px; }
+.unlock-tools button, .unlock-tools input {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--raise);
+  font-size: 14px;
+}
+.unlock-tools input { flex: 1 1 190px; min-width: 0; color: var(--text); }
+.unlock-tools button {
+  cursor: pointer;
+  color: var(--text);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.unlock-tools button span { margin-left: 4px; opacity: .78; }
+.unlock-tools button:hover, a.unlock-card:hover { border-color: var(--brand); }
+.unlock-tools button[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+.unlock-group:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 215px), 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.unlock-card {
+  background: var(--raise);
   border: 1px solid var(--line);
   color: var(--text);
-  font-size: 13px;
-  letter-spacing: 0;
+  padding: 14px;
   text-decoration: none;
-  text-transform: none;
 }
-
-.chip:hover { border-color: var(--brand); color: var(--text); }
-.chip img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  flex: 0 0 auto;
+.unlock-art {
+  display: grid;
+  place-items: center;
+  height: 132px;
+  margin: -14px -14px 12px;
+  background: radial-gradient(ellipse, #536044, #22291c 82%);
 }
-.chip i { color: var(--faint); font-style: normal; font-size: 11px; }
+.unlock-art img:not(.leader-icon) { width: 90%; height: 112px; object-fit: contain; filter: brightness(1.2); }
+.unlock-meta {
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--olive);
+  margin-bottom: 5px;
+}
+.unlock-meta span { color: var(--amber); }
+.unlock-card strong { font-size: 18px; line-height: 1.2; }
+.unlock-card strong span { color: var(--brand); }
+@media (max-width: 540px) {
+  .unlock-group:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .unlock-card { padding: 10px; }
+  .unlock-art { margin: -10px -10px 10px; height: 106px; }
+  .unlock-art img:not(.leader-icon) { height: 90px; }
+  .unlock-meta { font-size: 11px; letter-spacing: 0; }
+  .unlock-card strong { font-size: 16px; }
+  .unlock-tools input { font-size: 16px; }
+}
 
 .notice { margin: 0 0 14px; color: var(--down); }
 
