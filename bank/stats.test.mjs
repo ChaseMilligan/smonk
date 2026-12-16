@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { measureChallenge, snapshotStats } from './src/stats.js';
+import { measureChallenge, scaleCareerXpGoal, snapshotStats } from './src/stats.js';
 
 const before = snapshotStats({
   careerXp: 100,
@@ -20,4 +20,10 @@ assert.deepEqual(measureChallenge({ id: 'weekly-driver', metric: 'driver', goal:
   id: 'weekly-driver', delta: 0, goal: 1, ready: false,
 });
 assert.equal(measureChallenge({ id: 'weekly-driver', metric: 'driver', goal: 1 }, before, after).ready, true);
+assert.deepEqual(measureChallenge({ id: 'daily-driver-xp', metric: 'driverXp', goal: 25 }, before, after), {
+  id: 'daily-driver-xp', delta: 30, goal: 25, ready: true,
+});
+assert.equal(scaleCareerXpGoal(100000, 106.6), 107000);
+assert.equal(scaleCareerXpGoal(100000, 40), 75000);
+assert.equal(scaleCareerXpGoal(100000, 250), 150000);
 console.log('stat checks ok');

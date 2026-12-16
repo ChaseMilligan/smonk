@@ -1,11 +1,11 @@
-import { periodKeyFor, periodKeys } from './period.js';
-import { knownMetric, measureChallenge, snapshotStats } from './stats.js';
+import { challengeForPeriod, periodKeys } from './period.js';
+import { knownMetric, measureChallenge, scaleCareerXpGoal, snapshotStats } from './stats.js';
 
 const TRACKER_TOKEN = 'https://wardogstracker.gg/api/v1/connect/token';
 const PAGES = 'https://smonk.valhallamc.ca';
 const SESSION_SECONDS = 14 * 24 * 60 * 60;
 
-let catalogCache = { at: 0, challenges: null, roster: null };
+let catalogCache = { at: 0, challenges: null, roster: null, averageLevel: 100 };
 
 function allowedOrigin(origin) {
   if (origin === 'https://chasemilligan.github.io') return origin;
@@ -86,27 +86,48 @@ async function loadCatalog(env) {
   if (catalogCache.challenges && Date.now() - catalogCache.at < 60_000) return catalogCache;
   const challengesUrl = env.CHALLENGES_URL || PAGES + '/challenges.json';
   const rosterUrl = env.ROSTER_URL || PAGES + '/players.json';
-  const [challengesResponse, rosterResponse] = await Promise.all([
+  const clanUrl = env.CLAN_URL || PAGES + '/clan.json';
+  const [challengesResponse, rosterResponse, clanResponse] = await Promise.all([
     fetch(challengesUrl, { cf: { cacheTtl: 60 } }),
     fetch(rosterUrl, { cf: { cacheTtl: 60 } }),
+    fetch(clanUrl, { cf: { cacheTtl: 60 } }).catch(() => null),
   ]);
   if (!challengesResponse.ok || !rosterResponse.ok) {
     throw new Error('Could not read the challenge list.');
   }
   const challengesBody = await challengesResponse.json();
   const rosterBody = await rosterResponse.json();
+  const clanBody = clanResponse && clanResponse.ok ? await clanResponse.json().catch(() => ({})) : {};
+  const averageLevel = Number(clanBody.averageLevel);
   const challenges = Array.isArray(challengesBody.challenges) ? challengesBody.challenges : [];
   const roster = new Set(
     (Array.isArray(rosterBody.players) ? rosterBody.players : [])
       .map((entry) => entry && entry.steamId)
       .filter((steamId) => /^7656119\d{10}$/.test(steamId || ''))
   );
-  catalogCache = { at: Date.now(), challenges, roster };
+  catalogCache = {
+    at: Date.now(),
+    challenges,
+    roster,
+    averageLevel: Number.isFinite(averageLevel) && averageLevel > 0 ? averageLevel : 100,
+  };
   return catalogCache;
 }
 
 function challengeById(catalog, id) {
   return catalog.challenges.find((entry) => entry && entry.id === id) || null;
+}
+
+function activeChallenges(challenges, keys = periodKeys(), averageLevel = 100) {
+  return ['daily', 'weekly']
+    .map((cadence) => challengeForPeriod(challenges, cadence, keys))
+    .filter(Boolean)
+    .map((challenge) => effectiveChallenge(challenge, averageLevel));
+}
+
+function effectiveChallenge(challenge, averageLevel) {
+  if (challenge.metric !== 'careerXp') return challenge;
+  return { ...challenge, goal: scaleCareerXpGoal(challenge.goal, averageLevel) };
 }
 
 function validReward(value) {
@@ -140,7 +161,16 @@ async function baselineFor(env, steamId, periodKey, live) {
   const existing = await env.DB.prepare(
     'SELECT stats_json FROM baselines WHERE steam_id = ? AND period_key = ?'
   ).bind(steamId, periodKey).first();
-  if (existing && existing.stats_json) return { stats: JSON.parse(existing.stats_json), fresh: false };
+  if (existing && existing.stats_json) {
+    const stats = JSON.parse(existing.stats_json);
+    if (!stats.roleXp) {
+      stats.roleXp = live.roleXp;
+      await env.DB.prepare(
+        'UPDATE baselines SET stats_json = ?, captured_at = ? WHERE steam_id = ? AND period_key = ?'
+      ).bind(JSON.stringify(stats), new Date().toISOString(), steamId, periodKey).run();
+    }
+    return { stats, fresh: false };
+  }
   try {
     await env.DB.prepare(
       'INSERT INTO baselines (steam_id, period_key, stats_json, captured_at) VALUES (?, ?, ?, ?)'
@@ -155,12 +185,12 @@ async function baselineFor(env, steamId, periodKey, live) {
   }
 }
 
-async function progressFor(env, steamId, challenges) {
+async function progressFor(env, steamId, challenges, averageLevel = 100) {
   const live = await fetchStats(steamId);
   const keys = periodKeys();
   const daily = await baselineFor(env, steamId, keys.daily, live);
   const weekly = await baselineFor(env, steamId, keys.weekly, live);
-  return challenges.filter(openChallenge).map((challenge) => {
+  return activeChallenges(challenges.filter(openChallenge), keys, averageLevel).map((challenge) => {
     const baseline = challenge.cadence === 'weekly' ? weekly : daily;
     const measured = measureChallenge(challenge, baseline.stats, live);
     return { ...measured, fresh: baseline.fresh };
@@ -261,7 +291,7 @@ async function getMe(request, env, origin) {
   const [dollars, claims, progress] = await Promise.all([
     dollarsFor(env, session.steamId),
     currentClaims(env, session.steamId, keys),
-    progressFor(env, session.steamId, catalog.challenges),
+    progressFor(env, session.steamId, catalog.challenges, catalog.averageLevel),
   ]);
   return json({
     steamId: session.steamId,
@@ -279,14 +309,14 @@ async function postClaim(request, env, origin) {
   const body = await request.json().catch(() => null);
   const challengeId = body && typeof body.challengeId === 'string' ? body.challengeId.trim() : '';
   const catalog = await loadCatalog(env);
+  const keys = periodKeys();
   if (!catalog.roster.has(session.steamId)) {
     return json({ error: 'That Steam account is not on the SMNK roster.' }, 403, origin);
   }
-  const challenge = challengeById(catalog, challengeId);
+  const challenge = challengeById(activeChallenges(catalog.challenges.filter(openChallenge), keys, catalog.averageLevel), challengeId);
   if (!openChallenge(challenge)) return json({ error: 'That challenge is not open.' }, 404, origin);
-  const keys = periodKeys();
-  const periodKey = periodKeyFor(challenge.cadence);
-  const progress = await progressFor(env, session.steamId, catalog.challenges);
+  const periodKey = challenge.cadence === 'weekly' ? keys.weekly : keys.daily;
+  const progress = await progressFor(env, session.steamId, catalog.challenges, catalog.averageLevel);
   const current = progress.find((item) => item.id === challenge.id);
   if (!current || !current.ready) {
     const dollars = await dollarsFor(env, session.steamId);

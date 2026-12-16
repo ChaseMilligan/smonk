@@ -36,3 +36,13 @@ export function periodKeyFor(cadence, now = new Date()) {
   const keys = periodKeys(now);
   return cadence === 'weekly' ? keys.weekly : keys.daily;
 }
+
+export function challengeForPeriod(challenges, cadence, keys = periodKeys()) {
+  const candidates = challenges.filter((challenge) => challenge && challenge.cadence === cadence);
+  if (!candidates.length) return null;
+  const value = keys[cadence === 'weekly' ? 'weekly' : 'daily'].split(':')[1];
+  const [year, month, day] = value.split('-').map(Number);
+  const dayIndex = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+  const periodIndex = cadence === 'weekly' ? Math.floor(dayIndex / 7) : dayIndex;
+  return candidates[((periodIndex % candidates.length) + candidates.length) % candidates.length];
+}

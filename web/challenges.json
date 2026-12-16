@@ -3,47 +3,46 @@
     {
       "id": "daily-xp",
       "cadence": "daily",
-      "title": "Gain career XP",
-      "detail": "Play, then sync. Career XP has to rise from the number at the start of the day.",
+      "title": "Earn 5,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
       "reward": 25,
       "metric": "careerXp",
-      "goal": 1
+      "goal": 5000
     },
     {
       "id": "daily-xp-500",
       "cadence": "daily",
-      "title": "Earn 500 career XP",
-      "detail": "Finish a few rounds, then sync your career XP.",
-      "reward": 15,
+      "title": "Earn 7,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 30,
       "metric": "careerXp",
-      "goal": 500
+      "goal": 7000
     },
     {
       "id": "daily-xp-1500",
-      "cadence": "daily",
-      "title": "Earn 1,500 career XP",
-      "detail": "Keep the momentum going and sync today’s XP gain.",
-      "reward": 25,
+      "title": "Earn 10,000 career XP",
+      "detail": "Build career XP during this undefined period, then sync your stats.",
+      "reward": 40,
       "metric": "careerXp",
-      "goal": 1500
+      "goal": 10000
     },
     {
       "id": "daily-xp-3000",
       "cadence": "daily",
-      "title": "Earn 3,000 career XP",
-      "detail": "Put in a strong session and record the increase.",
-      "reward": 40,
+      "title": "Earn 15,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 60,
       "metric": "careerXp",
-      "goal": 3000
+      "goal": 15000
     },
     {
       "id": "daily-xp-5000",
       "cadence": "daily",
-      "title": "Earn 5,000 career XP",
-      "detail": "Stack up a big day of XP and sync your stats.",
-      "reward": 60,
+      "title": "Earn 20,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 80,
       "metric": "careerXp",
-      "goal": 5000
+      "goal": 20000
     },
     {
       "id": "daily-level-1",
@@ -84,11 +83,11 @@
     {
       "id": "daily-assault-2",
       "cadence": "daily",
-      "title": "Raise Assault by two levels",
-      "detail": "Put in the work for two Assault levels today.",
+      "title": "Earn 2,500 Assault XP",
+      "detail": "Make steady Assault progress without needing to cross a level threshold today.",
       "reward": 55,
-      "metric": "assault",
-      "goal": 2
+      "metric": "assaultXp",
+      "goal": 2500
     },
     {
       "id": "daily-medic-1",
@@ -102,11 +101,11 @@
     {
       "id": "daily-medic-2",
       "cadence": "daily",
-      "title": "Raise Medic by two levels",
-      "detail": "Put in the work for two Medic levels today.",
+      "title": "Earn 2,500 Medic XP",
+      "detail": "Make steady Medic progress without needing to cross a level threshold today.",
       "reward": 55,
-      "metric": "medic",
-      "goal": 2
+      "metric": "medicXp",
+      "goal": 2500
     },
     {
       "id": "daily-recon-1",
@@ -120,11 +119,11 @@
     {
       "id": "daily-recon-2",
       "cadence": "daily",
-      "title": "Raise Recon by two levels",
-      "detail": "Put in the work for two Recon levels today.",
+      "title": "Earn 2,500 Recon XP",
+      "detail": "Make steady Recon progress without needing to cross a level threshold today.",
       "reward": 55,
-      "metric": "recon",
-      "goal": 2
+      "metric": "reconXp",
+      "goal": 2500
     },
     {
       "id": "daily-support-1",
@@ -138,11 +137,11 @@
     {
       "id": "daily-support-2",
       "cadence": "daily",
-      "title": "Raise Support by two levels",
-      "detail": "Put in the work for two Support levels today.",
+      "title": "Earn 2,500 Support XP",
+      "detail": "Make steady Support progress without needing to cross a level threshold today.",
       "reward": 55,
-      "metric": "support",
-      "goal": 2
+      "metric": "supportXp",
+      "goal": 2500
     },
     {
       "id": "daily-driver-1",
@@ -156,11 +155,11 @@
     {
       "id": "daily-driver-2",
       "cadence": "daily",
-      "title": "Raise Driver by two levels",
-      "detail": "Put in the work for two Driver levels today.",
+      "title": "Earn 2,500 Driver XP",
+      "detail": "Make steady Driver progress without needing to cross a level threshold today.",
       "reward": 55,
-      "metric": "driver",
-      "goal": 2
+      "metric": "driverXp",
+      "goal": 2500
     },
     {
       "id": "daily-pilot-1",
@@ -174,38 +173,38 @@
     {
       "id": "daily-pilot-2",
       "cadence": "daily",
-      "title": "Raise Pilot by two levels",
-      "detail": "Put in the work for two Pilot levels today.",
+      "title": "Earn 2,500 Pilot XP",
+      "detail": "Make steady Pilot progress without needing to cross a level threshold today.",
       "reward": 55,
-      "metric": "pilot",
-      "goal": 2
+      "metric": "pilotXp",
+      "goal": 2500
     },
     {
       "id": "daily-xp-750",
       "cadence": "daily",
-      "title": "Clear 750 career XP",
-      "detail": "Make a steady dent in your next career milestone.",
-      "reward": 18,
+      "title": "Earn 8,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 35,
       "metric": "careerXp",
-      "goal": 750
+      "goal": 8000
     },
     {
       "id": "daily-xp-2000",
       "cadence": "daily",
-      "title": "Clear 2,000 career XP",
-      "detail": "Turn a solid session into measurable progress.",
-      "reward": 32,
+      "title": "Earn 12,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 50,
       "metric": "careerXp",
-      "goal": 2000
+      "goal": 12000
     },
     {
       "id": "daily-xp-4000",
       "cadence": "daily",
-      "title": "Clear 4,000 career XP",
-      "detail": "Push your career total forward by four thousand.",
-      "reward": 50,
+      "title": "Earn 18,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 70,
       "metric": "careerXp",
-      "goal": 4000
+      "goal": 18000
     },
     {
       "id": "daily-unlocks-2",
@@ -228,83 +227,83 @@
     {
       "id": "daily-assault-3",
       "cadence": "daily",
-      "title": "Assault level streak",
-      "detail": "Gain three Assault levels in one day.",
+      "title": "Earn 5,000 Assault XP",
+      "detail": "Make steady Assault progress without needing to cross a level threshold today.",
       "reward": 75,
-      "metric": "assault",
-      "goal": 3
+      "metric": "assaultXp",
+      "goal": 5000
     },
     {
       "id": "daily-medic-3",
       "cadence": "daily",
-      "title": "Medic level streak",
-      "detail": "Gain three Medic levels in one day.",
+      "title": "Earn 5,000 Medic XP",
+      "detail": "Make steady Medic progress without needing to cross a level threshold today.",
       "reward": 75,
-      "metric": "medic",
-      "goal": 3
+      "metric": "medicXp",
+      "goal": 5000
     },
     {
       "id": "daily-recon-3",
       "cadence": "daily",
-      "title": "Recon level streak",
-      "detail": "Gain three Recon levels in one day.",
+      "title": "Earn 5,000 Recon XP",
+      "detail": "Make steady Recon progress without needing to cross a level threshold today.",
       "reward": 75,
-      "metric": "recon",
-      "goal": 3
+      "metric": "reconXp",
+      "goal": 5000
     },
     {
       "id": "daily-support-3",
       "cadence": "daily",
-      "title": "Support level streak",
-      "detail": "Gain three Support levels in one day.",
+      "title": "Earn 5,000 Support XP",
+      "detail": "Make steady Support progress without needing to cross a level threshold today.",
       "reward": 75,
-      "metric": "support",
-      "goal": 3
+      "metric": "supportXp",
+      "goal": 5000
     },
     {
       "id": "daily-driver-3",
       "cadence": "daily",
-      "title": "Driver level streak",
-      "detail": "Gain three Driver levels in one day.",
+      "title": "Earn 5,000 Driver XP",
+      "detail": "Make steady Driver progress without needing to cross a level threshold today.",
       "reward": 75,
-      "metric": "driver",
-      "goal": 3
+      "metric": "driverXp",
+      "goal": 5000
     },
     {
       "id": "daily-pilot-3",
       "cadence": "daily",
-      "title": "Pilot level streak",
-      "detail": "Gain three Pilot levels in one day.",
+      "title": "Earn 5,000 Pilot XP",
+      "detail": "Make steady Pilot progress without needing to cross a level threshold today.",
       "reward": 75,
-      "metric": "pilot",
-      "goal": 3
+      "metric": "pilotXp",
+      "goal": 5000
     },
     {
       "id": "daily-level-2",
       "cadence": "daily",
-      "title": "Push two Wardog levels",
-      "detail": "Make a major leap in your overall level today.",
+      "title": "Earn 22,000 career XP",
+      "detail": "Make a sustained career XP push this daily period, then sync.",
       "reward": 150,
-      "metric": "wardogLevel",
-      "goal": 2
+      "metric": "careerXp",
+      "goal": 22000
     },
     {
       "id": "daily-xp-2500",
       "cadence": "daily",
-      "title": "Bank 2,500 career XP",
-      "detail": "Build a strong session into lasting progress.",
-      "reward": 38,
+      "title": "Earn 14,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 55,
       "metric": "careerXp",
-      "goal": 2500
+      "goal": 14000
     },
     {
       "id": "daily-xp-6000",
       "cadence": "daily",
-      "title": "Bank 6,000 career XP",
-      "detail": "Finish a marathon session with six thousand more XP.",
-      "reward": 70,
+      "title": "Earn 25,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 100,
       "metric": "careerXp",
-      "goal": 6000
+      "goal": 25000
     },
     {
       "id": "daily-unlocks-5",
@@ -318,56 +317,56 @@
     {
       "id": "daily-assault-4",
       "cadence": "daily",
-      "title": "Assault breakthrough",
-      "detail": "Gain four Assault levels before the reset.",
+      "title": "Earn 7,500 Assault XP",
+      "detail": "Make steady Assault progress without needing to cross a level threshold today.",
       "reward": 100,
-      "metric": "assault",
-      "goal": 4
+      "metric": "assaultXp",
+      "goal": 7500
     },
     {
       "id": "daily-medic-4",
       "cadence": "daily",
-      "title": "Medic breakthrough",
-      "detail": "Gain four Medic levels before the reset.",
+      "title": "Earn 7,500 Medic XP",
+      "detail": "Make steady Medic progress without needing to cross a level threshold today.",
       "reward": 100,
-      "metric": "medic",
-      "goal": 4
+      "metric": "medicXp",
+      "goal": 7500
     },
     {
       "id": "daily-recon-4",
       "cadence": "daily",
-      "title": "Recon breakthrough",
-      "detail": "Gain four Recon levels before the reset.",
+      "title": "Earn 7,500 Recon XP",
+      "detail": "Make steady Recon progress without needing to cross a level threshold today.",
       "reward": 100,
-      "metric": "recon",
-      "goal": 4
+      "metric": "reconXp",
+      "goal": 7500
     },
     {
       "id": "daily-support-4",
       "cadence": "daily",
-      "title": "Support breakthrough",
-      "detail": "Gain four Support levels before the reset.",
+      "title": "Earn 7,500 Support XP",
+      "detail": "Make steady Support progress without needing to cross a level threshold today.",
       "reward": 100,
-      "metric": "support",
-      "goal": 4
+      "metric": "supportXp",
+      "goal": 7500
     },
     {
       "id": "daily-driver-4",
       "cadence": "daily",
-      "title": "Driver breakthrough",
-      "detail": "Gain four Driver levels before the reset.",
+      "title": "Earn 7,500 Driver XP",
+      "detail": "Make steady Driver progress without needing to cross a level threshold today.",
       "reward": 100,
-      "metric": "driver",
-      "goal": 4
+      "metric": "driverXp",
+      "goal": 7500
     },
     {
       "id": "daily-pilot-4",
       "cadence": "daily",
-      "title": "Pilot breakthrough",
-      "detail": "Gain four Pilot levels before the reset.",
+      "title": "Earn 7,500 Pilot XP",
+      "detail": "Make steady Pilot progress without needing to cross a level threshold today.",
       "reward": 100,
-      "metric": "pilot",
-      "goal": 4
+      "metric": "pilotXp",
+      "goal": 7500
     },
     {
       "id": "daily-unlocks-6",
@@ -381,29 +380,29 @@
     {
       "id": "daily-xp-8000",
       "cadence": "daily",
-      "title": "Eight-thousand XP day",
-      "detail": "Add 8,000 career XP in a single day.",
-      "reward": 90,
+      "title": "Earn 30,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 125,
       "metric": "careerXp",
-      "goal": 8000
+      "goal": 30000
     },
     {
       "id": "daily-xp-10000",
       "cadence": "daily",
-      "title": "Ten-thousand XP day",
-      "detail": "Close out a huge session with 10,000 XP earned.",
-      "reward": 100,
+      "title": "Earn 40,000 career XP",
+      "detail": "Build career XP during this daily period, then sync your stats.",
+      "reward": 175,
       "metric": "careerXp",
-      "goal": 10000
+      "goal": 40000
     },
     {
       "id": "daily-level-3",
       "cadence": "daily",
-      "title": "Triple level-up",
-      "detail": "Gain three overall Wardog levels today.",
+      "title": "Earn 35,000 career XP",
+      "detail": "Make a sustained career XP push this daily period, then sync.",
       "reward": 250,
-      "metric": "wardogLevel",
-      "goal": 3
+      "metric": "careerXp",
+      "goal": 35000
     },
     {
       "id": "weekly-driver",
@@ -417,38 +416,38 @@
     {
       "id": "weekly-xp-5000",
       "cadence": "weekly",
-      "title": "Earn 5,000 career XP",
-      "detail": "Build five thousand career XP over the week.",
-      "reward": 100,
+      "title": "Earn 75,000 career XP",
+      "detail": "Build career XP during this weekly period, then sync your stats.",
+      "reward": 250,
       "metric": "careerXp",
-      "goal": 5000
+      "goal": 75000
     },
     {
       "id": "weekly-xp-15000",
       "cadence": "weekly",
-      "title": "Earn 15,000 career XP",
-      "detail": "Keep playing and bank fifteen thousand XP this week.",
-      "reward": 200,
+      "title": "Earn 100,000 career XP",
+      "detail": "Build career XP during this weekly period, then sync your stats.",
+      "reward": 350,
       "metric": "careerXp",
-      "goal": 15000
+      "goal": 100000
     },
     {
       "id": "weekly-xp-30000",
       "cadence": "weekly",
-      "title": "Earn 30,000 career XP",
-      "detail": "Put together a big week of career XP gains.",
-      "reward": 350,
+      "title": "Earn 125,000 career XP",
+      "detail": "Build career XP during this weekly period, then sync your stats.",
+      "reward": 450,
       "metric": "careerXp",
-      "goal": 30000
+      "goal": 125000
     },
     {
       "id": "weekly-xp-50000",
       "cadence": "weekly",
-      "title": "Earn 50,000 career XP",
-      "detail": "Hit fifty thousand new career XP before Monday.",
-      "reward": 500,
+      "title": "Earn 175,000 career XP",
+      "detail": "Build career XP during this weekly period, then sync your stats.",
+      "reward": 650,
       "metric": "careerXp",
-      "goal": 50000
+      "goal": 175000
     },
     {
       "id": "weekly-level-1",
@@ -489,11 +488,11 @@
     {
       "id": "weekly-assault-3",
       "cadence": "weekly",
-      "title": "Gain three Assault levels",
-      "detail": "Put in a focused week with the Assault role.",
+      "title": "Earn 10,000 Assault XP",
+      "detail": "Make substantial Assault progress this week, even if a level-up is still far away.",
       "reward": 400,
-      "metric": "assault",
-      "goal": 3
+      "metric": "assaultXp",
+      "goal": 10000
     },
     {
       "id": "weekly-medic-1",
@@ -507,11 +506,11 @@
     {
       "id": "weekly-medic-3",
       "cadence": "weekly",
-      "title": "Gain three Medic levels",
-      "detail": "Put in a focused week with the Medic role.",
+      "title": "Earn 10,000 Medic XP",
+      "detail": "Make substantial Medic progress this week, even if a level-up is still far away.",
       "reward": 400,
-      "metric": "medic",
-      "goal": 3
+      "metric": "medicXp",
+      "goal": 10000
     },
     {
       "id": "weekly-recon-1",
@@ -525,11 +524,11 @@
     {
       "id": "weekly-recon-3",
       "cadence": "weekly",
-      "title": "Gain three Recon levels",
-      "detail": "Put in a focused week with the Recon role.",
+      "title": "Earn 10,000 Recon XP",
+      "detail": "Make substantial Recon progress this week, even if a level-up is still far away.",
       "reward": 400,
-      "metric": "recon",
-      "goal": 3
+      "metric": "reconXp",
+      "goal": 10000
     },
     {
       "id": "weekly-support-1",
@@ -543,29 +542,29 @@
     {
       "id": "weekly-support-3",
       "cadence": "weekly",
-      "title": "Gain three Support levels",
-      "detail": "Put in a focused week with the Support role.",
+      "title": "Earn 10,000 Support XP",
+      "detail": "Make substantial Support progress this week, even if a level-up is still far away.",
       "reward": 400,
-      "metric": "support",
-      "goal": 3
+      "metric": "supportXp",
+      "goal": 10000
     },
     {
       "id": "weekly-driver-3",
       "cadence": "weekly",
-      "title": "Gain three Driver levels",
-      "detail": "Make a serious climb in your Driver role this week.",
+      "title": "Earn 10,000 Driver XP",
+      "detail": "Make substantial Driver progress this week, even if a level-up is still far away.",
       "reward": 400,
-      "metric": "driver",
-      "goal": 3
+      "metric": "driverXp",
+      "goal": 10000
     },
     {
       "id": "weekly-driver-5",
       "cadence": "weekly",
-      "title": "Gain five Driver levels",
-      "detail": "Take the wheel for a standout week of progress.",
+      "title": "Earn 25,000 Driver XP",
+      "detail": "Make substantial Driver progress this week, even if a level-up is still far away.",
       "reward": 650,
-      "metric": "driver",
-      "goal": 5
+      "metric": "driverXp",
+      "goal": 25000
     },
     {
       "id": "weekly-pilot-1",
@@ -579,11 +578,11 @@
     {
       "id": "weekly-pilot-3",
       "cadence": "weekly",
-      "title": "Gain three Pilot levels",
-      "detail": "Put in a focused week with the Pilot role.",
+      "title": "Earn 10,000 Pilot XP",
+      "detail": "Make substantial Pilot progress this week, even if a level-up is still far away.",
       "reward": 400,
-      "metric": "pilot",
-      "goal": 3
+      "metric": "pilotXp",
+      "goal": 10000
     },
     {
       "id": "weekly-unlocks-5",
@@ -606,56 +605,56 @@
     {
       "id": "weekly-medic-5",
       "cadence": "weekly",
-      "title": "Medic level surge",
-      "detail": "Gain five Medic levels before Monday.",
+      "title": "Earn 25,000 Medic XP",
+      "detail": "Make substantial Medic progress this week, even if a level-up is still far away.",
       "reward": 650,
-      "metric": "medic",
-      "goal": 5
+      "metric": "medicXp",
+      "goal": 25000
     },
     {
       "id": "weekly-recon-5",
       "cadence": "weekly",
-      "title": "Recon level surge",
-      "detail": "Gain five Recon levels before Monday.",
+      "title": "Earn 25,000 Recon XP",
+      "detail": "Make substantial Recon progress this week, even if a level-up is still far away.",
       "reward": 650,
-      "metric": "recon",
-      "goal": 5
+      "metric": "reconXp",
+      "goal": 25000
     },
     {
       "id": "weekly-support-5",
       "cadence": "weekly",
-      "title": "Support level surge",
-      "detail": "Gain five Support levels before Monday.",
+      "title": "Earn 25,000 Support XP",
+      "detail": "Make substantial Support progress this week, even if a level-up is still far away.",
       "reward": 650,
-      "metric": "support",
-      "goal": 5
+      "metric": "supportXp",
+      "goal": 25000
     },
     {
       "id": "weekly-pilot-5",
       "cadence": "weekly",
-      "title": "Pilot level surge",
-      "detail": "Gain five Pilot levels before Monday.",
+      "title": "Earn 25,000 Pilot XP",
+      "detail": "Make substantial Pilot progress this week, even if a level-up is still far away.",
       "reward": 650,
-      "metric": "pilot",
-      "goal": 5
+      "metric": "pilotXp",
+      "goal": 25000
     },
     {
       "id": "weekly-level-2",
       "cadence": "weekly",
-      "title": "Two-level Wardog climb",
-      "detail": "Gain two overall Wardog levels this week.",
+      "title": "Earn 150,000 career XP",
+      "detail": "Make a sustained career XP push this weekly period, then sync.",
       "reward": 350,
-      "metric": "wardogLevel",
-      "goal": 2
+      "metric": "careerXp",
+      "goal": 150000
     },
     {
       "id": "weekly-xp-75000",
       "cadence": "weekly",
-      "title": "Seventy-five-thousand XP week",
-      "detail": "Complete a major career XP push before the reset.",
+      "title": "Earn 225,000 career XP",
+      "detail": "Build career XP during this weekly period, then sync your stats.",
       "reward": 800,
       "metric": "careerXp",
-      "goal": 75000
+      "goal": 225000
     }
   ]
 }

@@ -864,6 +864,7 @@ const bankState = {
   me: null,
   error: '',
 };
+let renderedChallengePeriodKey = '';
 
 function renderAccount() {
   const link = document.querySelector('#account');
@@ -938,10 +939,47 @@ function challengeProgress(challenge) {
   return rows.find((item) => item.id === challenge.id) || null;
 }
 
+function challengePeriodIndexes(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+  }).formatToParts(now);
+  const part = (type) => parts.find((item) => item.type === type).value;
+  const year = Number(part('year'));
+  const month = Number(part('month'));
+  const day = Number(part('day'));
+  const weekday = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[part('weekday')];
+  const dayIndex = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
+  const weekIndex = Math.floor((dayIndex - ((weekday + 6) % 7)) / 7);
+  return { dayIndex, weekIndex, key: dayIndex + ':' + weekIndex };
+}
+
+function challengeForPeriod(challenges, periodIndex) {
+  if (!challenges.length) return [];
+  const index = ((periodIndex % challenges.length) + challenges.length) % challenges.length;
+  return [challenges[index]];
+}
+
+function effectiveChallenge(challenge, averageLevel) {
+  if (challenge.metric !== 'careerXp') return challenge;
+  const level = Number(averageLevel) || 100;
+  const factor = Math.min(1.5, Math.max(0.75, level / 100));
+  const goal = Math.max(1000, Math.round((challenge.goal * factor) / 1000) * 1000);
+  return { ...challenge, goal };
+}
+
 function challengeCard(challenge, session) {
   const reward = '$' + formatNumber(challenge.reward);
   const claimed = bankState.me && Array.isArray(bankState.me.claims) && bankState.me.claims.includes(challenge.id);
   const progress = challengeProgress(challenge);
+  const goal = progress ? progress.goal : challenge.goal;
+  const title = challenge.metric === 'careerXp' ? 'Earn ' + formatNumber(goal) + ' career XP' : challenge.title;
+  const detail = challenge.metric === 'careerXp'
+    ? 'XP target is tuned to the current clan average level.'
+    : (challenge.detail || '');
   let action = '<span class="claim-wait">Bank offline</span>';
   if (bankState.api && !session) {
     const steam = page === 'member' && memberId ? '?steam=' + encodeURIComponent(memberId) : '';
@@ -958,7 +996,7 @@ function challengeCard(challenge, session) {
       ? 'Tracking from this sync.'
       : esc(formatNumber(progress.delta)) + ' / ' + esc(formatNumber(progress.goal))) + '</p>'
     : '';
-  return '<article class="dollar-challenge"><div><h3>' + esc(challenge.title) + '</h3><p>' + esc(challenge.detail || '') + '</p>'
+  return '<article class="dollar-challenge"><div><h3>' + esc(title) + '</h3><p>' + esc(detail) + '</p>'
     + meter + '</div><div class="dollar-reward"><strong>' + esc(reward) + '</strong>' + action + '</div></article>';
 }
 
@@ -977,8 +1015,13 @@ function renderBank() {
       + '<p class="member-balance"><strong>$' + formatNumber(dollars) + '</strong></p>';
     return;
   }
-  const dailies = bankState.challenges.filter((item) => item.cadence === 'daily');
-  const weeklies = bankState.challenges.filter((item) => item.cadence === 'weekly');
+  const period = challengePeriodIndexes();
+  renderedChallengePeriodKey = period.key;
+  const averageLevel = clanData && clanData.averageLevel ? clanData.averageLevel : 100;
+  const dailies = challengeForPeriod(bankState.challenges.filter((item) => item.cadence === 'daily'), period.dayIndex)
+    .map((item) => effectiveChallenge(item, averageLevel));
+  const weeklies = challengeForPeriod(bankState.challenges.filter((item) => item.cadence === 'weekly'), period.weekIndex)
+    .map((item) => effectiveChallenge(item, averageLevel));
   if (!dailies.length && !weeklies.length && !bankState.error) {
     bankRoot.hidden = true;
     return;
@@ -1053,7 +1096,7 @@ async function loadBank() {
     const catalog = challengeResponse.ok ? await challengeResponse.json() : {};
     const api = config && typeof config.api === 'string' ? config.api.trim().replace(/\/$/, '') : '';
     bankState.api = api.startsWith('https://') ? api : '';
-    const metrics = new Set(['careerXp', 'wardogLevel', 'unlocks', 'assault', 'medic', 'recon', 'support', 'driver', 'pilot']);
+    const metrics = new Set(['careerXp', 'wardogLevel', 'unlocks', 'assault', 'medic', 'recon', 'support', 'driver', 'pilot', 'assaultXp', 'medicXp', 'reconXp', 'supportXp', 'driverXp', 'pilotXp']);
     bankState.challenges = Array.isArray(catalog.challenges) ? catalog.challenges.filter((item) => {
       return item && (item.cadence === 'daily' || item.cadence === 'weekly')
         && Number.isInteger(item.reward) && item.reward > 0
@@ -1095,3 +1138,8 @@ loadClan();
 loadBank();
 loadSnapshot();
 setInterval(loadSnapshot, POLL_MS);
+setInterval(() => {
+  if (!bankRoot) return;
+  const periodKey = challengePeriodIndexes().key;
+  if (renderedChallengePeriodKey && periodKey !== renderedChallengePeriodKey) renderBank();
+}, 30_000);
