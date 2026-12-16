@@ -891,13 +891,12 @@ button:disabled { opacity: 0.55; cursor: wait; }
   gap: 5px 14px;
 }
 
-.role img { grid-row: span 2; }
+.role img { grid-row: span 3; }
 .role span, .role em { text-align: right; font-size: 13px; color: var(--olive); font-style: normal; }
-.role-track { height: 6px; background: var(--line); }
-.role-track i { display: block; height: 100%; background: var(--olive); }
-.peak { background: #202e17; border-color: #506b34; }
-.peak strong { color: var(--brand); }
-.peak i { background: var(--brand); }
+.role em:first-of-type { text-align: left; color: var(--muted); }
+.role em:last-child { color: var(--brand); }
+.role-track { grid-column: 2 / -1; height: 6px; background: var(--line); }
+.role-track i { display: block; height: 100%; background: var(--brand); }
 .dossier .synced { color: var(--muted); }
 
 @media (max-width: 960px) {

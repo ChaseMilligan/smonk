@@ -435,6 +435,39 @@ function filterUnlocks() {
   section.querySelector('[role="status"]').hidden = found;
 }
 
+// Cumulative XP by level, shared by all roles. https://wardogstracker.gg/roles/medic
+const ROLE_LEVEL_XP = [
+  0, 200, 750, 1250, 3000, 6250, 9250, 13000, 17250, 22500,
+  36750, 49000, 62250, 76500, 91250, 118250, 142500, 172000, 200750, 235250,
+  275000, 299000, 326750, 353750, 384500, 419750, 454750, 493750, 530750, 570250,
+  625000, 693000, 777000, 869000, 975000, 1125000, 1168500, 1216000, 1262000, 1311500,
+  1365000, 1415500, 1470000, 1523000, 1580000, 1643500, 1700000, 1760000, 1818500, 1881000,
+  1950000, 1995000, 2042500, 2089000, 2138500, 2193000, 2240500, 2290500, 2340000, 2391500,
+  2449500, 2499500, 2552500, 2604000, 2659000, 2720500, 2774000, 2830000, 2885000, 2943000,
+  3008500, 3065000, 3124500, 3182500, 3244500, 3320500, 3394000, 3481500, 3565500, 3659500,
+  3765500, 3856000, 3955000, 4051500, 4157500, 4289500, 4397500, 4514000, 4627000, 4750000,
+  4907500, 5038000, 5178500, 5315500, 5464000, 5655000, 5816500, 5990000, 6159000, 6341000,
+  6600000,
+];
+
+function renderRole(key, label, role) {
+  const level = role?.level;
+  const xp = role?.xp;
+  const start = ROLE_LEVEL_XP[level];
+  const next = ROLE_LEVEL_XP[level + 1];
+  const maxed = level === ROLE_LEVEL_XP.length - 1;
+  const known = Number.isInteger(level) && Number.isFinite(xp) && xp >= start && xp < next;
+  const width = maxed ? 100 : known ? 100 * (xp - start) / (next - start) : null;
+  const remaining = maxed ? 'Max level' : known
+    ? formatNumber(next - xp) + ' XP to Lv ' + (level + 1) : 'Progress unavailable';
+  const bar = width == null ? '' : '<div class="role-track" role="progressbar" aria-label="' + label
+    + ' level progress" aria-valuenow="' + Math.floor(width) + '" aria-valuetext="' + remaining
+    + '"><i style="width:' + width + '%"></i></div>';
+  return '<div class="role">' + leaderIcon('role:' + key)
+    + '<strong>' + label + '</strong><span>Lv ' + (level == null ? '—' : formatNumber(level)) + '</span>'
+    + bar + '<em>' + (xp == null ? '—' : formatNumber(xp) + ' XP total') + '</em><em>' + remaining + '</em></div>';
+}
+
 function renderDossier(player, players) {
   const profile = safeUrl(player.profileUrl);
   const twitch = safeUrl(player.twitch);
@@ -454,17 +487,7 @@ function renderDossier(player, players) {
   }).join('');
 
   const roleStats = player.stats?.roles || {};
-  const peak = Math.max(0, ...ROLES.map(([key]) => Number(roleStats[key]?.xp) || 0));
-  const roles = ROLES.map(([key, label]) => {
-    const role = roleStats[key];
-    const level = role?.level != null ? formatNumber(role.level) : '—';
-    const xp = role?.xp != null ? formatNumber(role.xp) + ' XP' : '—';
-    const width = peak ? 100 * Math.max(0, Number(role?.xp) || 0) / peak : 0;
-    return '<div class="role' + (width === 100 ? ' peak' : '') + '">' + leaderIcon('role:' + key)
-      + '<strong>' + label + '</strong><span>Lv ' + level + '</span>'
-      + '<div class="role-track" aria-hidden="true"><i style="width:' + width + '%"></i></div>'
-      + '<em>' + xp + '</em></div>';
-  }).join('');
+  const roles = ROLES.map(([key, label]) => renderRole(key, label, roleStats[key])).join('');
 
   const synced = player.stats && player.stats.syncedAt
     ? 'Last synced to WARDOGS Tracker · ' + formatWhen(player.stats.syncedAt)
@@ -484,7 +507,7 @@ function renderDossier(player, players) {
     + '</div></header>'
     + problem
     + '<div class="stat-grid">' + tiles + '</div>'
-    + '<h2 class="role-title">Role breakdown</h2><p class="role-caption">XP relative to the highest role</p><div class="role-grid">' + roles + '</div>'
+    + '<h2 class="role-title">Role breakdown</h2><p class="role-caption">Progress toward the next level in each role</p><div class="role-grid">' + roles + '</div>'
     + '<p class="synced">' + esc(synced) + '</p>'
     + renderUnlocks(player, players)
     + '</article>';
