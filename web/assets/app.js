@@ -322,10 +322,6 @@ function renderCarousel(players) {
     + '</div></section>';
 }
 
-function statTile(label, text, hidden) {
-  return '<div class="stat"><span>' + esc(label) + '</span><strong class="' + (hidden ? 'hidden-val' : '') + '">' + esc(text) + '</strong></div>';
-}
-
 function renderUnlocks(player) {
   if (player.error && !player.unlocks) return '';
   if (!player.unlocks) {
@@ -385,33 +381,26 @@ function renderDossier(player) {
     clanLink(player.clan),
   ].filter(Boolean).join(' · ');
 
-  const shown = {
-    level: cell(player, 'level'),
-    xp: cell(player, 'xp'),
-    cash: cell(player, 'cash'),
-    gold: cell(player, 'gold'),
-    unlocks: cell(player, 'unlocks'),
-    value: cell(player, 'value'),
-    achievements: cell(player, 'achievements'),
-    rank: cell(player, 'rank'),
-  };
-
   const tiles = [
-    statTile('Wardog level', shown.level.text, shown.level.hidden),
-    statTile('Career XP', shown.xp.text, shown.xp.hidden),
-    statTile('Cash', shown.cash.text, shown.cash.hidden),
-    statTile('Gold', shown.gold.text, shown.gold.hidden),
-    statTile('Unlocks', shown.unlocks.text, shown.unlocks.hidden),
-    statTile('Unlock value', shown.value.text, shown.value.hidden),
-    statTile('Achievements', shown.achievements.text, shown.achievements.hidden),
-    statTile('Leaderboard', shown.rank.text, shown.rank.hidden),
-  ].join('');
+    ['xp', 'Career XP'], ['achievements', 'Achievements'], ['unlocks', 'Unlocks'],
+    ['value', 'Unlock value'], ['cash', 'Cash'], ['gold', 'Gold'],
+  ].map(([key, label]) => {
+    const stat = cell(player, key);
+    return '<div class="stat">' + leaderIcon(key) + '<span>' + label + '</span>'
+      + '<strong class="' + (stat.hidden ? 'hidden-val' : '') + '">' + esc(stat.text) + '</strong></div>';
+  }).join('');
 
+  const roleStats = player.stats?.roles || {};
+  const peak = Math.max(0, ...ROLES.map(([key]) => Number(roleStats[key]?.xp) || 0));
   const roles = ROLES.map(([key, label]) => {
-    const role = player.stats && player.stats.roles ? player.stats.roles[key] : null;
-    const level = role && role.level != null ? formatNumber(role.level) : '—';
-    const xp = role && role.xp != null ? formatNumber(role.xp) + ' XP' : '—';
-    return '<div class="role"><span>' + label + '</span><strong>' + level + '</strong><em>' + xp + '</em></div>';
+    const role = roleStats[key];
+    const level = role?.level != null ? formatNumber(role.level) : '—';
+    const xp = role?.xp != null ? formatNumber(role.xp) + ' XP' : '—';
+    const width = peak ? 100 * Math.max(0, Number(role?.xp) || 0) / peak : 0;
+    return '<div class="role' + (width === 100 ? ' peak' : '') + '">' + leaderIcon('role:' + key)
+      + '<strong>' + label + '</strong><span>Lv ' + level + '</span>'
+      + '<div class="role-track" aria-hidden="true"><i style="width:' + width + '%"></i></div>'
+      + '<em>' + xp + '</em></div>';
   }).join('');
 
   const synced = player.stats && player.stats.syncedAt
@@ -422,13 +411,17 @@ function renderDossier(player) {
     : (player.unlockError ? '<p class="notice">' + esc(player.unlockError) + '</p>' : '');
 
   return '<article class="dossier" id="player-' + esc(player.steamId) + '">'
-    + '<div class="dossier-head"><div class="identity">' + avatar(player, true)
-    + '<div><h2><a href="' + esc(profile || '#player-' + player.steamId) + '">' + esc(player.name) + '</a></h2>'
+    + '<header class="dossier-head"><div class="identity">' + avatar(player, true, 104)
+    + '<div><span class="profile-label">[SMNK] &nbsp; / &nbsp; Member profile</span>'
+    + '<h1>' + esc(player.name) + '</h1>'
     + '<p class="meta-links">' + (player.note && player.note !== player.name ? esc(player.note) + ' · ' : '') + links + '</p>'
-    + '</div></div></div>'
+    + '</div></div><div class="profile-record">'
+    + '<div><span>Wardog level</span><strong>' + esc(cell(player, 'level').text) + '</strong></div>'
+    + '<div><span>Leaderboard</span><strong>' + esc(cell(player, 'rank').text) + '</strong></div>'
+    + '</div></header>'
     + problem
     + '<div class="stat-grid">' + tiles + '</div>'
-    + '<div class="role-grid">' + roles + '</div>'
+    + '<h2 class="role-title">Role breakdown</h2><p class="role-caption">XP relative to the highest role</p><div class="role-grid">' + roles + '</div>'
     + '<p class="synced">' + esc(synced) + '</p>'
     + renderUnlocks(player)
     + '</article>';
@@ -477,9 +470,7 @@ function render() {
 
 function renderMember(players) {
   const player = players.find((item) => item.steamId === memberId);
-  const title = document.querySelector('#member-title');
   if (!player) {
-    if (title) title.textContent = 'Not on the roster';
     document.title = 'Not on the roster · SMNK';
     board.innerHTML = '<section class="empty"><h2>Not on the SMNK roster</h2>'
       + '<p>That SteamID is not on this board. <a href="./">Back to the clan</a>.</p></section>';
@@ -487,7 +478,6 @@ function renderMember(players) {
   }
   const syncLink = document.querySelector('.sync-button');
   if (syncLink) syncLink.href = 'auth/start.html?steam=' + encodeURIComponent(player.steamId);
-  if (title) title.textContent = player.name;
   document.title = player.name + ' · SMNK';
   board.innerHTML = renderDossier(player);
 }
