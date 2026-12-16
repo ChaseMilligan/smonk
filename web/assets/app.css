@@ -333,7 +333,35 @@ button:disabled { opacity: 0.55; cursor: wait; }
   text-decoration: none;
 }
 
-.weekly-standings a { grid-template-columns: 52px 40px minmax(0, 1fr) auto; }
+.weekly-standings a { grid-template-columns: 40px 40px minmax(0, 1fr) auto; }
+
+.standing-rank-slot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+}
+
+.rank-medal {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: #d6b46a;
+}
+
+.rank-medal.place-2 { color: #c4cbd2; }
+.rank-medal.place-3 { color: #b87333; }
+.rank-medal .leader-rank-icon { width: 32px; height: 32px; }
+
+.rank-number {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 
 .member-list-avatar {
   display: grid;
@@ -1045,7 +1073,7 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
 
 .dollar-board a {
   display: grid;
-  grid-template-columns: 36px 40px minmax(0, 1fr) auto;
+  grid-template-columns: 40px 40px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
@@ -1057,7 +1085,7 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
 
 .dollar-board li:last-child a { border-bottom: 0; }
 .dollar-board a:hover { background: var(--raise-2); color: var(--text); }
-.dollar-board b { font-variant-numeric: tabular-nums; }
+.dollar-board .rank-number { font-weight: 700; }
 .dollar-board em {
   color: var(--brand);
   font-style: normal;

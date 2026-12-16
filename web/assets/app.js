@@ -189,6 +189,13 @@ function dogRankIcon() {
   return '<span class="leader-rank-icon" aria-hidden="true"></span>';
 }
 
+function rankBadge(rank, label) {
+  if (rank > 3) return '<b class="rank-number">#' + esc(String(rank)) + '</b>';
+  const place = Number(rank);
+  const title = label || 'Rank ' + place;
+  return '<span class="rank-medal place-' + place + '" role="img" aria-label="' + esc(title) + '">' + dogRankIcon() + '</span>';
+}
+
 const LEADERS = [
   ['level', 'Wardog level', 'high'],
   ['xp', 'Career XP', 'high'],
@@ -806,7 +813,7 @@ function weeklyLeaderRow(entry) {
   if (!entry || !entry.name) return '';
   const name = String(entry.name).replace(/^\*\*(.*)\*\*$/, '$1');
   return '<li><a href="' + esc(memberHref({ steamId: entry.steamId })) + '">'
-    + '<b class="standing-rank">#' + esc(String(entry.rank)) + '</b>'
+    + '<span class="standing-rank-slot">' + rankBadge(entry.rank, 'Weekly clan XP rank ' + entry.rank) + '</span>'
     + '<span class="member-list-avatar" aria-hidden="true">' + memberAvatar(entry.steamId, name) + '</span>'
     + '<span class="standing-name"><strong>' + esc(name) + '</strong></span>'
     + '<span class="standing-avg"><small>Weekly XP</small>' + esc(String(entry.weekXp)) + '</span>'
@@ -921,8 +928,9 @@ function dollarRows() {
       });
     }
   }
-  rows.sort((a, b) => b.dollars - a.dollars || a.name.localeCompare(b.name));
-  return rows;
+  const namedRows = rows.filter((row) => String(row.name).trim() !== String(row.steamId));
+  namedRows.sort((a, b) => b.dollars - a.dollars || a.name.localeCompare(b.name));
+  return namedRows;
 }
 
 function challengeProgress(challenge) {
@@ -981,7 +989,7 @@ function renderBank() {
       + (dollars == null ? '' : ' · $' + formatNumber(dollars)) + '</p>'
     : '<p class="bank-you"><a href="auth/start.html">Sign in with Steam</a> to check your stats.</p>';
   const boardRows = dollarRows().map((row, index) => {
-    return '<li><a href="member.html?steam=' + encodeURIComponent(row.steamId) + '"><b>' + (index + 1) + '</b>'
+    return '<li><a href="member.html?steam=' + encodeURIComponent(row.steamId) + '">' + rankBadge(index + 1, 'Dollar board rank ' + (index + 1))
       + '<span class="member-list-avatar" aria-hidden="true">' + memberAvatar(row.steamId, row.name) + '</span><strong>'
       + esc(row.name) + '</strong><em>$' + formatNumber(row.dollars) + '</em></a></li>';
   }).join('');
