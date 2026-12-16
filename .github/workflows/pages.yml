@@ -33,6 +33,8 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: web
+      - name: Allow GitHub to index the Pages artifact
+        run: sleep 20
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
