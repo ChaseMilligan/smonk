@@ -5,6 +5,12 @@ export const shopItems = [
   { id: 'toxic', slot: 'frame', name: 'Toxic stripes', price: 150 },
   { id: 'aurora', slot: 'frame', name: 'Aurora', price: 150 },
   { id: 'ember', slot: 'frame', name: 'Ember', price: 150 },
+  { id: 'circuit', slot: 'frame', name: 'Circuit', price: 350, tier: 'Deluxe' },
+  { id: 'copper', slot: 'frame', name: 'Burnished Copper', price: 350, tier: 'Deluxe' },
+  { id: 'rally', slot: 'frame', name: 'Rally', price: 350, tier: 'Deluxe' },
+  { id: 'royal', slot: 'frame', name: 'Crown Jewels', price: 750, tier: 'Premium' },
+  { id: 'frost', slot: 'frame', name: 'Frostbite', price: 750, tier: 'Premium' },
+  { id: 'nova', slot: 'frame', name: 'Supernova', price: 750, tier: 'Premium' },
 ];
 
 export async function rewardUpdate(db, steamId, syncedAt) {

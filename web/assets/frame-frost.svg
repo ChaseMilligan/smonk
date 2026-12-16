@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<g fill="#65caff" stroke="#ecffff" stroke-width="1.4">
+<path id="crystal" d="m2 2 19 9-8 2 3 11-12-9zM23 6l11-5-7 13zM2 31l7-9 3 6z"/>
+<use href="#crystal" transform="rotate(90 60 60)"/><use href="#crystal" transform="rotate(180 60 60)"/><use href="#crystal" transform="rotate(270 60 60)"/>
+<path d="m42 6 9 14 4-11 6 19 6-20 5 9 7-11z"/></g>
+<path fill="#fff" d="M60 1 63 9 60 21 57 9ZM60 97l3 11 10 3-10 3-3 6-3-6-10-3 10-3z"/>
+</svg>

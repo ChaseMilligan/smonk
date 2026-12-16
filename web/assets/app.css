@@ -1231,3 +1231,35 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   background: var(--raise-2);
   font-weight: 700;
 }
+
+.shop-preview:has(.frame-preview) { height: 96px; }
+.frame-preview img, .frame-preview .avatar-fallback {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+}
+.frame-royal { --ornament: url("frame-royal.svg"); --glow: #ffb731; }
+.frame-frost { --ornament: url("frame-frost.svg"); --glow: #57deff; }
+.frame-nova { --ornament: url("frame-nova.svg"); --glow: #df65ff; }
+:is(.frame-royal, .frame-frost, .frame-nova) {
+  position: relative;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--glow) 50%, transparent);
+}
+:is(.frame-royal, .frame-frost, .frame-nova)::after {
+  content: "";
+  position: absolute;
+  inset: -3%;
+  background: var(--ornament) center / contain no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #0008);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .frame-preview :is(.frame-royal, .frame-frost, .frame-nova)::after,
+  .identity :is(.frame-royal, .frame-frost, .frame-nova)::after {
+    animation: frame-glint 3s ease-in-out infinite;
+  }
+}
+@keyframes frame-glint {
+  0%, 100% { filter: drop-shadow(0 1px 1px #0008); }
+  50% { filter: brightness(1.22) drop-shadow(0 0 3px var(--glow)); }
+}

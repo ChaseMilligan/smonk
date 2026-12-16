@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<g fill="#fff6ca"><path id="star" d="M12 0l3 9 10 3-10 3-3 10-3-10-9-3 9-3z"/>
+<use href="#star" x="96" y="96"/><use href="#star" x="90" y="1" transform="translate(20 0) scale(.8)"/><use href="#star" transform="translate(1 96) scale(.8)"/></g>
+<circle cx="60" cy="109" r="10" fill="#ec73ff" stroke="#ffcaff" stroke-width="2"/>
+<path fill="#6136c8" d="M51 109q13 1 17-6 6 13-10 15z"/>
+<ellipse cx="60" cy="109" rx="22" ry="4" fill="none" stroke="#fff6ca" stroke-width="2" transform="rotate(-14 60 109)"/>
+<g fill="#fff"><circle cx="30" cy="6" r="2"/><circle cx="73" cy="6" r="2"/><circle cx="6" cy="57" r="2"/><circle cx="114" cy="79" r="2"/><circle cx="38" cy="114" r="2"/></g>
+</svg>

@@ -232,7 +232,7 @@ function avatar(player, size = 64, preview) {
   const frameId = preview || bankState.styles[player.steamId]?.frame;
   if (!Object.hasOwn(SHOP_FRAMES, frameId)) return face;
   const pad = Math.max(3, Math.round(size * 0.09));
-  return '<span class="avatar-frame" style="background:' + esc(SHOP_FRAMES[frameId]) + ';padding:' + pad + 'px">' + face + '</span>';
+  return '<span class="avatar-frame frame-' + frameId + '" style="background:' + esc(SHOP_FRAMES[frameId]) + ';padding:' + pad + 'px">' + face + '</span>';
 }
 
 function memberAvatar(steamId, name) {
@@ -1015,6 +1015,12 @@ const SHOP_FRAMES = {
   toxic: 'repeating-linear-gradient(135deg,#80ff00 0 6px,#263618 6px 12px)',
   aurora: 'linear-gradient(135deg,#64fdec,#4451ff 40%,#f187ff 65%,#70ffe9)',
   ember: 'linear-gradient(45deg,#fff1a0,#ff5219 25%,#79142c 50%,#ff5219 75%,#fff1a0)',
+  circuit: 'linear-gradient(45deg, transparent 14%, #063632 14% 18%, transparent 18% 82%, #063632 82% 86%, transparent 86%), repeating-linear-gradient(90deg,#34ffd6 0 12%,#08797b 12% 17%,#072e37 17% 20%)',
+  copper: 'repeating-linear-gradient(120deg,#58251b 0%,#e5884e 7%,#ffe7b4 10%,#c16437 14%,#491f19 21%)',
+  rally: 'linear-gradient(135deg,#ff273f 0 24%,transparent 24% 76%,#ff273f 76%), repeating-conic-gradient(#f9f7ee 0 25%,#19191b 25% 50%) 0 0 / 18% 18%',
+  royal: 'repeating-linear-gradient(115deg,#7c4210,#ffe085 8%,#fffaca 12%,#c68017 19%,#7c4210 24%)',
+  frost: 'repeating-conic-gradient(from 12deg,#163d99,#4cb9ff 10deg,#e1ffff 18deg,#3879ce 24deg,#163d99 30deg)',
+  nova: 'conic-gradient(#5d2aa6,#fb72da,#422398,#50edff,#7314af,#ff85ef,#442496,#5d2aa6)',
 };
 
 function styledName(steamId, name) {
@@ -1034,10 +1040,10 @@ function renderShop(session) {
     const action = equipped ? 'remove' : owned ? 'equip' : 'buy';
     const label = equipped ? 'Remove' : owned ? 'Equip' : 'Buy for $' + formatNumber(item.price);
     const preview = isFrame
-      ? '<span class="member-list-avatar">' + avatar({ avatarUrl: player?.avatarUrl, name }, 32, item.id) + '</span>'
+      ? '<span class="frame-preview">' + avatar({ avatarUrl: player?.avatarUrl, name }, 68, item.id) + '</span>'
       : '<strong style="color:' + SHOP_COLOURS[item.id] + '">' + esc(name) + '</strong>';
     return '<article class="shop-item"><div class="shop-preview">' + preview + '</div>'
-      + '<small>' + (isFrame ? 'Profile frame' : 'Name colour') + '</small><h4>' + esc(item.name) + '</h4>'
+      + '<small>' + (isFrame ? esc(item.tier || 'Profile') + ' frame' : 'Name colour') + '</small><h4>' + esc(item.name) + '</h4>'
       + (me ? '<button class="claim" type="button" data-shop="' + esc(item.id) + '" data-action="' + action + '"'
         + (bankState.shopping || (!owned && me.dollars < item.price) ? ' disabled' : '') + '>' + label + '</button>'
         : '<span>$' + formatNumber(item.price) + '</span>') + '</article>';
