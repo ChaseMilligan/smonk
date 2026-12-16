@@ -323,21 +323,38 @@ function renderCarousel(players) {
     + '</div></section>';
 }
 
-function unlockCard(item) {
+function unlockOwnership(players) {
+  const owners = new Map();
+  let total = 0;
+  for (const player of players) {
+    if (!player.unlocks || player.unlockError) continue;
+    total++;
+    const ids = new Set(player.unlocks.items.map((item) => item.gameId.toLowerCase()));
+    for (const id of ids) {
+      if (id) owners.set(id, (owners.get(id) || 0) + 1);
+    }
+  }
+  return { owners, total };
+}
+
+function unlockCard(item, ownership) {
   const name = item.name || item.gameId || 'Unknown item';
   const href = safeUrl(item.url);
   const image = safeUrl(item.imageUrl);
-  const level = item.level != null ? '<span>Level ' + esc(item.level) + '</span>' : '';
+  const count = ownership.owners.get(item.gameId.toLowerCase());
+  const rate = count
+    ? '<span>' + Math.round(100 * count / ownership.total) + '% · ' + count + '/' + ownership.total + '</span>'
+    : '';
   const art = image ? '<img loading="lazy" src="' + esc(image) + '" alt="">' : leaderIcon('unlocks');
   const content = '<div class="unlock-art">' + art + '</div>'
-    + '<div class="unlock-meta">' + esc(item.type || 'Unmatched') + level + '</div>'
+    + '<div class="unlock-meta">' + esc(item.type || 'Unmatched') + rate + '</div>'
     + '<strong>' + esc(name) + (href ? '<span aria-hidden="true"> ↗</span>' : '') + '</strong>';
   return href
     ? '<a class="unlock-card" href="' + esc(href) + '">' + content + '</a>'
     : '<div class="unlock-card">' + content + '</div>';
 }
 
-function renderUnlocks(player) {
+function renderUnlocks(player, players) {
   if (player.error && !player.unlocks) return '';
   const heading = '<section class="unlocks"><h2>Unlocks</h2>';
   if (!player.unlocks) {
@@ -355,6 +372,7 @@ function renderUnlocks(player) {
   const intro = heading + '<div class="unlock-summary"><span>' + summary + '</span><span>' + value + '</span></div>';
   if (!items.length) return intro + '</section>';
 
+  const ownership = unlockOwnership(players);
   const groups = new Map(GROUPS.map(([key, label]) => [key, { label, items: [] }]));
   for (const item of items) {
     const key = item.group || 'unmatched';
@@ -367,12 +385,13 @@ function renderUnlocks(player) {
     if (!group.items.length) continue;
     filters.push([key, group.label, group.items.length]);
     group.items.sort((a, b) => String(a.name || a.gameId).localeCompare(String(b.name || b.gameId)));
-    cards.push('<div class="unlock-group" data-group="' + esc(key) + '">' + group.items.map(unlockCard).join('') + '</div>');
+    cards.push('<div class="unlock-group" data-group="' + esc(key) + '">' + group.items.map((item) => unlockCard(item, ownership)).join('') + '</div>');
   }
   const buttons = filters.map(([key, label, count]) =>
     '<button type="button" data-filter="' + esc(key) + '" aria-pressed="' + (key === unlockFilter) + '">'
       + esc(label) + ' <span>' + count + '</span></button>').join('');
-  return intro + '<div class="unlock-tools"><div class="unlock-filters" role="group" aria-label="Unlock categories">'
+  return intro + '<p class="synced">Unlock rates show how many roster members own each item. Only public collections are counted.</p>'
+    + '<div class="unlock-tools"><div class="unlock-filters" role="group" aria-label="Unlock categories">'
     + buttons + '</div><input type="search" aria-label="Search unlocks" placeholder="Search unlocks" value="' + esc(unlockSearch) + '"></div>'
     + '<p class="synced" role="status" hidden>No matching unlocks.</p>' + cards.join('') + '</section>';
 }
@@ -396,7 +415,7 @@ function filterUnlocks() {
   section.querySelector('[role="status"]').hidden = found;
 }
 
-function renderDossier(player) {
+function renderDossier(player, players) {
   const profile = safeUrl(player.profileUrl);
   const twitch = safeUrl(player.twitch);
   const links = [
@@ -447,7 +466,7 @@ function renderDossier(player) {
     + '<div class="stat-grid">' + tiles + '</div>'
     + '<h2 class="role-title">Role breakdown</h2><p class="role-caption">XP relative to the highest role</p><div class="role-grid">' + roles + '</div>'
     + '<p class="synced">' + esc(synced) + '</p>'
-    + renderUnlocks(player)
+    + renderUnlocks(player, players)
     + '</article>';
 }
 
@@ -520,7 +539,7 @@ function renderMember(players) {
     return;
   }
   document.title = player.name + ' · SMNK';
-  board.innerHTML = renderDossier(player);
+  board.innerHTML = renderDossier(player, players);
   filterUnlocks();
 }
 
@@ -614,7 +633,6 @@ function applyUnlocks(base, payload) {
       const item = entry && entry.item && typeof entry.item === 'object' ? entry.item : {};
       return {
         gameId: entry && entry.gameId ? String(entry.gameId) : '',
-        level: entry && entry.level != null ? entry.level : null,
         name: item.name || null,
         group: item.group || null,
         type: item.type || null,
