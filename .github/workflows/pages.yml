@@ -30,6 +30,8 @@ jobs:
         run: node scripts/fetch-achievements.mjs
       - name: Refresh public member cosmetics
         run: node scripts/fetch-cosmetics.mjs
+      - name: Refresh weekly WARDOGS cash estimates
+        run: node scripts/fetch-weekly-cash.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

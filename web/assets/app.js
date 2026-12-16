@@ -663,6 +663,7 @@ function blankPlayer(entry) {
     clan: null,
     error: null,
     stats: null,
+    weeklyCash: entry.weeklyCash,
     achievements: entry.steamAchievements ?? null,
     cosmetics: Array.isArray(entry.cosmetics) ? entry.cosmetics : null,
     leaderboardRank: null,
@@ -782,7 +783,7 @@ async function loadRoster() {
   for (const entry of [].concat(data.players || [], extras)) {
     if (!entry || !entry.steamId || hidden.has(entry.steamId) || seen.has(entry.steamId)) continue;
     seen.add(entry.steamId);
-    roster.push({ steamId: String(entry.steamId), note: entry.note || '', steamAchievements: entry.steamAchievements, cosmetics: entry.cosmetics });
+    roster.push({ steamId: String(entry.steamId), note: entry.note || '', weeklyCash: entry.weeklyCash, steamAchievements: entry.steamAchievements, cosmetics: entry.cosmetics });
   }
   return roster;
 }
@@ -955,15 +956,34 @@ function standingRow(entry, ours) {
     + '</a></li>';
 }
 
-function weeklyLeaderRow(entry) {
+function weeklyLeaderRow(entry, label = 'Weekly XP', value = entry.weekXp) {
   if (!entry || !entry.name) return '';
   const name = String(entry.name).replace(/^\*\*(.*)\*\*$/, '$1');
   return '<li><a href="' + esc(memberHref({ steamId: entry.steamId })) + '">'
-    + '<span class="standing-rank-slot">' + rankBadge(entry.rank, 'Weekly clan XP rank ' + entry.rank) + '</span>'
+    + '<span class="standing-rank-slot">' + rankBadge(entry.rank, label + ' rank ' + entry.rank) + '</span>'
     + '<span class="member-list-avatar" aria-hidden="true">' + memberAvatar(entry.steamId, name) + '</span>'
     + '<span class="standing-name"><strong>' + esc(name) + '</strong></span>'
-    + '<span class="standing-avg"><small>Weekly XP</small>' + esc(String(entry.weekXp)) + '</span>'
+    + '<span class="standing-avg"><small>' + esc(label) + '</small>' + esc(String(value)) + '</span>'
     + '</a></li>';
+}
+
+function renderCashLeaders(players) {
+  const start = challengePeriodIndexes().weeklyReset - 7 * 86400000;
+  const eligible = players.filter((player) => player.weeklyCash?.start === start
+    && Number.isFinite(player.stats?.cash) && player.name && player.name !== player.steamId);
+  const leaders = eligible.filter((player) => player.weeklyCash.earned > 0)
+    .sort((a, b) => b.weeklyCash.earned - a.weeklyCash.earned || a.name.localeCompare(b.name))
+    .slice(0, 3);
+  const rows = leaders.map((player, index) => weeklyLeaderRow({
+    ...player, rank: index + 1,
+  }, 'Cash', '$' + formatNumber(player.weeklyCash.earned))).join('');
+  const empty = !snapshot ? 'Loading earnings…' : eligible.length
+    ? 'No cash gains recorded yet this week.' : 'Waiting for public cash syncs.';
+  return '<section class="standings weekly-standings cash-leaders">'
+    + '<p class="clan-kicker">Top cash earners this week</p>'
+    + '<p class="standings-note">Estimated WARDOGS cash · Top 3</p>'
+    + (rows ? '<ol>' + rows + '</ol>' : '<p class="standings-note">' + empty + '</p>')
+    + '<p class="cash-note">Counts wallet increases between syncs. Spending between syncs can hide earnings. Resets Monday at 6 PM Regina time.</p></section>';
 }
 
 function renderStandings(clan) {
@@ -972,7 +992,7 @@ function renderStandings(clan) {
     standingRow(clan.place, true),
     standingRow(clan.behind, false),
   ].join('');
-  const weeklyRows = (clan.weeklyLeaders || []).map(weeklyLeaderRow).join('');
+  const weeklyRows = (clan.weeklyLeaders || []).map((entry) => weeklyLeaderRow(entry)).join('');
   const around = clan.place && rows
     ? '<section class="standings"><p class="clan-kicker">Around us</p>'
       + '<p class="standings-note">By clan level</p>'
@@ -983,8 +1003,8 @@ function renderStandings(clan) {
       + '<p class="standings-note">Clan XP earned by members</p>'
       + '<ol>' + weeklyRows + '</ol></section>'
     : '';
-  if (!around && !weekly) return '';
-  return '<div class="clan-rankings">' + around + weekly + '</div>';
+  const cash = renderCashLeaders(snapshot?.players || []);
+  return '<div class="clan-rankings">' + around + weekly + cash + '</div>';
 }
 
 async function loadClan() {
@@ -1305,6 +1325,7 @@ function scheduleChallengeReset() {
   // Refresh progress as well as the cards, including after a background tab wakes.
   const dayMs = 86400000;
   setTimeout(() => {
+    if (page === 'home' && clanData) renderClan(clanData);
     bankState.me = null;
     bankState.error = '';
     renderBank();

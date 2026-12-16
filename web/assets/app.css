@@ -289,11 +289,24 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 .clan-rankings {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-top: 16px;
 }
 
+.clan-rankings .standing-name { overflow-wrap: anywhere; }
+.cash-leaders .standing-avg { color: var(--brand); }
+.cash-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+@media (max-width: 1080px) {
+  .clan-rankings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cash-leaders { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .weekly-standings li a { grid-template-columns: 40px 40px minmax(0, 1fr); gap: 4px 8px; }
+  .weekly-standings .standing-avg { grid-column: 3; text-align: left; font-size: 16px; }
+  .weekly-standings .standing-avg small { display: inline; margin-right: 6px; }
+  .weekly-standings .standing-rank-slot, .weekly-standings .member-list-avatar { grid-row: span 2; }
+}
 .clan-rankings .standings { min-width: 0; margin-top: 0; }
 
 .standings-note {
