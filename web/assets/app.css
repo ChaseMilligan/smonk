@@ -947,7 +947,8 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .unlock-summary { color: var(--muted); font-size: 14px; }
 .unlock-summary span:last-child { color: var(--amber); }
 .unlock-tools { margin: 18px 0; gap: 12px; }
-.unlock-tools button, .unlock-tools input {
+.unlock-tools select { color: var(--text); cursor: pointer; }
+.unlock-tools button, .unlock-tools input, .unlock-tools select {
   padding: 10px 12px;
   border: 1px solid var(--line);
   background: var(--raise);
@@ -1006,7 +1007,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
   .unlock-art img:not(.leader-icon) { height: 90px; }
   .unlock-meta { font-size: 11px; letter-spacing: 0; }
   .unlock-card strong { font-size: 16px; }
-  .unlock-tools input { font-size: 16px; }
+  .unlock-tools input, .unlock-tools select { font-size: 16px; flex: 1 1 100%; }
 }
 
 .notice { margin: 0 0 14px; color: var(--down); }

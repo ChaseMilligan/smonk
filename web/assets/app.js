@@ -18,6 +18,7 @@ const GROUPS = [
 
 let unlockFilter = '';
 let unlockSearch = '';
+let unlockPercent = '';
 const page = document.body.dataset.page || 'home';
 const memberId = new URLSearchParams(window.location.search).get('steam') || '';
 let snapshot = null;
@@ -337,21 +338,26 @@ function unlockOwnership(players) {
   return { owners, total };
 }
 
+function unlockPercentage(count, total) {
+  return count ? String(Math.round(100 * count / total)) : '';
+}
+
 function unlockCard(item, ownership) {
   const name = item.name || item.gameId || 'Unknown item';
   const href = safeUrl(item.url);
   const image = safeUrl(item.imageUrl);
   const count = ownership.owners.get(item.gameId.toLowerCase());
+  const percent = unlockPercentage(count, ownership.total);
   const rate = count
-    ? '<span>' + Math.round(100 * count / ownership.total) + '% · ' + count + '/' + ownership.total + '</span>'
+    ? '<span>' + percent + '% · ' + count + '/' + ownership.total + '</span>'
     : '';
   const art = image ? '<img loading="lazy" src="' + esc(image) + '" alt="">' : leaderIcon('unlocks');
   const content = '<div class="unlock-art">' + art + '</div>'
     + '<div class="unlock-meta">' + esc(item.type || 'Unmatched') + rate + '</div>'
     + '<strong>' + esc(name) + (href ? '<span aria-hidden="true"> ↗</span>' : '') + '</strong>';
   return href
-    ? '<a class="unlock-card" href="' + esc(href) + '">' + content + '</a>'
-    : '<div class="unlock-card">' + content + '</div>';
+    ? '<a class="unlock-card" data-percent="' + percent + '" href="' + esc(href) + '">' + content + '</a>'
+    : '<div class="unlock-card" data-percent="' + percent + '">' + content + '</div>';
 }
 
 function renderUnlocks(player, players) {
@@ -373,6 +379,13 @@ function renderUnlocks(player, players) {
   if (!items.length) return intro + '</section>';
 
   const ownership = unlockOwnership(players);
+  const percentages = new Set(items.map((item) =>
+    unlockPercentage(ownership.owners.get(item.gameId.toLowerCase()), ownership.total)
+  ));
+  if (!percentages.has(unlockPercent)) unlockPercent = '';
+  const options = [...percentages].filter(Boolean).sort((a, b) => a - b).map((percent) =>
+    '<option value="' + percent + '"' + (percent === unlockPercent ? ' selected' : '') + '>' + percent + '% unlocked</option>'
+  ).join('');
   const groups = new Map(GROUPS.map(([key, label]) => [key, { label, items: [] }]));
   for (const item of items) {
     const key = item.group || 'unmatched';
@@ -392,7 +405,9 @@ function renderUnlocks(player, players) {
       + esc(label) + ' <span>' + count + '</span></button>').join('');
   return intro + '<p class="synced">Unlock rates show how many roster members own each item. Only public collections are counted.</p>'
     + '<div class="unlock-tools"><div class="unlock-filters" role="group" aria-label="Unlock categories">'
-    + buttons + '</div><input type="search" aria-label="Search unlocks" placeholder="Search unlocks" value="' + esc(unlockSearch) + '"></div>'
+    + buttons + '</div><select aria-label="Filter by unlock percentage">'
+    + '<option value="">All percentages</option>' + options + '</select>'
+    + '<input type="search" aria-label="Search unlocks" placeholder="Search unlocks" value="' + esc(unlockSearch) + '"></div>'
     + '<p class="synced" role="status" hidden>No matching unlocks.</p>' + cards.join('') + '</section>';
 }
 
@@ -408,7 +423,8 @@ function filterUnlocks() {
     group.hidden = !!unlockFilter && group.dataset.group !== unlockFilter;
     if (group.hidden) continue;
     for (const card of group.children) {
-      card.hidden = !card.querySelector('strong').textContent.toLowerCase().includes(query);
+      card.hidden = (unlockPercent !== '' && card.dataset.percent !== unlockPercent)
+        || !card.querySelector('strong').textContent.toLowerCase().includes(query);
       if (!card.hidden) found = true;
     }
   }
@@ -800,6 +816,12 @@ board.addEventListener('click', (event) => {
   const button = event.target.closest('.unlock-filters button');
   if (!button) return;
   unlockFilter = button.dataset.filter;
+  filterUnlocks();
+});
+
+board.addEventListener('change', (event) => {
+  if (!event.target.matches('.unlock-tools select')) return;
+  unlockPercent = event.target.value;
   filterUnlocks();
 });
 
