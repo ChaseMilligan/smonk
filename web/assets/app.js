@@ -556,6 +556,7 @@ function renderMember(players) {
   }
   document.title = player.name + ' · SMNK';
   board.innerHTML = renderDossier(player, players);
+  if (bankRoot) board.querySelector('.dossier').insertBefore(bankRoot, board.querySelector('.unlocks'));
   filterUnlocks();
 }
 
@@ -920,15 +921,15 @@ function renderStandings(clan) {
 
 async function loadClan() {
   const root = document.querySelector('#clan');
-  if (!root) return;
+  if (!root && page !== 'member') return;
   try {
     const response = await fetch('clan.json', { cache: 'no-store' });
     if (!response.ok) return;
     clanData = await response.json();
-    renderClan(clanData);
+    if (root) renderClan(clanData);
     renderBank();
   } catch {
-    root.hidden = true;
+    if (root) root.hidden = true;
   }
 }
 
@@ -1049,19 +1050,20 @@ function effectiveChallenge(challenge, averageLevel) {
   return { ...challenge, goal };
 }
 
-function challengeCard(challenge, session) {
+function challengeCard(challenge, showPersonal) {
+  const session = readSession();
+  const personal = showPersonal && session && bankState.me?.steamId === session.steamId;
   const reward = '$' + formatNumber(challenge.reward);
-  const claimed = bankState.me && Array.isArray(bankState.me.claims) && bankState.me.claims.includes(challenge.id);
-  const progress = challengeProgress(challenge);
+  const claimed = personal && Array.isArray(bankState.me.claims) && bankState.me.claims.includes(challenge.id);
+  const progress = personal ? challengeProgress(challenge) : null;
   const goal = progress ? progress.goal : challenge.goal;
   const title = challenge.metric === 'careerXp' ? 'Earn ' + formatNumber(goal) + ' career XP' : challenge.title;
   const detail = challenge.metric === 'careerXp'
     ? 'XP target is tuned to the current clan average level.'
     : (challenge.detail || '');
   let action = '<span class="claim-wait">Bank offline</span>';
-  if (bankState.api && !session) {
-    const steam = page === 'member' && memberId ? '?steam=' + encodeURIComponent(memberId) : '';
-    action = '<a class="claim" href="auth/start.html' + steam + '">Sign in to check</a>';
+  if (!showPersonal || !session) {
+    action = '';
   } else if (bankState.api && claimed) {
     action = '<span class="claim-done">Claimed</span>';
   } else if (bankState.api && progress && progress.ready) {
@@ -1070,29 +1072,27 @@ function challengeCard(challenge, session) {
     action = '<button type="button" class="claim" data-claim="' + esc(challenge.id) + '">Check stats</button>';
   }
   const meter = progress
-    ? '<p class="challenge-progress">' + (progress.fresh
+    ? '<progress max="' + esc(progress.goal) + '" value="' + esc(progress.delta) + '" aria-label="' + esc(title) + '"></progress><p class="challenge-progress">' + (progress.fresh
       ? 'Tracking from this sync.'
       : esc(formatNumber(progress.delta)) + ' / ' + esc(formatNumber(progress.goal))) + '</p>'
     : '';
-  return '<article class="dollar-challenge"><div><h3>' + esc(title) + '</h3><p>' + esc(detail) + '</p>'
+  return '<article class="dollar-challenge"><div><h4>' + esc(title) + '</h4><p>' + esc(detail) + '</p>'
     + meter + '</div><div class="dollar-reward"><strong>' + esc(reward) + '</strong>' + action + '</div></article>';
 }
 
 function renderBank() {
   if (!bankRoot) return;
   const session = readSession();
-  if (page === 'member') {
-    if (!memberId) {
-      bankRoot.hidden = true;
-      return;
-    }
-    const match = bankState.balances.find((row) => row.steamId === memberId);
-    const dollars = match ? Number(match.dollars) || 0 : 0;
-    bankRoot.hidden = false;
-    bankRoot.innerHTML = '<p class="clan-kicker">SMONK Dollars</p>'
-      + '<p class="member-balance"><strong>$' + formatNumber(dollars) + '</strong></p>';
+  const isMember = page === 'member';
+  if (isMember && !snapshot?.players.some((player) => player.steamId === memberId)) {
+    bankRoot.hidden = true;
     return;
   }
+  const visitor = isMember && session && session.steamId !== memberId;
+  const accountId = isMember ? memberId : session?.steamId;
+  const balance = bankState.balances.find((row) => row.steamId === accountId);
+  const dollars = accountId && bankState.me?.steamId === accountId
+    ? bankState.me.dollars : balance?.dollars;
   const period = challengePeriodIndexes();
   renderedChallengePeriodKey = period.key;
   const averageLevel = clanData && clanData.averageLevel ? clanData.averageLevel : 100;
@@ -1104,27 +1104,33 @@ function renderBank() {
     bankRoot.hidden = true;
     return;
   }
-  const dollars = session && bankState.me ? Number(bankState.me.dollars) || 0 : null;
-  const you = session
-    ? '<p class="bank-you">Signed in as ' + esc(session.name || namedPlayer(session.steamId))
-      + (dollars == null ? '' : ' · $' + formatNumber(dollars)) + '</p>'
-    : '<p class="bank-you"><a href="auth/start.html">Sign in with Steam</a> to check your stats.</p>';
+  const wallet = accountId
+    ? '<div class="member-balance"><span>' + (visitor || !session ? 'Member balance' : 'Your balance')
+      + '</span><strong>' + (dollars == null && bankState.error ? '—' : '$' + formatNumber(dollars || 0)) + '</strong></div>'
+    : '';
+  const intro = isMember ? '' : '<p>I made up SMONK Dollars so we could flex on each other. Finish challenges, watch the number go up, get a little dopamine. You can spend them on absolutely nothing.</p>';
+  const link = visitor
+    ? '<a href="member.html?steam=' + encodeURIComponent(session.steamId) + '#bank">View my challenges →</a>'
+    : (!session ? '<a href="auth/start.html">Sign in with Steam to earn SMONK Dollars →</a>' : '');
+  const challenges = (items, label, reset) => items.map((item) =>
+    '<div class="bank-column"><div class="bank-time"><h3>' + label + '</h3><span>' + reset + '</span></div>'
+    + challengeCard(item, !visitor) + '</div>').join('');
+  bankRoot.hidden = false;
+  bankRoot.innerHTML = '<div class="bank-head"><div><h2>SMONK Dollars</h2>' + intro + link + '</div>' + wallet + '</div>'
+    + (bankState.error ? '<p class="bank-error">' + esc(bankState.error) + '</p>' : '')
+    + '<div class="bank-columns">'
+    + challenges(dailies, 'Daily challenge', 'Midnight CT reset')
+    + challenges(weeklies, 'Weekly challenge', 'Monday reset · CT')
+    + '</div>';
+  if (isMember) return;
   const boardRows = dollarRows().map((row, index) => {
     return '<li><a href="member.html?steam=' + encodeURIComponent(row.steamId) + '">' + rankBadge(index + 1, 'Dollar board rank ' + (index + 1))
       + '<span class="member-list-avatar" aria-hidden="true">' + memberAvatar(row.steamId, row.name) + '</span><strong>'
       + esc(row.name) + '</strong><em>$' + formatNumber(row.dollars) + '</em></a></li>';
   }).join('');
-  bankRoot.hidden = false;
-  bankRoot.innerHTML = '<h2>SMONK Dollars</h2>'
-    + you
-    + (bankState.error ? '<p class="bank-error">' + esc(bankState.error) + '</p>' : '')
-    + '<div class="bank-columns">'
-    + '<div class="bank-column"><h3>Today</h3><p>Resets at midnight.</p>' + dailies.map((item) => challengeCard(item, session)).join('') + '</div>'
-    + '<div class="bank-column"><h3>This week</h3><p>Resets Monday.</p>' + weeklies.map((item) => challengeCard(item, session)).join('') + '</div>'
-    + '</div>'
-    + '<div class="bank-column dollar-heading"><h3>Dollar board</h3>'
+  bankRoot.insertAdjacentHTML('beforeend', '<div class="bank-column dollar-heading"><h3>Dollar board</h3>'
     + (boardRows ? '<ol class="dollar-board">' + boardRows + '</ol>' : '<p>No balances yet.</p>')
-    + '</div>';
+    + '</div>');
 }
 
 async function claimChallenge(id, button) {

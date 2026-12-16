@@ -1019,90 +1019,79 @@ button:disabled { opacity: 0.55; cursor: wait; }
 }
 
 .bank {
-  margin: 18px 0 4px;
-  padding: 18px;
-  background: var(--raise);
-  border: 1px solid var(--line);
+  margin: 26px 0;
+  padding: clamp(14px, 2.4vw, 30px);
+  background: linear-gradient(125deg, #293b1d, transparent 52%), var(--raise);
+  border: 1px solid #455837;
   border-top: 3px solid var(--brand);
+  overflow-wrap: anywhere;
 }
-
-.bank h2, .bank-column h3 {
+.bank-head, .bank-time, .dollar-challenge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.bank-head h2 {
   margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
+  font-size: clamp(26px, 3vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -.03em;
+}
+.bank-head h2::before {
+  content: "$";
+  display: inline-grid;
+  place-items: center;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: .35em;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--brand-ink);
+  transform: rotate(-12deg);
+}
+.bank-head p { max-width: 68ch; margin: 12px 0 0; color: var(--text); }
+.bank-head a { display: inline-block; margin-top: 10px; font-size: 14px; }
+.member-balance {
+  flex: none;
+  padding: 12px 22px;
+  background: repeating-linear-gradient(120deg, #ffffff06 0 1px, transparent 1px 6px), #182410;
+  border: 1px solid #526b37;
+  text-align: right;
+}
+.member-balance span, .bank-column h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--olive);
 }
-
-.bank-you {
-  margin: 8px 0 0;
-  color: var(--text);
-}
-
-.bank-you a { color: var(--brand); }
-
-.bank-error {
-  margin: 8px 0 0;
-  color: var(--down);
-}
-
+.member-balance strong { display: block; font-size: 36px; line-height: 1.15; color: var(--brand); }
+.bank-error { color: var(--down); }
 .bank-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 16px;
+  gap: 14px;
+  margin-top: 22px;
 }
-
-.dollar-heading { margin-top: 16px; }
-
-.bank-column p {
-  margin: 4px 0 10px;
-  color: var(--faint);
-  font-size: 12px;
-}
-
-.dollar-challenge {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  margin-top: 8px;
-  padding: 12px;
+.bank-columns .bank-column {
+  padding: 16px;
   background: var(--bg);
   border: 1px solid var(--line);
 }
-
-.dollar-challenge h3 {
-  margin: 0;
-  font-size: 16px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.dollar-challenge p {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.challenge-progress {
-  color: var(--brand);
-  font-variant-numeric: tabular-nums;
-}
-
-.dollar-reward {
-  display: grid;
-  justify-items: end;
-  gap: 8px;
-  flex: 0 0 auto;
-}
-
-.dollar-reward strong {
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-}
-
+.bank-time { flex-wrap: wrap; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.bank-time span { color: var(--muted); font-size: 12px; }
+.bank-time h3 { color: var(--brand); }
+.bank-column:nth-child(2) .bank-time h3 { color: var(--amber); }
+.dollar-heading { margin-top: 24px; }
+.dollar-challenge { margin-top: 14px; }
+.dollar-challenge h4 { font-size: 19px; margin: 0; }
+.dollar-challenge p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+.dollar-challenge progress { width: 100%; height: 10px; accent-color: var(--brand); margin-top: 12px; }
+.dollar-challenge .challenge-progress { color: var(--olive); font-variant-numeric: tabular-nums; }
+.dollar-reward { display: grid; gap: 8px; flex: none; justify-items: end; }
+.dollar-reward strong { color: var(--amber); font-size: 26px; }
 .claim, a.claim {
   padding: 8px 12px;
   background: var(--brand);
@@ -1120,7 +1109,7 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
 .claim:disabled { opacity: 0.55; cursor: wait; }
 
 .claim-done, .claim-wait {
-  color: var(--faint);
+  color: var(--olive);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1156,15 +1145,6 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   font-variant-numeric: tabular-nums;
 }
 
-.member-balance strong {
-  display: block;
-  margin-top: 4px;
-  font-size: 42px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
 @media (max-width: 800px) {
   body { padding: 18px 14px 48px; }
   .sync-panel, .clan-head, .challenge-meta { display: grid; grid-template-columns: 1fr; }
@@ -1173,8 +1153,12 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   .clan-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .clan-rankings { grid-template-columns: 1fr; }
   .bank-columns { grid-template-columns: 1fr; }
-  .dollar-challenge { display: grid; }
-  .dollar-reward { justify-items: start; }
+  .bank-head { flex-wrap: wrap; }
+  .member-balance { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px; }
+  .member-balance strong { font-size: 26px; }
+  .dollar-challenge { flex-wrap: wrap; }
+  .dollar-reward { display: flex; align-items: center; flex-wrap: wrap; max-width: 100%; justify-content: space-between; width: 100%; }
+  .dollar-board a { grid-template-columns: 28px 32px minmax(0, 1fr) auto; padding: 8px; gap: 6px; }
   h1 { font-size: 42px; }
   .member-card { flex-basis: 78vw; }
   .card-level { font-size: 56px; }
