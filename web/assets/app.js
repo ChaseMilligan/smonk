@@ -953,11 +953,10 @@ function renderCashLeaders(players) {
   const empty = !snapshot ? 'Loading earnings…' : eligible.length
     ? 'No cash gains recorded yet this week.' : 'Waiting for public cash syncs.';
   return '<section class="standings weekly-standings cash-leaders">'
-    + '<p class="clan-kicker">Top cash earners this week</p>'
-    + '<p class="standings-note">Estimated WARDOGS cash · Top 3</p>'
-    + '<p class="clan-kicker">1st $500 · 2nd $300 · 3rd $100</p>'
+    + '<p class="clan-kicker">Weekly cash</p>'
+    + '<p class="standings-note">Estimated WARDOGS earnings</p>'
     + (rows ? '<ol>' + rows + '</ol>' : '<p class="standings-note">' + empty + '</p>')
-    + '<p class="cash-note">Counts wallet increases between syncs. Spending between syncs can hide earnings. Resets Monday at 6 PM Regina time.</p></section>';
+    + '</section>';
 }
 
 function renderStandings(clan) {
@@ -973,14 +972,16 @@ function renderStandings(clan) {
       + '<ol>' + rows + '</ol></section>'
     : '';
   const weekly = weeklyRows
-    ? '<section class="standings weekly-standings"><p class="clan-kicker">Top this week</p>'
-      + '<p class="standings-note">Clan XP earned by members</p>'
-      + '<p class="clan-kicker">1st $500 · 2nd $300 · 3rd $100</p>'
+    ? '<section class="standings weekly-standings"><p class="clan-kicker">Weekly clan XP</p>'
+      + '<p class="standings-note">XP earned by members</p>'
       + '<ol>' + weeklyRows + '</ol></section>'
     : '';
   const cash = renderCashLeaders(snapshot?.players || []);
   return '<div class="clan-rankings">' + around + weekly + cash + '</div>'
-    + '<p class="cash-note">Each board pays SMONK Dollars automatically on Mondays at 5:59 PM Regina time. Place on both to earn both prizes.</p>';
+    + '<details class="weekly-prizes"><summary><span>Weekly SMONK prizes</span>'
+    + '<span>1st <b>$500</b></span><span>2nd <b>$300</b></span><span>3rd <b>$100</b></span>'
+    + '</summary><p>Each board pays SMONK Dollars on Monday at 5:59 PM Regina time, one minute before reset. Place on both to collect both prizes.</p>'
+    + '<p>Cash estimates count wallet increases between syncs. Spending between syncs can hide earnings.</p></details>';
 }
 
 async function loadClan() {

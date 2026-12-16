@@ -296,7 +296,26 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 .clan-rankings .standing-name { overflow-wrap: anywhere; }
 .cash-leaders .standing-avg { color: var(--brand); }
-.cash-note { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.weekly-prizes { margin-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+.weekly-prizes summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 12px 0 4px;
+  cursor: pointer;
+  list-style: none;
+}
+.weekly-prizes summary::-webkit-details-marker { display: none; }
+.weekly-prizes summary span:first-child { color: var(--text); font-weight: 700; }
+.weekly-prizes summary::after { content: '+'; margin-left: auto; color: var(--brand); font-size: 18px; }
+.weekly-prizes[open] summary::after { content: '−'; }
+.weekly-prizes b { color: var(--brand); }
+.weekly-prizes p { margin: 8px 0 0; }
+@media (max-width: 600px) {
+  .weekly-prizes summary { gap: 4px 12px; }
+  .weekly-prizes summary span:first-child { flex-basis: 100%; }
+}
 @media (max-width: 1080px) {
   .clan-rankings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cash-leaders { grid-column: 1 / -1; }
