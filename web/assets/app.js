@@ -1022,7 +1022,22 @@ function challengePeriodIndexes(now = new Date()) {
   const dayIndex = Math.floor(now.getTime() / 86400000);
   const mondayIndex = dayIndex - 1 - ((now.getUTCDay() + 5) % 7);
   const weekIndex = Math.floor(mondayIndex / 7);
-  return { dayIndex, weekIndex };
+  return {
+    dayIndex, weekIndex,
+    dailyReset: (dayIndex + 1) * 86400000,
+    weeklyReset: (mondayIndex + 8) * 86400000,
+  };
+}
+
+function updateChallengeTimers() {
+  const now = Date.now();
+  for (const timer of bankRoot.querySelectorAll('[data-reset]')) {
+    const remaining = Math.max(0, Math.ceil((Number(timer.dataset.reset) - now) / 1000));
+    const days = Math.floor(remaining / 86400);
+    const clock = [Math.floor(remaining / 3600) % 24, Math.floor(remaining / 60) % 60, remaining % 60]
+      .map((part) => String(part).padStart(2, '0')).join(':');
+    timer.textContent = (days ? days + 'd ' : '') + clock;
+  }
 }
 
 function challengeForPeriod(challenges, periodIndex) {
@@ -1100,16 +1115,18 @@ function renderBank() {
   const link = visitor
     ? '<a href="member.html?steam=' + encodeURIComponent(session.steamId) + '#bank">View my challenges →</a>'
     : (!session ? '<a href="auth/start.html">Sign in with Steam to earn SMONK Dollars →</a>' : '');
-  const challenges = (items, label, reset) => items.map((item) =>
-    '<div class="bank-column"><div class="bank-time"><h3>' + label + '</h3><span>' + reset + '</span></div>'
+  const challenges = (items, label, reset, deadline) => items.map((item) =>
+    '<div class="bank-column"><div class="bank-time"><div><h3>' + label + '</h3><span>' + reset + '</span></div>'
+    + '<strong role="timer" aria-label="Time until ' + label.toLowerCase() + ' reset" data-reset="' + deadline + '"></strong></div>'
     + challengeCard(item, !visitor) + '</div>').join('');
   bankRoot.hidden = false;
   bankRoot.innerHTML = '<div class="bank-head"><div><h2>SMONK Dollars</h2>' + intro + link + '</div>' + wallet + '</div>'
     + (bankState.error ? '<p class="bank-error">' + esc(bankState.error) + '</p>' : '')
     + '<div class="bank-columns">'
-    + challenges(dailies, 'Daily challenge', 'Resets at 6 PM Regina time')
-    + challenges(weeklies, 'Weekly challenge', 'Resets Monday at 6 PM Regina time')
+    + challenges(dailies, 'Daily challenge', 'Resets at 6 PM Regina time', period.dailyReset)
+    + challenges(weeklies, 'Weekly challenge', 'Resets Monday at 6 PM Regina time', period.weeklyReset)
     + '</div>';
+  updateChallengeTimers();
   if (isMember) return;
   const boardRows = dollarRows().map((row, index) => {
     return '<li><a href="member.html?steam=' + encodeURIComponent(row.steamId) + '">' + rankBadge(index + 1, 'Dollar board rank ' + (index + 1))
@@ -1223,4 +1240,7 @@ function scheduleChallengeReset() {
   }, dayMs - (Date.now() % dayMs));
 }
 
-if (bankRoot) scheduleChallengeReset();
+if (bankRoot) {
+  scheduleChallengeReset();
+  setInterval(updateChallengeTimers, 1000);
+}

@@ -1082,6 +1082,11 @@ button:disabled { opacity: 0.55; cursor: wait; }
 }
 .bank-time { flex-wrap: wrap; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .bank-time span { color: var(--muted); font-size: 12px; }
+.bank-time [role="timer"] {
+  font: 700 18px/1.3 ui-monospace, Consolas, monospace;
+  color: var(--text);
+  white-space: nowrap;
+}
 .bank-time h3 { color: var(--brand); }
 .bank-column:nth-child(2) .bank-time h3 { color: var(--amber); }
 .dollar-heading { margin-top: 24px; }
