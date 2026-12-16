@@ -1,7 +1,4 @@
-export const shopItems = [
-  { id: 'lime', slot: 'colour', name: 'Smonk lime', price: 100 },
-  { id: 'ice', slot: 'colour', name: 'Glacier', price: 100 },
-  { id: 'peach', slot: 'colour', name: 'Sunset', price: 100 },
+const frames = [
   { id: 'red', slot: 'frame', name: 'Red', price: 150, tier: 'Solid' },
   { id: 'orange', slot: 'frame', name: 'Orange', price: 150, tier: 'Solid' },
   { id: 'ember', slot: 'frame', name: 'Sunset', price: 150, tier: 'Solid' },
@@ -26,6 +23,16 @@ export const shopItems = [
   { id: 'royal', slot: 'frame', name: 'Crown Jewels', price: 750, tier: 'Premium' },
   { id: 'frost', slot: 'frame', name: 'Frostbite', price: 750, tier: 'Premium' },
   { id: 'nova', slot: 'frame', name: 'Supernova', price: 750, tier: 'Premium' },
+];
+
+// Keep existing purchases and equipped colours under their original IDs.
+const originalColours = { toxic: 'lime', aurora: 'ice', ember: 'peach' };
+export const shopItems = [
+  ...frames.filter(frame => frame.tier === 'Solid').map(frame => ({
+    id: originalColours[frame.id] || 'name-' + frame.id,
+    slot: 'colour', name: frame.name, price: 100,
+  })),
+  ...frames,
 ];
 
 export async function rewardUpdate(db, steamId, syncedAt) {

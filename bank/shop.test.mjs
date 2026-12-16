@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { inventory, rewardUpdate, shopAction } from './src/shop.js';
+import { shopItems, inventory, rewardUpdate, shopAction } from './src/shop.js';
 
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec(readFileSync(new URL('schema.sql', import.meta.url), 'utf8'));
@@ -41,5 +41,16 @@ const equipped = () => sqlite.prepare('SELECT item_id FROM shop_equipment ORDER 
 assert.deepEqual(equipped(), ['ice', 'toxic']);
 assert.equal(await use('remove', 'ice'), null);
 assert.deepEqual(equipped(), ['toxic']);
+assert.equal(balance(), 0);
+const colours = shopItems.filter(item => item.slot === 'colour');
+assert.equal(new Set(shopItems.map(item => item.id)).size, shopItems.length);
+assert.deepEqual(colours.map(item => item.name),
+  shopItems.filter(item => item.tier === 'Solid').map(item => item.name));
+for (const item of colours) assert.equal(item.price, 100);
+await rewardUpdate(db, 'a', '2026-12-17T01:00:00Z');
+await rewardUpdate(db, 'a', '2026-12-17T02:00:00Z');
+assert.equal(await use('buy', 'name-red'), null);
+assert.equal(await use('equip', 'name-red'), null);
+assert.deepEqual(equipped(), ['name-red', 'toxic']);
 assert.equal(balance(), 0);
 sqlite.close();

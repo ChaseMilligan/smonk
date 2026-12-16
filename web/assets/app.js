@@ -1014,7 +1014,6 @@ const bankState = {
   error: '',
 };
 
-const SHOP_COLOURS = { lime: '#80ff00', ice: '#66e7ff', peach: '#ffad85' };
 const SHOP_FRAMES = {
   red: '#ff394d',
   orange: '#ff7800',
@@ -1042,9 +1041,17 @@ const SHOP_FRAMES = {
   nova: 'conic-gradient(#5d2aa6,#fb72da,#422398,#50edff,#7314af,#ff85ef,#442496,#5d2aa6)',
 };
 
+function nameStyle(id) {
+  const frame = ({ lime: 'toxic', ice: 'aurora', peach: 'ember' })[id] || id?.slice(5);
+  const colour = SHOP_FRAMES[frame];
+  if (!/^#[a-f0-9]{6}$/i.test(colour)) return '';
+  const backing = ['black', 'indigo'].includes(frame) ? ';background:#fff;padding:0 3px;border-radius:3px' : '';
+  return 'color:' + colour + backing;
+}
+
 function styledName(steamId, name) {
-  const colour = SHOP_COLOURS[bankState.styles[steamId]?.colour];
-  return colour ? '<span style="color:' + colour + '">' + esc(name) + '</span>' : esc(name);
+  const style = nameStyle(bankState.styles[steamId]?.colour);
+  return style ? '<span style="' + style + '">' + esc(name) + '</span>' : esc(name);
 }
 
 function renderShop(session) {
@@ -1054,14 +1061,14 @@ function renderShop(session) {
   const name = session?.name || player?.name || 'Your name';
   const cards = bankState.shop.map(item => {
     const isFrame = item.slot === 'frame';
-    const solid = item.tier === 'Solid';
+    const solid = !isFrame || item.tier === 'Solid';
     const equipped = me && bankState.styles[me.steamId]?.[item.slot] === item.id;
     const owned = me?.owned?.includes(item.id);
     const action = equipped ? 'remove' : owned ? 'equip' : 'buy';
     const label = equipped ? 'Remove' : owned ? 'Equip' : 'Buy for $' + formatNumber(item.price);
     const preview = isFrame
       ? '<span class="frame-preview">' + avatar({ avatarUrl: player?.avatarUrl, name }, solid ? 46 : 68, item.id) + '</span>'
-      : '<strong style="color:' + SHOP_COLOURS[item.id] + '">' + esc(name) + '</strong>';
+      : '<strong style="' + nameStyle(item.id) + '">' + esc(name) + '</strong>';
     return '<article class="shop-item' + (solid ? ' solid-item' : '') + '"><div class="shop-preview">' + preview + '</div>'
       + '<small>' + (isFrame ? esc(item.tier || 'Profile') + ' frame' : 'Name colour') + '</small><h4>' + esc(item.name) + '</h4>'
       + (me ? '<button class="claim" type="button" data-shop="' + esc(item.id) + '" data-action="' + action + '"'
