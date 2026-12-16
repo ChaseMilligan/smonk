@@ -14,3 +14,10 @@ CREATE TABLE IF NOT EXISTS claims (
   claimed_at TEXT NOT NULL,
   PRIMARY KEY (steam_id, challenge_id, period_key)
 );
+
+CREATE TABLE IF NOT EXISTS shop_equipment (
+  steam_id TEXT NOT NULL,
+  slot TEXT NOT NULL CHECK (slot IN ('frame', 'colour')),
+  item_id TEXT NOT NULL,
+  PRIMARY KEY (steam_id, slot)
+);

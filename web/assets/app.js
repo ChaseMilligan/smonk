@@ -234,7 +234,7 @@ function renderLeaders(players) {
       return '<a class="leader-entry place-' + place + '" href="' + esc(memberHref(item.player)) + '">'
         + '<span class="leader-rank" role="img" aria-label="Rank ' + place + ', wolf howl">' + dogRankIcon() + '</span>'
         + avatar(item.player, true)
-        + '<span class="leader-details"><strong>' + esc(item.player.name) + '</strong>'
+        + '<span class="leader-details"><strong>' + styledName(item.player.steamId, item.player.name) + '</strong>'
         + '<em>' + esc(item.text) + '</em></span></a>';
     }).join('');
     return '<article class="leader"><h3 class="leader-label">' + leaderIcon(key) + '<span>' + esc(label) + '</span></h3><div class="podium">' + steps + '</div></article>';
@@ -247,12 +247,13 @@ function renderLeaders(players) {
     + cards + '</div></section>';
 }
 
-function avatar(player, large, size) {
+function avatar(player, large, size, preview) {
   const url = safeUrl(player.avatarUrl);
   const face = url
     ? '<img src="' + esc(url) + '" alt="">'
     : '<span class="avatar-fallback" aria-hidden="true">' + esc((player.name || '?').slice(0, 1).toUpperCase()) + '</span>';
-  const frame = large ? FRAMES[frameKey(player)] : null;
+  const border = SHOP_FRAMES[preview || bankState.styles[player.steamId]?.frame];
+  const frame = border ? { border, thickness: 0.09 } : large ? FRAMES[frameKey(player)] : null;
   if (!frame) return face;
   const pad = Math.max(3, Math.round((size || 64) * frame.thickness));
   return '<span class="avatar-frame" style="background:' + esc(frame.border) + ';padding:' + pad + 'px">' + face + '</span>';
@@ -265,6 +266,7 @@ function memberAvatar(steamId, name) {
     ? clanData.memberProfiles.find((item) => item.steamId === String(steamId))
     : null;
   return avatar({
+    steamId,
     name: player && player.name ? player.name : name,
     avatarUrl: player && player.avatarUrl ? player.avatarUrl : (clanMember && clanMember.avatarUrl),
     avatarFrame: player && player.avatarFrame ? player.avatarFrame : (clanMember && clanMember.avatarFrame),
@@ -302,7 +304,7 @@ function renderCard(player, topLevel) {
   const problem = player.error ? '<span class="card-problem">' + esc(player.error) + '</span>' : '';
 
   return '<a class="member-card' + (player.error ? ' is-missing' : '') + '" href="' + esc(memberHref(player)) + '">'
-    + '<span class="card-id">' + avatar(player, true) + '<span><span class="card-name">' + esc(player.name) + '</span>'
+    + '<span class="card-id">' + avatar(player, true) + '<span><span class="card-name">' + styledName(player.steamId, player.name) + '</span>'
     + (tag ? '<span class="card-tag">' + esc(tag) + '</span>' : '') + '</span>'
     + (onTop ? '<span class="badge">On top</span>' : '') + '</span>'
     + '<span class="card-level ' + (level.hidden ? 'hidden-val' : '') + '">' + esc(level.text) + '</span>'
@@ -531,7 +533,7 @@ function renderDossier(player, players) {
   return '<article class="dossier" id="player-' + esc(player.steamId) + '">'
     + '<header class="dossier-head"><div class="identity">' + avatar(player, true, 104)
     + '<div><span class="profile-label">[SMNK] &nbsp; / &nbsp; Member profile</span>'
-    + '<h1>' + esc(player.name) + '</h1>'
+    + '<h1>' + styledName(player.steamId, player.name) + '</h1>'
     + '<p class="meta-links">' + (player.note && player.note !== player.name ? esc(player.note) + ' · ' : '') + links + '</p>'
     + '</div></div><div class="profile-record">'
     + '<div><span>Wardog level</span><strong>' + esc(cell(player, 'level').text) + '</strong></div>'
@@ -598,7 +600,7 @@ function renderMemberSync(session) {
 
   panel.querySelector('h2').textContent = session ? 'Update your stats' : 'Sign in to SMNK';
   panel.querySelector('p').textContent = session
-    ? 'Close WARDOGS, then sign in with Steam to refresh your stats.'
+    ? 'Close WARDOGS, then update your stats to earn $50 SMONK Dollars.'
     : 'Sign in with Steam to view your profile and update your stats.';
   const link = panel.querySelector('a');
   link.textContent = session ? 'Update my stats' : 'Sign in with Steam';
@@ -962,7 +964,7 @@ function weeklyLeaderRow(entry, label = 'Weekly XP', value = entry.weekXp) {
   return '<li><a href="' + esc(memberHref({ steamId: entry.steamId })) + '">'
     + '<span class="standing-rank-slot">' + rankBadge(entry.rank, label + ' rank ' + entry.rank) + '</span>'
     + '<span class="member-list-avatar" aria-hidden="true">' + memberAvatar(entry.steamId, name) + '</span>'
-    + '<span class="standing-name"><strong>' + esc(name) + '</strong></span>'
+    + '<span class="standing-name"><strong>' + styledName(entry.steamId, name) + '</strong></span>'
     + '<span class="standing-avg"><small>' + esc(label) + '</small>' + esc(String(value)) + '</span>'
     + '</a></li>';
 }
@@ -1028,9 +1030,88 @@ const bankState = {
   api: '',
   challenges: [],
   balances: [],
+  styles: {},
+  shop: [],
+  shopping: false,
+  shopOpen: false,
+  shopMessage: '',
   me: null,
   error: '',
 };
+
+const SHOP_COLOURS = { lime: '#80ff00', ice: '#66e7ff', peach: '#ffad85' };
+const SHOP_FRAMES = {
+  toxic: 'repeating-linear-gradient(135deg,#80ff00 0 6px,#263618 6px 12px)',
+  aurora: 'linear-gradient(135deg,#64fdec,#4451ff 40%,#f187ff 65%,#70ffe9)',
+  ember: 'linear-gradient(45deg,#fff1a0,#ff5219 25%,#79142c 50%,#ff5219 75%,#fff1a0)',
+};
+
+function styledName(steamId, name) {
+  const colour = SHOP_COLOURS[bankState.styles[steamId]?.colour];
+  return colour ? '<span style="color:' + colour + '">' + esc(name) + '</span>' : esc(name);
+}
+
+function renderShop(session) {
+  if (!bankState.shop.length) return '';
+  const me = session && bankState.me?.steamId === session.steamId ? bankState.me : null;
+  const player = snapshot?.players.find(item => item.steamId === session?.steamId);
+  const name = session?.name || player?.name || 'Your name';
+  const cards = bankState.shop.map(item => {
+    const isFrame = item.slot === 'frame';
+    const equipped = me && bankState.styles[me.steamId]?.[item.slot] === item.id;
+    const owned = me?.owned?.includes(item.id);
+    const action = equipped ? 'remove' : owned ? 'equip' : 'buy';
+    const label = equipped ? 'Remove' : owned ? 'Equip' : 'Buy for $' + formatNumber(item.price);
+    const preview = isFrame
+      ? '<span class="member-list-avatar">' + avatar({ avatarUrl: player?.avatarUrl, name }, true, 32, item.id) + '</span>'
+      : '<strong style="color:' + SHOP_COLOURS[item.id] + '">' + esc(name) + '</strong>';
+    return '<article class="shop-item"><div class="shop-preview">' + preview + '</div>'
+      + '<small>' + (isFrame ? 'Profile frame' : 'Name colour') + '</small><h4>' + esc(item.name) + '</h4>'
+      + (me ? '<button class="claim" type="button" data-shop="' + esc(item.id) + '" data-action="' + action + '"'
+        + (bankState.shopping || (!owned && me.dollars < item.price) ? ' disabled' : '') + '>' + label + '</button>'
+        : '<span>$' + formatNumber(item.price) + '</span>') + '</article>';
+  }).join('');
+  return '<details class="shop"' + (bankState.shopOpen ? ' open' : '') + '><summary>SMONK Shop</summary>'
+    + '<p>Keep what you buy. Equip one frame and one name colour at a time. Remove them to restore your defaults. These styles only appear on this site.</p>'
+    + (!session ? '<a href="auth/start.html">Sign in to shop</a>' : !me ? '<p>Shop balance unavailable.</p>' : '')
+    + '<p role="status">' + esc(bankState.shopMessage) + '</p><div class="shop-grid">' + cards + '</div></details>';
+}
+
+async function useShop(button) {
+  const session = readSession();
+  const id = button.dataset.shop;
+  const action = button.dataset.action;
+  const item = bankState.shop.find(entry => entry.id === id);
+  if (!session || !item || bankState.shopping || session.steamId !== bankState.me?.steamId) return;
+  if (action === 'buy' && !window.confirm('Buy ' + item.name + ' for $' + item.price + ' SMONK Dollars?')) return;
+  bankState.shopping = true;
+  bankState.shopOpen = true;
+  button.disabled = true;
+  try {
+    const response = await fetch(bankEndpoint('/shop'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + session.token },
+      body: JSON.stringify({ id, action }),
+    });
+    const data = await response.json();
+    if (response.status === 401) sessionStorage.removeItem(SESSION_KEY);
+    if (Array.isArray(data.owned) && bankState.me?.steamId === session.steamId) {
+      Object.assign(bankState.me, { dollars: data.dollars, owned: data.owned });
+      bankState.styles[session.steamId] = data.equipped;
+      const balance = bankState.balances.find(row => row.steamId === session.steamId);
+      if (balance) balance.dollars = data.dollars;
+    }
+    bankState.shopMessage = response.ok
+      ? item.name + ({ buy: ' purchased. Select Equip to wear it.', equip: ' equipped.', remove: ' removed.' })[action]
+      : data.error || 'Shop unavailable.';
+  } catch {
+    bankState.shopMessage = 'Could not confirm the change. Refresh to check your inventory.';
+  } finally {
+    bankState.shopping = false;
+    renderAccount();
+    render();
+  }
+}
 
 function renderAccount() {
   const link = document.querySelector('#account');
@@ -1055,7 +1136,7 @@ function renderAccount() {
   state.className = 'account-status';
   state.textContent = 'Signed in';
   const who = document.createElement('strong');
-  who.textContent = name;
+  who.innerHTML = styledName(session.steamId, name);
   link.replaceChildren(portrait, state, who);
 }
 
@@ -1204,7 +1285,7 @@ function renderBank() {
     ? '<div class="member-balance"><span>' + (visitor || !session ? 'Member balance' : 'Your balance')
       + '</span><strong>' + (dollars == null && bankState.error ? '—' : '$' + formatNumber(dollars || 0)) + '</strong></div>'
     : '';
-  const intro = isMember ? '' : '<p>I made up SMONK Dollars so we could flex on each other. Finish challenges, watch the number go up, get a little dopamine. You can spend them on absolutely nothing.</p>';
+  const intro = isMember ? '' : '<p>I made up SMONK Dollars so we could flex on each other. Finish challenges, watch the number go up, get a little dopamine. Every successful manual stats update earns $50. Spend it on frames and name colours for the flex.</p>';
   const link = visitor
     ? '<a href="member.html?steam=' + encodeURIComponent(session.steamId) + '#bank">View my challenges →</a>'
     : (!session ? '<a href="auth/start.html">Sign in with Steam to earn SMONK Dollars →</a>' : '');
@@ -1219,12 +1300,13 @@ function renderBank() {
     + challenges(dailies, 'Daily challenge', 'Resets at 6 PM Regina time', period.dailyReset)
     + challenges(weeklies, 'Weekly challenge', 'Resets Monday at 6 PM Regina time', period.weeklyReset)
     + '</div>';
+  if (!visitor) bankRoot.insertAdjacentHTML('beforeend', renderShop(session));
   updateChallengeTimers();
   if (isMember) return;
   const boardRows = dollarRows().map((row, index) => {
     return '<li><a href="member.html?steam=' + encodeURIComponent(row.steamId) + '">' + rankBadge(index + 1, 'Dollar board rank ' + (index + 1))
       + '<span class="member-list-avatar" aria-hidden="true">' + memberAvatar(row.steamId, row.name) + '</span><strong>'
-      + esc(row.name) + '</strong><em>$' + formatNumber(row.dollars) + '</em></a></li>';
+      + styledName(row.steamId, row.name) + '</strong><em>$' + formatNumber(row.dollars) + '</em></a></li>';
   }).join('');
   bankRoot.insertAdjacentHTML('beforeend', '<div class="bank-column dollar-heading"><h3>Dollar board</h3>'
     + (boardRows ? '<ol class="dollar-board">' + boardRows + '</ol>' : '<p>No balances yet.</p>')
@@ -1248,6 +1330,7 @@ async function claimChallenge(id, button) {
     if (response.status === 401) sessionStorage.removeItem(SESSION_KEY);
     if (data && (Array.isArray(data.claims) || Array.isArray(data.progress))) {
       bankState.me = {
+        owned: bankState.me?.owned || [],
         steamId: session.steamId,
         dollars: Number(data.dollars) || 0,
         claims: Array.isArray(data.claims) ? data.claims : (bankState.me && bankState.me.claims) || [],
@@ -1289,6 +1372,12 @@ async function loadBank() {
       if (balancesResponse.ok) {
         const body = await balancesResponse.json();
         bankState.balances = Array.isArray(body.balances) ? body.balances : [];
+        bankState.shop = body.shop || [];
+        bankState.styles = {};
+        for (const { steamId, slot, id } of body.equipment || []) {
+          bankState.styles[steamId] ??= {};
+          bankState.styles[steamId][slot] = id;
+        }
       }
       const session = readSession();
       if (session) {
@@ -1303,19 +1392,37 @@ async function loadBank() {
   } catch {
     bankState.error = 'Could not load SMONK Dollars.';
   }
-  renderBank();
+  if (snapshot) render();
+  else renderBank();
   renderAccount();
 }
 
 if (bankRoot) {
+  bankRoot.addEventListener('toggle', event => {
+    if (event.target.matches('.shop')) bankState.shopOpen = event.target.open;
+  }, true);
   bankRoot.addEventListener('click', (event) => {
+    const shopButton = event.target.closest('[data-shop]');
+    if (shopButton) return useShop(shopButton);
     const button = event.target.closest('[data-claim]');
     if (!button) return;
     claimChallenge(button.getAttribute('data-claim'), button);
   });
 }
 
+function showUpdateBonus() {
+  const session = readSession();
+  if (!session || sessionStorage.getItem('smonk-bonus') !== session.steamId) return;
+  sessionStorage.removeItem('smonk-bonus');
+  const notice = document.createElement('p');
+  notice.className = 'update-bonus';
+  notice.setAttribute('role', 'status');
+  notice.textContent = 'Stats updated! +$50 SMONK Dollars added to your balance.';
+  document.querySelector('header')?.after(notice);
+}
+
 renderAccount();
+showUpdateBonus();
 loadClan();
 loadBank();
 loadSnapshot();

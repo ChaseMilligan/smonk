@@ -1,3 +1,4 @@
+import { inventory, rewardUpdate, shopAction, shopItems } from './shop.js';
 import { challengeForPeriod, periodKeys } from './period.js';
 import { knownMetric, measureChallenge, scaleCareerXpGoal, snapshotStats } from './stats.js';
 
@@ -246,7 +247,8 @@ async function exchangeCode(env, code, redirectUri) {
     return { ok: false, status: 502, error: 'WARDOGS Tracker did not return a player.' };
   }
   const name = String(player.name || '').replace(/[\u0000-\u001f]/g, '').slice(0, 40);
-  return { ok: true, steamId, name };
+  const synced = data.synced === true && !data.syncError;
+  return { ok: true, steamId, name, synced, syncedAt: synced ? player.stats?.syncedAt : null };
 }
 
 async function postSession(request, env, origin) {
@@ -269,7 +271,26 @@ async function postSession(request, env, origin) {
   }
   const exp = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
   const token = await signSession(env, { steamId: exchanged.steamId, name: exchanged.name, exp });
-  return json({ token, steamId: exchanged.steamId, name: exchanged.name, exp }, 200, origin);
+  const bonus = await rewardUpdate(env.DB, exchanged.steamId, exchanged.syncedAt);
+  return json({ token, steamId: exchanged.steamId, name: exchanged.name, exp, bonus, synced: exchanged.synced }, 200, origin);
+}
+
+async function postShop(request, env, origin) {
+  const session = await readSession(env, request);
+  if (!session) return json({ error: 'Sign in to use the shop.' }, 401, origin);
+  const { steamId } = session;
+  if (!(await loadCatalog(env)).roster.has(steamId)) {
+    return json({ error: 'Only SMNK members can use the shop.' }, 403, origin);
+  }
+  const body = await request.json().catch(() => null);
+  const error = await shopAction(env.DB, steamId, body?.action, body?.id);
+  const [dollars, owned, equipment] = await Promise.all([
+    dollarsFor(env, steamId),
+    inventory(env.DB, steamId),
+    env.DB.prepare('SELECT slot, item_id FROM shop_equipment WHERE steam_id = ?').bind(steamId).all(),
+  ]);
+  const equipped = Object.fromEntries(equipment.results.map(row => [row.slot, row.item_id]));
+  return json({ error, dollars, owned, equipped }, error ? 409 : 200, origin);
 }
 
 async function getBalances(env, origin) {
@@ -280,7 +301,8 @@ async function getBalances(env, origin) {
     steamId: row.steamId,
     dollars: Number(row.dollars) || 0,
   }));
-  return json({ balances }, 200, origin);
+  const equipment = await env.DB.prepare('SELECT steam_id AS steamId, slot, item_id AS id FROM shop_equipment').all();
+  return json({ balances, equipment: equipment.results, shop: shopItems }, 200, origin);
 }
 
 async function getMe(request, env, origin) {
@@ -288,10 +310,11 @@ async function getMe(request, env, origin) {
   if (!session) return json({ error: 'Sign in to claim.' }, 401, origin);
   const keys = periodKeys();
   const catalog = await loadCatalog(env);
-  const [dollars, claims, progress] = await Promise.all([
+  const [dollars, claims, progress, owned] = await Promise.all([
     dollarsFor(env, session.steamId),
     currentClaims(env, session.steamId, keys),
     progressFor(env, session.steamId, catalog.challenges, catalog.averageLevel, keys),
+    inventory(env.DB, session.steamId),
   ]);
   return json({
     steamId: session.steamId,
@@ -300,6 +323,7 @@ async function getMe(request, env, origin) {
     claims,
     progress,
     periods: keys,
+    owned,
   }, 200, origin);
 }
 
@@ -365,9 +389,10 @@ export default {
       if (request.method === 'GET' && url.pathname === '/') {
         return json({ ok: true, periods: periodKeys() }, 200, origin);
       }
-      if (request.method === 'POST' && url.pathname === '/session') return postSession(request, env, origin);
-      if (request.method === 'GET' && url.pathname === '/balances') return getBalances(env, origin);
-      if (request.method === 'GET' && url.pathname === '/me') return getMe(request, env, origin);
+      if (request.method === 'POST' && url.pathname === '/session') return await postSession(request, env, origin);
+      if (request.method === 'GET' && url.pathname === '/balances') return await getBalances(env, origin);
+      if (request.method === 'GET' && url.pathname === '/me') return await getMe(request, env, origin);
+      if (request.method === 'POST' && url.pathname === '/shop') return await postShop(request, env, origin);
       if (request.method === 'POST' && url.pathname === '/claims') return await postClaim(request, env, origin);
       return json({ error: 'Not found.' }, 404, origin);
     } catch (error) {

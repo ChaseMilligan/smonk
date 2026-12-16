@@ -10,13 +10,12 @@ function returnSteam() {
   return sessionStorage.getItem('wdt_return') || '';
 }
 
-function homeUrl(updated) {
+function homeUrl(result) {
   const steam = returnSteam();
-  const flag = updated ? '&updated=1' : '';
-  if (steam && /^7656119\d{10}$/.test(steam)) {
-    return '../member.html?steam=' + encodeURIComponent(steam) + (updated ? '&updated=1' : '');
-  }
-  return updated ? '../?updated=1' : '../';
+  sessionStorage.removeItem('wdt_return');
+  const destination = steam && /^7656119\d{10}$/.test(steam)
+    ? '../member.html?steam=' + encodeURIComponent(steam) + '&' : '../?';
+  return destination + 'updated=' + result;
 }
 
 function errorMessage(error, code) {
@@ -104,7 +103,7 @@ async function openDollarSession(code) {
     name: data.name || '',
     exp: data.exp,
   }));
-  return { ok: true, steamId: data.steamId };
+  return { ok: true, steamId: data.steamId, bonus: data.bonus, synced: data.synced };
 }
 
 async function finish() {
@@ -121,15 +120,18 @@ async function finish() {
     return;
   }
   const code = params.get('code') || '';
+  let result = 'stale';
   if (code) {
     const session = await openDollarSession(code);
     if (session.error) {
       show('Stats were read, but SMONK Dollars did not sign in', [session.error]);
       return;
     }
+    if (session.synced) result = '1';
+    if (session.bonus === 50) sessionStorage.setItem('smonk-bonus', session.steamId);
     if (session.steamId && !returnSteam()) sessionStorage.setItem('wdt_return', session.steamId);
   }
-  window.location.replace(homeUrl(true));
+  window.location.replace(homeUrl(result));
 }
 
 if (isCallback) finish();
