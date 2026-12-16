@@ -372,7 +372,7 @@
       "id": "daily-unlocks-6",
       "cadence": "daily",
       "title": "Expand the collection",
-      "detail": "Unlock six items and sync before midnight.",
+      "detail": "Unlock six items and sync before 6 PM Regina time.",
       "reward": 100,
       "metric": "unlocks",
       "goal": 6

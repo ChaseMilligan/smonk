@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2024-12-01"
 
 [triggers]
-crons = ["5 * * * *"]
+crons = ["0 * * * *"]
 
 [vars]
 CHALLENGES_URL = "https://smonk.valhallamc.ca/challenges.json"

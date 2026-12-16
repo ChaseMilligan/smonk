@@ -186,9 +186,8 @@ async function baselineFor(env, steamId, periodKey, live) {
   }
 }
 
-async function progressFor(env, steamId, challenges, averageLevel = 100) {
+async function progressFor(env, steamId, challenges, averageLevel, keys) {
   const live = await fetchStats(steamId);
-  const keys = periodKeys();
   const daily = await baselineFor(env, steamId, keys.daily, live);
   const weekly = await baselineFor(env, steamId, keys.weekly, live);
   return activeChallenges(challenges.filter(openChallenge), keys, averageLevel).map((challenge) => {
@@ -292,7 +291,7 @@ async function getMe(request, env, origin) {
   const [dollars, claims, progress] = await Promise.all([
     dollarsFor(env, session.steamId),
     currentClaims(env, session.steamId, keys),
-    progressFor(env, session.steamId, catalog.challenges, catalog.averageLevel),
+    progressFor(env, session.steamId, catalog.challenges, catalog.averageLevel, keys),
   ]);
   return json({
     steamId: session.steamId,
@@ -317,7 +316,7 @@ async function postClaim(request, env, origin) {
   const challenge = activeChallengeById(catalog, keys, challengeId);
   if (!openChallenge(challenge)) return json({ error: 'That challenge is not open.' }, 404, origin);
   const periodKey = challenge.cadence === 'weekly' ? keys.weekly : keys.daily;
-  const progress = await progressFor(env, session.steamId, catalog.challenges, catalog.averageLevel);
+  const progress = await progressFor(env, session.steamId, catalog.challenges, catalog.averageLevel, keys);
   const current = progress.find((item) => item.id === challenge.id);
   if (!current || !current.ready) {
     const dollars = await dollarsFor(env, session.steamId);

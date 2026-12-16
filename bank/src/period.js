@@ -1,34 +1,10 @@
-const WEEKDAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-
-function pad(value) {
-  return String(value).padStart(2, '0');
-}
-
-export function chicagoDate(now = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Chicago',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    weekday: 'short',
-  }).formatToParts(now);
-  const read = (type) => parts.find((part) => part.type === type).value;
-  return {
-    year: Number(read('year')),
-    month: Number(read('month')),
-    day: Number(read('day')),
-    weekday: read('weekday'),
-  };
-}
-
+// Regina stays at UTC-6. Its 6 PM reset is 00:00 UTC the following day.
+// Keep daily keys on the ending date and weekly keys on the starting Monday.
 export function periodKeys(now = new Date()) {
-  const date = chicagoDate(now);
-  const daily = 'day:' + date.year + '-' + pad(date.month) + '-' + pad(date.day);
-  const weekday = WEEKDAYS[date.weekday];
-  const daysSinceMonday = weekday === 0 ? 6 : weekday - 1;
-  const monday = new Date(Date.UTC(date.year, date.month - 1, date.day));
-  monday.setUTCDate(monday.getUTCDate() - daysSinceMonday);
-  const weekly = 'week:' + monday.getUTCFullYear() + '-' + pad(monday.getUTCMonth() + 1) + '-' + pad(monday.getUTCDate());
+  const daily = 'day:' + now.toISOString().slice(0, 10);
+  const monday = new Date(now);
+  monday.setUTCDate(now.getUTCDate() - 1 - ((now.getUTCDay() + 5) % 7));
+  const weekly = 'week:' + monday.toISOString().slice(0, 10);
   return { daily, weekly };
 }
 

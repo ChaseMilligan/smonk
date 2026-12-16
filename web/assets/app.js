@@ -942,7 +942,6 @@ const bankState = {
   me: null,
   error: '',
 };
-let renderedChallengePeriodKey = '';
 
 function renderAccount() {
   const link = document.querySelector('#account');
@@ -1019,21 +1018,11 @@ function challengeProgress(challenge) {
 }
 
 function challengePeriodIndexes(now = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Chicago',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    weekday: 'short',
-  }).formatToParts(now);
-  const part = (type) => parts.find((item) => item.type === type).value;
-  const year = Number(part('year'));
-  const month = Number(part('month'));
-  const day = Number(part('day'));
-  const weekday = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[part('weekday')];
-  const dayIndex = Math.floor(Date.UTC(year, month - 1, day) / 86400000);
-  const weekIndex = Math.floor((dayIndex - ((weekday + 6) % 7)) / 7);
-  return { dayIndex, weekIndex, key: dayIndex + ':' + weekIndex };
+  // Match bank/src/period.js. Monday 6 PM in Regina is Tuesday 00:00 UTC.
+  const dayIndex = Math.floor(now.getTime() / 86400000);
+  const mondayIndex = dayIndex - 1 - ((now.getUTCDay() + 5) % 7);
+  const weekIndex = Math.floor(mondayIndex / 7);
+  return { dayIndex, weekIndex };
 }
 
 function challengeForPeriod(challenges, periodIndex) {
@@ -1094,7 +1083,6 @@ function renderBank() {
   const dollars = accountId && bankState.me?.steamId === accountId
     ? bankState.me.dollars : balance?.dollars;
   const period = challengePeriodIndexes();
-  renderedChallengePeriodKey = period.key;
   const averageLevel = clanData && clanData.averageLevel ? clanData.averageLevel : 100;
   const dailies = challengeForPeriod(bankState.challenges.filter((item) => item.cadence === 'daily'), period.dayIndex)
     .map((item) => effectiveChallenge(item, averageLevel));
@@ -1119,8 +1107,8 @@ function renderBank() {
   bankRoot.innerHTML = '<div class="bank-head"><div><h2>SMONK Dollars</h2>' + intro + link + '</div>' + wallet + '</div>'
     + (bankState.error ? '<p class="bank-error">' + esc(bankState.error) + '</p>' : '')
     + '<div class="bank-columns">'
-    + challenges(dailies, 'Daily challenge', 'Midnight CT reset')
-    + challenges(weeklies, 'Weekly challenge', 'Monday reset · CT')
+    + challenges(dailies, 'Daily challenge', 'Resets at 6 PM Regina time')
+    + challenges(weeklies, 'Weekly challenge', 'Resets Monday at 6 PM Regina time')
     + '</div>';
   if (isMember) return;
   const boardRows = dollarRows().map((row, index) => {
@@ -1222,8 +1210,17 @@ loadClan();
 loadBank();
 loadSnapshot();
 setInterval(loadSnapshot, POLL_MS);
-setInterval(() => {
-  if (!bankRoot) return;
-  const periodKey = challengePeriodIndexes().key;
-  if (renderedChallengePeriodKey && periodKey !== renderedChallengePeriodKey) renderBank();
-}, 30_000);
+
+function scheduleChallengeReset() {
+  // Refresh progress as well as the cards, including after a background tab wakes.
+  const dayMs = 86400000;
+  setTimeout(() => {
+    bankState.me = null;
+    bankState.error = '';
+    renderBank();
+    loadBank();
+    scheduleChallengeReset();
+  }, dayMs - (Date.now() % dayMs));
+}
+
+if (bankRoot) scheduleChallengeReset();
