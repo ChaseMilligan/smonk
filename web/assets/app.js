@@ -75,29 +75,6 @@ function clanLink(clan) {
   return href ? '<a href="' + esc(href) + '">' + esc(label) + '</a>' : esc(label);
 }
 
-const FRAMES = {
-  recruit: { name: 'Gunmetal', border: 'linear-gradient(135deg, #747c87, #2a2e34 42%, #5b636d 68%, #1f2226)', thickness: 0.07 },
-  camo: { name: 'Brass', border: 'linear-gradient(135deg, #d6b46a, #7a5a22 48%, #b08a3e 72%, #4a3512)', thickness: 0.08 },
-  hazard: { name: 'Corners', border: 'linear-gradient(135deg, #e0a72e 0 16%, #2a2f37 16% 84%, #e0a72e 84%)', thickness: 0.08 },
-  veteran: { name: 'Veteran', border: 'linear-gradient(135deg, #f0c867 0 7%, #5a626d 13%, #262a30 42%, #4a515b 64%, #262a30 87%, #f0c867 93%)', thickness: 0.08 },
-  centurion: { name: 'Centurion', border: 'linear-gradient(135deg, #f0c867, #a77d2a 22%, #2a2f37 40%, #2a2f37 60%, #a77d2a 78%, #f0c867)', thickness: 0.1 },
-  millionaire: { name: 'Millionaire', border: 'linear-gradient(135deg, #9fe3a2, #3f8a4c 22%, #2a2f37 40%, #2a2f37 60%, #3f8a4c 78%, #9fe3a2)', thickness: 0.1 },
-  tycoon: { name: 'Tycoon', border: 'linear-gradient(135deg, #f0c867, #a77d2a 14%, #3f8a4c 24%, #22302a 42%, #22302a 58%, #3f8a4c 76%, #a77d2a 86%, #f0c867)', thickness: 0.1 },
-  hoarder: { name: 'Gold Hoarder', border: 'linear-gradient(135deg, #fff0b3, #e3bb4f 8%, #5c4512 11%, #5c4512 13%, #d9ad3f 16%, #8a6a1c 26%, #2a2f37 40%, #2a2f37 60%, #8a6a1c 74%, #d9ad3f 84%, #5c4512 87%, #5c4512 89%, #e3bb4f 92%, #fff0b3)', thickness: 0.1 },
-  battle: { name: 'Battle-Hardened', border: 'linear-gradient(135deg, #ff8a7a, #a8321f 22%, #2a2f37 40%, #2a2f37 60%, #a8321f 78%, #ff8a7a)', thickness: 0.1 },
-  allrounder: { name: 'All-Rounder', border: 'linear-gradient(135deg, #f4f7fa, #a9b3be 22%, #2a2f37 40%, #2a2f37 60%, #a9b3be 78%, #f4f7fa)', thickness: 0.1 },
-  legend: { name: 'Legend', border: 'linear-gradient(135deg, #ffe3a0, #ff9a3c 9%, #8a2a0c 20%, #2a0b05 34%, #140504 50%, #2a0b05 66%, #8a2a0c 80%, #ff9a3c 91%, #ffe3a0)', thickness: 0.065 },
-};
-
-function frameKey(player) {
-  const frame = player.avatarFrame;
-  if (!frame) return '';
-  const value = typeof frame === 'string' ? frame : (frame.key || frame.name || '');
-  if (FRAMES[value]) return value;
-  const match = Object.entries(FRAMES).find(([, detail]) => detail.name.toLowerCase() === value.toLowerCase());
-  return match ? match[0] : '';
-}
-
 function numeric(player, key) {
   const stats = player.stats;
   if (key === 'level') return stats ? stats.wardogLevel : null;
@@ -233,7 +210,7 @@ function renderLeaders(players) {
       const place = index + 1;
       return '<a class="leader-entry place-' + place + '" href="' + esc(memberHref(item.player)) + '">'
         + '<span class="leader-rank" role="img" aria-label="Rank ' + place + ', wolf howl">' + dogRankIcon() + '</span>'
-        + avatar(item.player, true)
+        + avatar(item.player)
         + '<span class="leader-details"><strong>' + styledName(item.player.steamId, item.player.name) + '</strong>'
         + '<em>' + esc(item.text) + '</em></span></a>';
     }).join('');
@@ -247,16 +224,15 @@ function renderLeaders(players) {
     + cards + '</div></section>';
 }
 
-function avatar(player, large, size, preview) {
+function avatar(player, size = 64, preview) {
   const url = safeUrl(player.avatarUrl);
   const face = url
     ? '<img src="' + esc(url) + '" alt="">'
     : '<span class="avatar-fallback" aria-hidden="true">' + esc((player.name || '?').slice(0, 1).toUpperCase()) + '</span>';
-  const border = SHOP_FRAMES[preview || bankState.styles[player.steamId]?.frame];
-  const frame = border ? { border, thickness: 0.09 } : large ? FRAMES[frameKey(player)] : null;
-  if (!frame) return face;
-  const pad = Math.max(3, Math.round((size || 64) * frame.thickness));
-  return '<span class="avatar-frame" style="background:' + esc(frame.border) + ';padding:' + pad + 'px">' + face + '</span>';
+  const frameId = preview || bankState.styles[player.steamId]?.frame;
+  if (!Object.hasOwn(SHOP_FRAMES, frameId)) return face;
+  const pad = Math.max(3, Math.round(size * 0.09));
+  return '<span class="avatar-frame" style="background:' + esc(SHOP_FRAMES[frameId]) + ';padding:' + pad + 'px">' + face + '</span>';
 }
 
 function memberAvatar(steamId, name) {
@@ -269,8 +245,7 @@ function memberAvatar(steamId, name) {
     steamId,
     name: player && player.name ? player.name : name,
     avatarUrl: player && player.avatarUrl ? player.avatarUrl : (clanMember && clanMember.avatarUrl),
-    avatarFrame: player && player.avatarFrame ? player.avatarFrame : (clanMember && clanMember.avatarFrame),
-  }, true, 32);
+  }, 32);
 }
 
 function clanTag(player) {
@@ -304,7 +279,7 @@ function renderCard(player, topLevel) {
   const problem = player.error ? '<span class="card-problem">' + esc(player.error) + '</span>' : '';
 
   return '<a class="member-card' + (player.error ? ' is-missing' : '') + '" href="' + esc(memberHref(player)) + '">'
-    + '<span class="card-id">' + avatar(player, true) + '<span><span class="card-name">' + styledName(player.steamId, player.name) + '</span>'
+    + '<span class="card-id">' + avatar(player) + '<span><span class="card-name">' + styledName(player.steamId, player.name) + '</span>'
     + (tag ? '<span class="card-tag">' + esc(tag) + '</span>' : '') + '</span>'
     + (onTop ? '<span class="badge">On top</span>' : '') + '</span>'
     + '<span class="card-level ' + (level.hidden ? 'hidden-val' : '') + '">' + esc(level.text) + '</span>'
@@ -531,7 +506,7 @@ function renderDossier(player, players) {
     : (player.unlockError ? '<p class="notice">' + esc(player.unlockError) + '</p>' : '');
 
   return '<article class="dossier" id="player-' + esc(player.steamId) + '">'
-    + '<header class="dossier-head"><div class="identity">' + avatar(player, true, 104)
+    + '<header class="dossier-head"><div class="identity">' + avatar(player, 104)
     + '<div><span class="profile-label">[SMNK] &nbsp; / &nbsp; Member profile</span>'
     + '<h1>' + styledName(player.steamId, player.name) + '</h1>'
     + '<p class="meta-links">' + (player.note && player.note !== player.name ? esc(player.note) + ' · ' : '') + links + '</p>'
@@ -659,7 +634,6 @@ function blankPlayer(entry) {
     note: entry.note || '',
     name: entry.note || entry.steamId,
     avatarUrl: null,
-    avatarFrame: null,
     profileUrl: 'https://wardogstracker.gg/profile/' + entry.steamId,
     twitch: null,
     clan: null,
@@ -672,14 +646,12 @@ function blankPlayer(entry) {
     leaderboardPlayers: null,
     unlocks: null,
     unlockValue: null,
-    frames: null,
   };
 }
 
 function applyPlayer(base, player) {
   base.name = player.name || base.name;
   base.avatarUrl = player.avatarUrl || null;
-  base.avatarFrame = player.avatarFrame || null;
   base.profileUrl = player.profileUrl || base.profileUrl;
   base.twitch = player.twitch || null;
   base.clan = player.clan || null;
@@ -732,7 +704,6 @@ function applyUnlocks(base, payload) {
     cash: payload.unlockValue.cash ?? null,
     itemsCounted: payload.unlockValue.itemsCounted ?? null,
   } : null;
-  base.frames = payload && payload.frames ? payload.frames : null;
   return base;
 }
 
@@ -1063,7 +1034,7 @@ function renderShop(session) {
     const action = equipped ? 'remove' : owned ? 'equip' : 'buy';
     const label = equipped ? 'Remove' : owned ? 'Equip' : 'Buy for $' + formatNumber(item.price);
     const preview = isFrame
-      ? '<span class="member-list-avatar">' + avatar({ avatarUrl: player?.avatarUrl, name }, true, 32, item.id) + '</span>'
+      ? '<span class="member-list-avatar">' + avatar({ avatarUrl: player?.avatarUrl, name }, 32, item.id) + '</span>'
       : '<strong style="color:' + SHOP_COLOURS[item.id] + '">' + esc(name) + '</strong>';
     return '<article class="shop-item"><div class="shop-preview">' + preview + '</div>'
       + '<small>' + (isFrame ? 'Profile frame' : 'Name colour') + '</small><h4>' + esc(item.name) + '</h4>'
@@ -1072,7 +1043,7 @@ function renderShop(session) {
         : '<span>$' + formatNumber(item.price) + '</span>') + '</article>';
   }).join('');
   return '<details class="shop"' + (bankState.shopOpen ? ' open' : '') + '><summary>SMONK Shop</summary>'
-    + '<p>Keep what you buy. Equip one frame and one name colour at a time. Remove them to restore your defaults. These styles only appear on this site.</p>'
+    + '<p>Keep what you buy. Equip one frame and one name colour at a time. Remove a frame to show your photo without a border. These styles only appear on this site.</p>'
     + (!session ? '<a href="auth/start.html">Sign in to shop</a>' : !me ? '<p>Shop balance unavailable.</p>' : '')
     + '<p role="status">' + esc(bankState.shopMessage) + '</p><div class="shop-grid">' + cards + '</div></details>';
 }
