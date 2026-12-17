@@ -1035,6 +1035,7 @@ async function loadClan() {
 const SESSION_KEY = 'smonk-session';
 const bankRoot = document.querySelector('#bank');
 const bankState = {
+  checkingBonus: true,
   api: '',
   challenges: [],
   balances: [],
@@ -1225,10 +1226,32 @@ async function useShop(button) {
   }
 }
 
+function renderHomeSync(session) {
+  const panel = document.querySelector('#home-sync');
+  if (!panel) return;
+  panel.querySelector('h2').textContent = session ? 'Update your stats' : 'Sign in to update your stats';
+  panel.querySelector('a').textContent = session ? 'Update my stats' : 'Sign in with Steam';
+  panel.querySelector('p').textContent = session
+    ? 'Close WARDOGS before updating your stats.'
+    : 'Close WARDOGS before signing in with Steam.';
+  const reward = panel.querySelector('.sync-reward');
+  const me = session && bankState.me?.steamId === session.steamId ? bankState.me : null;
+  const today = 'day:' + new Date().toISOString().slice(0, 10);
+  const available = me?.periods?.daily === today ? me.bonusAvailable : undefined;
+  reward.classList.toggle('available', available === true);
+  if (!session) reward.textContent = 'Earn $50 SMONK Dollars on your first successful update each day.';
+  else if (available === true) reward.textContent = '$50 SMONK Dollars available on your next successful update.';
+  else if (available === false) reward.textContent = '$50 SMONK Dollars already collected. Resets daily at 6 PM Regina time.';
+  else reward.textContent = bankState.checkingBonus
+    ? 'Checking your $50 SMONK Dollar bonus…'
+    : 'Could not verify your $50 SMONK Dollar bonus. Refresh to try again.';
+}
+
 function renderAccount() {
   const link = document.querySelector('#account');
   if (!link) return;
   const session = readSession();
+  renderHomeSync(session);
   renderMemberSync(session);
   if (!session) {
     link.className = 'account';
@@ -1443,6 +1466,7 @@ async function claimChallenge(id, button) {
     if (response.status === 401) sessionStorage.removeItem(SESSION_KEY);
     if (data && (Array.isArray(data.claims) || Array.isArray(data.progress))) {
       bankState.me = {
+        ...bankState.me,
         owned: bankState.me?.owned || [],
         steamId: session.steamId,
         dollars: Number(data.dollars) || 0,
@@ -1577,6 +1601,7 @@ async function loadBank() {
   } catch {
     bankState.error = 'Could not load SMONK Dollars.';
   }
+  bankState.checkingBonus = false;
   if (snapshot) render();
   else renderBank();
   renderAccount();
@@ -1625,6 +1650,8 @@ function scheduleChallengeReset() {
   setTimeout(() => {
     if (page === 'home' && clanData) renderClan(clanData);
     bankState.me = null;
+    bankState.checkingBonus = true;
+    renderHomeSync(readSession());
     bankState.error = '';
     renderBank();
     loadBank();

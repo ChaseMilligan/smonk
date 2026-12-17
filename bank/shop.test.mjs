@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { shopItems, inventory, rewardUpdate, shopAction } from './src/shop.js';
+import { shopItems, inventory, rewardUpdate, updateBonusAvailable, shopAction } from './src/shop.js';
 
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec(readFileSync(new URL('schema.sql', import.meta.url), 'utf8'));
@@ -9,6 +9,7 @@ const db = {
   prepare(sql) {
     const stmt = sqlite.prepare(sql);
     return { bind: (...args) => ({
+      first: () => stmt.get(...args),
       run: () => ({ meta: stmt.run(...args) }),
       all: () => ({ results: stmt.all(...args) }),
     }) };
@@ -21,10 +22,14 @@ assert.equal(await rewardUpdate(db, 'a', 'bad'), 0);
 assert.equal(await rewardUpdate(db, 'a', '2026-12-16T00:00:00Z'), 50);
 assert.equal(await rewardUpdate(db, 'a', '2026-12-16T00:00:00.000Z'), 0);
 assert.equal(await rewardUpdate(db, 'a', '2026-12-16T00:01:00Z'), 0);
+assert.equal(await updateBonusAvailable(db, 'a', '2026-12-16'), false);
+assert.equal(await updateBonusAvailable(db, 'a', '2026-12-17'), true);
+assert.equal(await updateBonusAvailable(db, 'b', '2026-12-16'), true);
 assert.equal(await rewardUpdate(db, 'b', '2026-12-16T00:00:00Z'), 50);
 sqlite.prepare(
   "INSERT INTO claims (steam_id, challenge_id, period_key, amount, claimed_at) VALUES ('c', 'stats-update', 'sync:2026-12-16T03:00:00.000Z', 50, '2026-12-16T03:00:00.000Z')"
 ).run();
+assert.equal(await updateBonusAvailable(db, 'c', '2026-12-16'), false);
 assert.equal(await rewardUpdate(db, 'c', '2026-12-16T04:00:00Z'), 0);
 assert.ok(await use('buy', 'toxic'));
 assert.ok(await use('equip', 'ice'));

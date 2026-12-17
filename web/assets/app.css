@@ -502,6 +502,10 @@ button:disabled { opacity: 0.55; cursor: wait; }
   color: var(--muted);
 }
 
+#home-sync .sync-reward { margin-top: 6px; font-size: 14px; color: var(--olive); font-weight: 600; }
+#home-sync .sync-reward.available { color: var(--brand); }
+#home-sync .sync-button { text-align: center; }
+
 .sync-button {
   flex: 0 0 auto;
   padding: 12px 16px;

@@ -1,7 +1,7 @@
 import { publish, intelligence } from './intelligence.js';
 import { captureDay, historyPage } from './history.js';
 import { AWARD_CRON, payWeeklyLeaders } from './weekly-awards.js';
-import { inventory, rewardUpdate, shopAction, shopItems } from './shop.js';
+import { inventory, rewardUpdate, updateBonusAvailable, shopAction, shopItems } from './shop.js';
 import { challengeForPeriod, periodKeys } from './period.js';
 import { knownMetric, measureChallenge, scaleCareerXpGoal, snapshotStats } from './stats.js';
 
@@ -350,11 +350,12 @@ async function getMe(request, env, origin) {
   if (!session) return json({ error: 'Sign in to claim.' }, 401, origin);
   const keys = periodKeys();
   const catalog = await loadCatalog(env);
-  const [dollars, claims, progress, owned] = await Promise.all([
+  const [dollars, claims, progress, owned, bonusAvailable] = await Promise.all([
     dollarsFor(env, session.steamId),
     currentClaims(env, session.steamId, keys),
     progressFor(env, session.steamId, catalog.challenges, catalog.averageLevel, keys),
     inventory(env.DB, session.steamId),
+    updateBonusAvailable(env.DB, session.steamId, keys.daily.slice(4)),
   ]);
   return json({
     steamId: session.steamId,
@@ -363,6 +364,7 @@ async function getMe(request, env, origin) {
     claims,
     progress,
     periods: keys,
+    bonusAvailable,
     owned,
   }, 200, origin);
 }

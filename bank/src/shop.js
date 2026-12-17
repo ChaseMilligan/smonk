@@ -60,17 +60,21 @@ export const shopItems = [
   ...frames,
 ];
 
+// Match both daily keys and older keys containing a full sync timestamp.
+const updateClaim = `SELECT 1 FROM claims WHERE steam_id = ? AND challenge_id = 'stats-update'
+  AND substr(period_key, 6, 10) = ?`;
+
+export async function updateBonusAvailable(db, steamId, day) {
+  return !(await db.prepare(updateClaim + ' LIMIT 1').bind(steamId, day).first());
+}
+
 export async function rewardUpdate(db, steamId, syncedAt) {
   if (!syncedAt || !Number.isFinite(Date.parse(syncedAt))) return 0;
   const syncDay = new Date(syncedAt).toISOString().slice(0, 10);
   const result = await db.prepare(
     `INSERT INTO claims (steam_id, challenge_id, period_key, amount, claimed_at)
      SELECT ?, 'stats-update', ?, 50, ?
-     WHERE NOT EXISTS (
-       SELECT 1 FROM claims
-       WHERE steam_id = ? AND challenge_id = 'stats-update'
-         AND substr(period_key, 6, 10) = ?
-     )
+     WHERE NOT EXISTS (${updateClaim})
      ON CONFLICT (steam_id, challenge_id, period_key) DO NOTHING`
   ).bind(steamId, 'sync:' + syncDay, new Date().toISOString(), steamId, syncDay).run();
   return result.meta.changes ? 50 : 0;
