@@ -898,11 +898,11 @@ function renderClan(clan) {
   const safeDone = Number.isFinite(done) ? done : 0;
   const safeGoal = Number.isFinite(goal) && goal > 0 ? goal : 0;
   const pct = safeGoal ? Math.max(0, Math.min(100, Math.round((safeDone / safeGoal) * 100))) : 0;
-  const challengeTitle = clan.challenge || 'Weekly challenge';
+  const challengeTitle = clan.challenge || 'Weekly clan challenge';
   root.hidden = false;
   root.innerHTML = ''
     + '<section class="challenge">'
-    + '<p class="clan-kicker">Weekly challenge</p>'
+    + '<p class="clan-kicker">Weekly clan challenge</p>'
     + '<h2>' + esc(challengeTitle) + '</h2>'
     + '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + esc(String(safeGoal)) + '" aria-valuenow="' + esc(String(safeDone)) + '" aria-label="' + esc(challengeTitle) + '">'
     + '<span style="width:' + pct + '%"></span></div>'
