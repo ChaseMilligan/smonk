@@ -564,26 +564,8 @@ function render() {
   });
 }
 
-function renderMemberSync(session) {
-  const panel = document.querySelector('#member-sync');
-  if (!panel) return;
-  const visible = snapshot?.players.some((player) => player.steamId === memberId)
-    && (!session || session.steamId === memberId);
-  panel.hidden = !visible;
-  panel.classList.toggle('sync-panel', !!visible);
-  if (!visible) return;
-
-  panel.querySelector('h2').textContent = session ? 'Update your stats' : 'Sign in to SMNK';
-  panel.querySelector('p').textContent = session
-    ? 'Close WARDOGS, then update your stats to earn $50 SMONK Dollars.'
-    : 'Sign in with Steam to view your profile and update your stats.';
-  const link = panel.querySelector('a');
-  link.textContent = session ? 'Update my stats' : 'Sign in with Steam';
-  link.href = session ? 'auth/start.html?steam=' + encodeURIComponent(memberId) : 'auth/start.html';
-}
-
 function renderMember(players) {
-  renderMemberSync(readSession());
+  renderSyncPanel(readSession());
   const player = players.find((item) => item.steamId === memberId);
   if (!player) {
     document.title = 'Not on the roster · SMNK';
@@ -1226,11 +1208,18 @@ async function useShop(button) {
   }
 }
 
-function renderHomeSync(session) {
-  const panel = document.querySelector('#home-sync');
+function renderSyncPanel(session) {
+  const panel = document.querySelector('.sync-panel');
   if (!panel) return;
+  if (page === 'member') {
+    panel.hidden = !snapshot?.players.some(player => player.steamId === memberId)
+      || Boolean(session && session.steamId !== memberId);
+    if (panel.hidden) return;
+  }
+  const link = panel.querySelector('a');
+  link.href = page === 'member' && session ? 'auth/start.html?steam=' + encodeURIComponent(memberId) : 'auth/start.html';
   panel.querySelector('h2').textContent = session ? 'Update your stats' : 'Sign in to update your stats';
-  panel.querySelector('a').textContent = session ? 'Update my stats' : 'Sign in with Steam';
+  link.textContent = session ? 'Update my stats' : 'Sign in with Steam';
   panel.querySelector('p').textContent = session
     ? 'Close WARDOGS before updating your stats.'
     : 'Close WARDOGS before signing in with Steam.';
@@ -1251,8 +1240,7 @@ function renderAccount() {
   const link = document.querySelector('#account');
   if (!link) return;
   const session = readSession();
-  renderHomeSync(session);
-  renderMemberSync(session);
+  renderSyncPanel(session);
   if (!session) {
     link.className = 'account';
     link.href = 'auth/start.html';
@@ -1651,7 +1639,7 @@ function scheduleChallengeReset() {
     if (page === 'home' && clanData) renderClan(clanData);
     bankState.me = null;
     bankState.checkingBonus = true;
-    renderHomeSync(readSession());
+    renderSyncPanel(readSession());
     bankState.error = '';
     renderBank();
     loadBank();

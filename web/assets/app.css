@@ -477,15 +477,18 @@ button:disabled { opacity: 0.55; cursor: wait; }
   text-transform: uppercase;
 }
 
+.sync-panel[hidden] { display: none; }
+
 .sync-panel {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 18px;
-  margin: 18px 0 4px;
+  margin: 24px 0 4px;
   padding: 16px 18px;
   background: var(--raise);
   border: 1px solid var(--line);
+  border-left: 4px solid var(--olive);
 }
 
 .sync-panel h2 {
@@ -502,9 +505,9 @@ button:disabled { opacity: 0.55; cursor: wait; }
   color: var(--muted);
 }
 
-#home-sync .sync-reward { margin-top: 6px; font-size: 14px; color: var(--olive); font-weight: 600; }
-#home-sync .sync-reward.available { color: var(--brand); }
-#home-sync .sync-button { text-align: center; }
+.sync-panel .sync-reward { margin-top: 6px; font-size: 14px; color: var(--olive); font-weight: 600; }
+.sync-panel .sync-reward.available { color: var(--brand); }
+.sync-panel .sync-button { text-align: center; }
 
 .sync-button {
   flex: 0 0 auto;
@@ -583,7 +586,6 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .clan-panel .clan-rankings { margin-top: 12px; }
 .clan-panel .challenge { margin-bottom: 24px; }
 [data-page="home"] .freshness { font-size: 13px; margin: 10px 0 0; }
-[data-page="home"] .sync-panel { margin-top: 24px; border-left: 4px solid var(--olive); }
 [data-page="home"] .bank { margin-top: var(--section-gap); }
 [data-page="home"] .carousel {
   margin-top: var(--section-gap);
