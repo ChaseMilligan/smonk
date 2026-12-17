@@ -54,7 +54,8 @@ assert.equal(new Set(shopItems.map(item => item.id)).size, shopItems.length);
 assert.deepEqual(colours.map(item => item.name),
   shopItems.filter(item => item.tier === 'Solid').map(item => item.name));
 for (const item of shopItems) {
-  const expectedPrice = item.slot === 'colour' ? 1000
+  const expectedPrice = item.slot === 'font' ? 2000 : item.slot === 'effect' ? 10000
+    : item.slot === 'colour' ? 1000
     : item.tier === 'Solid' ? 1500
       : item.tier === 'Deluxe' ? 3500 : item.tier === 'Premium' ? 7500 : 42069;
   assert.equal(item.price, expectedPrice);
@@ -79,4 +80,23 @@ for (const frame of shopItems.filter(item => Object.hasOwn(tiers, item.tier))) {
   assert.equal(await use('equip', frame.id), null);
   assert.ok(equipped().includes(frame.id));
 }
+const previous = equipped();
+sqlite.exec(readFileSync(new URL('migrations/0001_name_styles.sql', import.meta.url), 'utf8'));
+assert.deepEqual(equipped(), previous);
+for (const slot of ['font', 'effect']) {
+  const items = shopItems.filter(item => item.slot === slot);
+  assert.equal(items.length, 6);
+  for (const item of items) {
+    assert.ok(await use('equip', item.id));
+    assert.ok(await use('buy', item.id));
+    sqlite.prepare("INSERT INTO claims VALUES ('a', ?, 'test', ?, 'test')").run('credit-' + item.id, item.price);
+    assert.equal(await use('buy', item.id), null);
+    assert.equal(balance(), 0);
+    assert.equal(await use('equip', item.id), null);
+    assert.ok(equipped().includes(item.id));
+  }
+}
+assert.deepEqual(equipped(), [...previous, 'font-vt323', 'effect-laser-scan'].sort());
+assert.equal(await use('remove', 'font-vt323'), null);
+assert.deepEqual(equipped(), [...previous, 'effect-laser-scan'].sort());
 sqlite.close();

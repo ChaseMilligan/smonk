@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS claims (
 
 CREATE TABLE IF NOT EXISTS shop_equipment (
   steam_id TEXT NOT NULL,
-  slot TEXT NOT NULL CHECK (slot IN ('frame', 'colour')),
+  slot TEXT NOT NULL CHECK (slot IN ('frame', 'colour', 'font', 'effect')),
   item_id TEXT NOT NULL,
   PRIMARY KEY (steam_id, slot)
 );

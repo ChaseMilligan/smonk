@@ -44,6 +44,18 @@ export const shopItems = [
     id: originalColours[frame.id] || 'name-' + frame.id,
     slot: 'colour', name: frame.name, price: 1000,
   })),
+  { id: 'font-black-ops-one', slot: 'font', name: 'Black Ops One', price: 2000 },
+  { id: 'font-orbitron', slot: 'font', name: 'Orbitron', price: 2000 },
+  { id: 'font-rye', slot: 'font', name: 'Rye', price: 2000 },
+  { id: 'font-bungee', slot: 'font', name: 'Bungee', price: 2000 },
+  { id: 'font-lobster', slot: 'font', name: 'Lobster', price: 2000 },
+  { id: 'font-vt323', slot: 'font', name: 'VT323', price: 2000 },
+  { id: 'effect-neon-pulse', slot: 'effect', name: 'Neon Pulse', price: 10000 },
+  { id: 'effect-signal-glitch', slot: 'effect', name: 'Signal Glitch', price: 10000 },
+  { id: 'effect-ember-trail', slot: 'effect', name: 'Ember Trail', price: 10000 },
+  { id: 'effect-echo', slot: 'effect', name: 'Echo', price: 10000 },
+  { id: 'effect-hover', slot: 'effect', name: 'Hover', price: 10000 },
+  { id: 'effect-laser-scan', slot: 'effect', name: 'Laser Scan', price: 10000 },
   ...frames,
 ];
 

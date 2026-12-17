@@ -1327,3 +1327,90 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
 @media (max-width: 600px) {
   .ultra-item { grid-column: 1 / -1; }
 }
+
+@font-face {
+  font-family: "Shop black-ops-one";
+  src: url("fonts/black-ops-one.woff2") format("woff2");
+  font-display: swap;
+}
+.font-black-ops-one { font-family: "Shop black-ops-one", sans-serif; font-weight: 400; }
+
+@font-face {
+  font-family: "Shop orbitron";
+  src: url("fonts/orbitron.woff2") format("woff2");
+  font-display: swap;
+}
+.font-orbitron { font-family: "Shop orbitron", sans-serif; font-weight: 400; }
+
+@font-face {
+  font-family: "Shop rye";
+  src: url("fonts/rye.woff2") format("woff2");
+  font-display: swap;
+}
+.font-rye { font-family: "Shop rye", sans-serif; font-weight: 400; }
+
+@font-face {
+  font-family: "Shop bungee";
+  src: url("fonts/bungee.woff2") format("woff2");
+  font-display: swap;
+}
+.font-bungee { font-family: "Shop bungee", sans-serif; font-weight: 400; }
+
+@font-face {
+  font-family: "Shop lobster";
+  src: url("fonts/lobster.woff2") format("woff2");
+  font-display: swap;
+}
+.font-lobster { font-family: "Shop lobster", sans-serif; font-weight: 400; }
+
+@font-face {
+  font-family: "Shop vt323";
+  src: url("fonts/vt323.woff2") format("woff2");
+  font-display: swap;
+}
+.font-vt323 { font-family: "Shop vt323", sans-serif; font-weight: 400; }
+
+.font-vt323 { font-size: 1.28em; line-height: 1; }
+.name-item .shop-preview { width: 100%; grid-template-columns: minmax(0, 1fr); }
+.name-item .shop-preview strong { font-size: 19px; padding: 7px 5px; }
+@media (max-width: 760px) {
+  .name-item { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .effect-neon-pulse { animation: name-neon 2.4s ease-in-out infinite; }
+  .effect-signal-glitch { animation: name-glitch 3.6s steps(1) infinite; }
+  .effect-ember-trail { animation: name-embers 1.8s ease-in-out infinite; }
+  .effect-echo { animation: name-echo 2.8s ease-out infinite; }
+  .effect-hover { position: relative; animation: name-hover 3s ease-in-out infinite; }
+  .effect-laser-scan {
+    background-image: linear-gradient(90deg, transparent, currentColor, transparent);
+    background-repeat: no-repeat;
+    background-size: 55% 2px;
+    animation: name-scan 2.1s ease-in-out infinite alternate;
+  }
+}
+@keyframes name-neon {
+  50% { text-shadow: 0 0 4px currentColor, 0 0 12px currentColor; }
+}
+@keyframes name-glitch {
+  0%, 65%, 76%, 100% { text-shadow: none; }
+  60%, 72% { text-shadow: -2px 1px #00dbee, 2px -1px #f23888; }
+  63%, 74% { text-shadow: 2px 0 #00dbee, -2px 0 #f23888; }
+}
+@keyframes name-embers {
+  0%, 100% { text-shadow: 0 -1px 2px #ff6125; }
+  50% { text-shadow: 0 -2px 3px #ffbd42, 1px -5px 6px #ff3c12; }
+}
+@keyframes name-echo {
+  0% { text-shadow: 0 0 currentColor; }
+  75%, 100% { text-shadow: .45em 0 transparent; }
+}
+@keyframes name-hover {
+  0%, 100% { top: 1px; }
+  50% { top: -2px; }
+}
+@keyframes name-scan {
+  from { background-position: -100% bottom; }
+  to { background-position: 200% bottom; }
+}

@@ -1057,13 +1057,17 @@ function nameStyle(id) {
   const frame = ({ lime: 'toxic', ice: 'aurora', peach: 'ember' })[id] || id?.slice(5);
   const colour = SHOP_FRAMES[frame];
   if (!/^#[a-f0-9]{6}$/i.test(colour)) return '';
-  const backing = ['black', 'indigo'].includes(frame) ? ';background:#fff;padding:0 3px;border-radius:3px' : '';
+  const backing = ['black', 'indigo'].includes(frame) ? ';background-color:#fff;padding:0 3px;border-radius:3px' : '';
   return 'color:' + colour + backing;
 }
 
-function styledName(steamId, name) {
-  const style = nameStyle(bankState.styles[steamId]?.colour);
-  return style ? '<span style="' + style + '">' + esc(name) + '</span>' : esc(name);
+function styledName(steamId, name, preview) {
+  const styles = { ...bankState.styles[steamId] };
+  if (preview) styles[preview.slot] = preview.id;
+  const style = nameStyle(styles.colour);
+  const classes = [styles.font, styles.effect].filter(id => /^(font|effect)-[a-z0-9-]+$/.test(id));
+  if (!style && !classes.length) return esc(name);
+  return '<span class="' + classes.join(' ') + '" style="' + style + '">' + esc(name) + '</span>';
 }
 
 function renderShop(session) {
@@ -1074,22 +1078,23 @@ function renderShop(session) {
   const cards = bankState.shop.map(item => {
     const isFrame = item.slot === 'frame';
     const ultra = item.tier === 'Ultra Premium';
-    const solid = !isFrame || item.tier === 'Solid';
+    const solid = item.slot === 'colour' || item.tier === 'Solid';
+    const type = { colour: 'Name colour', font: 'Name font', effect: 'Name animation' }[item.slot];
     const equipped = me && bankState.styles[me.steamId]?.[item.slot] === item.id;
     const owned = me?.owned?.includes(item.id);
     const action = equipped ? 'remove' : owned ? 'equip' : 'buy';
     const label = equipped ? 'Remove' : owned ? 'Equip' : 'Buy for $' + formatNumber(item.price);
     const preview = isFrame
       ? '<span class="frame-preview">' + avatar({ avatarUrl: player?.avatarUrl, name }, solid ? 46 : 68, item.id) + '</span>'
-      : '<strong style="' + nameStyle(item.id) + '">' + esc(name) + '</strong>';
-    return '<article class="shop-item' + (solid ? ' solid-item' : ultra ? ' ultra-item' : '') + '"><div class="shop-preview">' + preview + '</div>'
-      + '<small>' + (isFrame ? esc(item.tier || 'Profile') + ' frame' : 'Name colour') + '</small><h4>' + esc(item.name) + '</h4>'
+      : '<strong>' + styledName(session?.steamId, name, item) + '</strong>';
+    return '<article class="shop-item' + (solid ? ' solid-item' : ultra ? ' ultra-item' : !isFrame ? ' name-item' : '') + '"><div class="shop-preview">' + preview + '</div>'
+      + '<small>' + (isFrame ? esc(item.tier || 'Profile') + ' frame' : type) + '</small><h4>' + esc(item.name) + '</h4>'
       + (me ? '<button class="claim" type="button" data-shop="' + esc(item.id) + '" data-action="' + action + '"'
         + (bankState.shopping || (!owned && me.dollars < item.price) ? ' disabled' : '') + '>' + label + '</button>'
         : '<span>$' + formatNumber(item.price) + '</span>') + '</article>';
   }).join('');
   return '<details class="shop"' + (bankState.shopOpen ? ' open' : '') + '><summary>SMONK Shop</summary>'
-    + '<p>Keep what you buy. Equip one frame and one name colour at a time. Remove a frame to show your photo without a border. These styles only appear on this site.</p>'
+    + '<p>Keep what you buy. Combine a frame, colour, font and animation. Previews show how each option looks with your equipped styles. These styles only appear on this site.</p>'
     + (!session ? '<a href="auth/start.html">Sign in to shop</a>' : !me ? '<p>Shop balance unavailable.</p>' : '')
     + '<p role="status">' + esc(bankState.shopMessage) + '</p><div class="shop-grid">' + cards + '</div></details>';
 }
@@ -1302,7 +1307,7 @@ function renderBank() {
     ? '<div class="member-balance"><span>' + (visitor || !session ? 'Member balance' : 'Your balance')
       + '</span><strong>' + (dollars == null && bankState.error ? '—' : '$' + formatNumber(dollars || 0)) + '</strong></div>'
     : '';
-  const intro = isMember ? '' : '<p>I made up SMONK Dollars so we could flex on each other. Finish challenges, watch the number go up, get a little dopamine. Every successful manual stats update earns $50. Spend it on frames and name colours for the flex.</p>';
+  const intro = isMember ? '' : '<p>I made up SMONK Dollars so we could flex on each other. Finish challenges, watch the number go up, get a little dopamine. Every successful manual stats update earns $50. Spend it on frames, name colours, fonts and animations.</p>';
   const link = visitor
     ? '<a href="member.html?steam=' + encodeURIComponent(session.steamId) + '#bank">View my challenges →</a>'
     : (!session ? '<a href="auth/start.html">Sign in with Steam to earn SMONK Dollars →</a>' : '');
