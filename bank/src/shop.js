@@ -23,6 +23,9 @@ const frames = [
   { id: 'royal', slot: 'frame', name: 'Crown Jewels', price: 7500, tier: 'Premium' },
   { id: 'frost', slot: 'frame', name: 'Frostbite', price: 7500, tier: 'Premium' },
   { id: 'nova', slot: 'frame', name: 'Supernova', price: 7500, tier: 'Premium' },
+  { id: 'fenrir', slot: 'frame', name: 'Fenrir', price: 42069, tier: 'Ultra Premium' },
+  { id: 'phoenix', slot: 'frame', name: 'Ashen Phoenix', price: 42069, tier: 'Ultra Premium' },
+  { id: 'eclipse', slot: 'frame', name: 'Lunar Eclipse', price: 42069, tier: 'Ultra Premium' },
 ];
 
 // Keep existing purchases and equipped colours under their original IDs.

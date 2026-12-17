@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="metal" x2="1" y2="1">
+      <stop stop-color="#fff3da"/><stop offset=".25" stop-color="#87dfff"/>
+      <stop offset=".48" stop-color="#5226b8"/><stop offset=".68" stop-color="#fff3da"/>
+      <stop offset=".85" stop-color="#87dfff"/><stop offset="1" stop-color="#5226b8"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="100" height="100" rx="9" fill="none" stroke="url(#metal)" stroke-width="4"/>
+  <rect x="13" y="13" width="94" height="94" rx="6" fill="none" stroke="#fff3da" stroke-width=".8"/>
+  <g id="orbit">
+    <path d="M5 43Q4 4 43 5M12 54Q-5 6 54 12" stroke="#d9bcff" fill="none"/>
+    <path d="M13 1Q14 12 26 13Q14 14 13 26Q12 14 1 13Q12 12 13 1" fill="#fff2b3"/>
+    <circle cx="7" cy="32" r="2" fill="#72ffff"/><circle cx="30" cy="8" r="2.5" fill="#e295ff"/>
+    <path d="M6 55 10 46 14 55 10 64Z" fill="url(#metal)" stroke="#e4d9ff"/>
+  </g>
+  <use href="#orbit" transform="rotate(90 60 60)"/><use href="#orbit" transform="rotate(180 60 60)"/><use href="#orbit" transform="rotate(270 60 60)"/>
+  <circle cx="60" cy="12" r="11" fill="#20114b" stroke="#cd93ff"/>
+  <path d="M63 3A9 9 0 1 0 69 15A8 8 0 0 1 63 3" fill="#fff0ad"/>
+  <path d="m64 4 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#fff"/>
+  <ellipse cx="60" cy="110" rx="17" ry="4" fill="none" stroke="#ffd98a" transform="rotate(-15 60 110)"/>
+  <circle cx="60" cy="110" r="7" fill="url(#metal)" stroke="#fff"/>
+  <path d="M44 114Q53 118 76 106" fill="none" stroke="#ffefc1" stroke-width="2"/>
+</svg>

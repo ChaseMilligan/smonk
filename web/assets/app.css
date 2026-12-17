@@ -1290,3 +1290,37 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   0%, 100% { filter: drop-shadow(0 1px 1px #0008); }
   50% { filter: brightness(1.22) drop-shadow(0 0 3px var(--glow)); }
 }
+
+.shop-item.ultra-item {
+  background: radial-gradient(ellipse at 50% 28%, #302939, var(--bg) 65%);
+  border-color: #826539;
+}
+.ultra-item small { color: #ffdc93; }
+.ultra-item .shop-preview { height: 118px; }
+.ultra-item .frame-preview :is(img, .avatar-fallback) { width: 84px; height: 84px; }
+.frame-fenrir { --crest: url("frame-fenrir.svg"); --aura: #87ff23; }
+.frame-phoenix { --crest: url("frame-phoenix.svg"); --aura: #ff571e; }
+.frame-eclipse { --crest: url("frame-eclipse.svg"); --aura: #bd85ff; }
+:is(.frame-fenrir, .frame-phoenix, .frame-eclipse) {
+  position: relative;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--aura) 60%, transparent);
+}
+:is(.frame-fenrir, .frame-phoenix, .frame-eclipse)::after {
+  content: "";
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  background: var(--crest) center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #000b);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.frame-preview, .identity) .frame-fenrir::after { animation: crest-pulse 3s ease-in-out infinite; }
+  :is(.frame-preview, .identity) .frame-phoenix::after { animation: crest-pulse 1.7s ease-in-out infinite; }
+  :is(.frame-preview, .identity) .frame-eclipse::after { animation: crest-pulse 5s ease-in-out infinite; }
+}
+@keyframes crest-pulse {
+  50% { filter: brightness(1.24) drop-shadow(0 0 3px var(--aura)); }
+}
+@media (max-width: 600px) {
+  .ultra-item { grid-column: 1 / -1; }
+}

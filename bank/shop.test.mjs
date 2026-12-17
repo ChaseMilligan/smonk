@@ -56,7 +56,7 @@ assert.deepEqual(colours.map(item => item.name),
 for (const item of shopItems) {
   const expectedPrice = item.slot === 'colour' ? 1000
     : item.tier === 'Solid' ? 1500
-      : item.tier === 'Deluxe' ? 3500 : 7500;
+      : item.tier === 'Deluxe' ? 3500 : item.tier === 'Premium' ? 7500 : 42069;
   assert.equal(item.price, expectedPrice);
 }
 assert.equal(await rewardUpdate(db, 'a', '2027-03-25T01:00:00Z'), 0);
@@ -66,4 +66,15 @@ assert.equal(await use('buy', 'name-red'), null);
 assert.equal(await use('equip', 'name-red'), null);
 assert.deepEqual(equipped(), ['name-red', 'toxic']);
 assert.equal(balance(), 550);
+const ultra = shopItems.filter(item => item.tier === 'Ultra Premium');
+assert.equal(ultra.length, 3);
+for (const frame of ultra) {
+  assert.equal(frame.slot, 'frame');
+  assert.ok(await use('buy', frame.id));
+  sqlite.prepare("INSERT INTO claims VALUES ('a', ?, 'test', ?, 'test')").run('credit-' + frame.id, 42069 - balance());
+  assert.equal(await use('buy', frame.id), null);
+  assert.equal(balance(), 0);
+  assert.equal(await use('equip', frame.id), null);
+  assert.ok(equipped().includes(frame.id));
+}
 sqlite.close();

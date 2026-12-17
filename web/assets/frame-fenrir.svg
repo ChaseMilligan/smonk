@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="metal" x2="1" y2="1">
+      <stop stop-color="#f5ffe3"/><stop offset=".25" stop-color="#bbff24"/>
+      <stop offset=".48" stop-color="#193817"/><stop offset=".68" stop-color="#f5ffe3"/>
+      <stop offset=".85" stop-color="#bbff24"/><stop offset="1" stop-color="#193817"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="100" height="100" rx="9" fill="none" stroke="url(#metal)" stroke-width="4"/>
+  <rect x="13" y="13" width="94" height="94" rx="6" fill="none" stroke="#f5ffe3" stroke-width=".8"/>
+  <g id="fang">
+    <path d="M7 45 3 16 14 4 45 8 20 13 13 20Z" fill="url(#metal)"/>
+    <path d="M6 12 12 6 18 12 12 18Z" fill="#172124" stroke="#dcff80"/>
+    <path d="m12 8 3 4-3 4-3-4Z" fill="#91ff00"/>
+    <path d="M8 39 14 33 10 55 6 61ZM7 68 13 60 10 80Z" fill="#91ff00"/>
+  </g>
+  <use href="#fang" transform="rotate(90 60 60)"/><use href="#fang" transform="rotate(180 60 60)"/><use href="#fang" transform="rotate(270 60 60)"/>
+  <path d="M60 27 49 18 42 17 46 12 44 1 55 6 60 4 65 6 76 1 74 12 78 17 71 18Z" fill="#0b1910" stroke="url(#metal)" stroke-width="2"/>
+  <g id="ear"><path d="M47 5 55 10 49 11ZM48 15 56 17 59 24Z" fill="url(#metal)"/><path d="m51 12 7 2-1 2Z" fill="#bdff31"/></g>
+  <use href="#ear" transform="translate(120) scale(-1 1)"/>
+  <path d="m60 6 4 3-4 8-4-8ZM56 20h8l-4 3ZM47 108l13 4 13-4-13 10Z" fill="url(#metal)"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="metal" x2="1" y2="1">
+      <stop stop-color="#fff7a1"/><stop offset=".25" stop-color="#ff791b"/>
+      <stop offset=".48" stop-color="#9a1439"/><stop offset=".68" stop-color="#fff7a1"/>
+      <stop offset=".85" stop-color="#ff791b"/><stop offset="1" stop-color="#9a1439"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="100" height="100" rx="9" fill="none" stroke="url(#metal)" stroke-width="4"/>
+  <rect x="13" y="13" width="94" height="94" rx="6" fill="none" stroke="#fff7a1" stroke-width=".8"/>
+  <g id="wing" fill="url(#metal)" stroke="#781222" stroke-width=".7">
+    <path d="M56 112Q10 112 2 60L17 80 7 48Q18 62 21 81Q27 100 56 112Z"/>
+    <path d="M49 110Q12 106 2 80L24 96 15 79Q30 99 49 110Z"/>
+    <path d="M48 111Q19 115 6 99L29 106 23 100Z"/>
+    <path d="M8 44Q-2 19 18 2L15 13 36 5 25 13 42 11Q14 15 8 44Z"/>
+    <path d="m7 27 6-12 6 4Z" fill="#fff4bb"/>
+  </g>
+  <use href="#wing" transform="translate(120) scale(-1 1)"/>
+  <path d="M60 119 45 102 55 106Q51 98 64 92L62 98 69 101 63 102 61 108 76 102Z" fill="url(#metal)" stroke="#891e21"/>
+  <path d="m60 115-4-8 4 3 6-3Z" fill="#fffac7"/>
+  <path d="M40 10 52 7 60 1 68 7 80 10 60 15Z" fill="url(#metal)"/>
+  <path d="m60 4 5 5-5 4-5-4Z" fill="#ce1133" stroke="#fff7ad"/>
+</svg>

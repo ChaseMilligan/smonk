@@ -1038,6 +1038,9 @@ const SHOP_FRAMES = {
   rally: 'linear-gradient(135deg,#ff273f 0 24%,transparent 24% 76%,#ff273f 76%), repeating-conic-gradient(#f9f7ee 0 25%,#19191b 25% 50%) 0 0 / 18% 18%',
   royal: 'repeating-linear-gradient(115deg,#7c4210,#ffe085 8%,#fffaca 12%,#c68017 19%,#7c4210 24%)',
   frost: 'repeating-conic-gradient(from 12deg,#163d99,#4cb9ff 10deg,#e1ffff 18deg,#3879ce 24deg,#163d99 30deg)',
+  fenrir: 'linear-gradient(135deg,#adff32,#0d2314,#87ef35)',
+  phoenix: 'linear-gradient(155deg,#ffb235,#7d0824,#ff5918)',
+  eclipse: 'linear-gradient(135deg,#94eeff,#451083,#eabaff)',
   nova: 'conic-gradient(#5d2aa6,#fb72da,#422398,#50edff,#7314af,#ff85ef,#442496,#5d2aa6)',
 };
 
@@ -1061,6 +1064,7 @@ function renderShop(session) {
   const name = session?.name || player?.name || 'Your name';
   const cards = bankState.shop.map(item => {
     const isFrame = item.slot === 'frame';
+    const ultra = item.tier === 'Ultra Premium';
     const solid = !isFrame || item.tier === 'Solid';
     const equipped = me && bankState.styles[me.steamId]?.[item.slot] === item.id;
     const owned = me?.owned?.includes(item.id);
@@ -1069,7 +1073,7 @@ function renderShop(session) {
     const preview = isFrame
       ? '<span class="frame-preview">' + avatar({ avatarUrl: player?.avatarUrl, name }, solid ? 46 : 68, item.id) + '</span>'
       : '<strong style="' + nameStyle(item.id) + '">' + esc(name) + '</strong>';
-    return '<article class="shop-item' + (solid ? ' solid-item' : '') + '"><div class="shop-preview">' + preview + '</div>'
+    return '<article class="shop-item' + (solid ? ' solid-item' : ultra ? ' ultra-item' : '') + '"><div class="shop-preview">' + preview + '</div>'
       + '<small>' + (isFrame ? esc(item.tier || 'Profile') + ' frame' : 'Name colour') + '</small><h4>' + esc(item.name) + '</h4>'
       + (me ? '<button class="claim" type="button" data-shop="' + esc(item.id) + '" data-action="' + action + '"'
         + (bankState.shopping || (!owned && me.dollars < item.price) ? ' disabled' : '') + '>' + label + '</button>'
