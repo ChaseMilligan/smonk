@@ -48,7 +48,8 @@ export const shopItems = [
   { id: 'font-orbitron', slot: 'font', name: 'Orbitron', price: 2000 },
   { id: 'font-rye', slot: 'font', name: 'Rye', price: 2000 },
   { id: 'font-bungee', slot: 'font', name: 'Bungee', price: 2000 },
-  { id: 'font-lobster', slot: 'font', name: 'Lobster', price: 2000 },
+  // Retain the original ID for existing purchases and equipped fonts.
+  { id: 'font-lobster', slot: 'font', name: 'Saira Stencil One', price: 2000 },
   { id: 'font-vt323', slot: 'font', name: 'VT323', price: 2000 },
   { id: 'effect-neon-pulse', slot: 'effect', name: 'Neon Pulse', price: 10000 },
   { id: 'effect-signal-glitch', slot: 'effect', name: 'Signal Glitch', price: 10000 },
