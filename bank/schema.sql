@@ -31,3 +31,8 @@ CREATE TABLE IF NOT EXISTS member_history (
   source TEXT NOT NULL CHECK (source IN ('baseline', 'tracker')),
   PRIMARY KEY (steam_id, day)
 );
+
+CREATE TABLE IF NOT EXISTS intelligence (
+  stamp TEXT PRIMARY KEY,
+  payload TEXT NOT NULL
+);

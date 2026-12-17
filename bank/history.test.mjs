@@ -6,7 +6,11 @@ import worker from './src/index.js';
 
 const sql = new DatabaseSync(':memory:');
 const DB = {
-  prepare: query => ({ bind: (...args) => {
+  batch: queries => queries.map(q => q.run()),
+  prepare: query => ({
+    first: () => sql.prepare(query).get(),
+    all: () => ({ results: sql.prepare(query).all() }),
+    bind: (...args) => {
     const stmt = sql.prepare(query);
     return {
       run: () => ({ meta: stmt.run(...args) }),
@@ -62,6 +66,7 @@ try {
   const response = await worker.fetch(new Request('https://example.org/history'), env);
   assert.equal(response.status, 401);
   const original = globalThis.fetch;
+  sql.exec(read('migrations/0003_intelligence.sql'));
   let fail = true;
   globalThis.fetch = async url => {
     if (url.endsWith('/players.json')) return Response.json({ players: [a,b,c].map(steamId => ({ steamId })) });
@@ -85,6 +90,15 @@ try {
     assert.equal(sql.prepare('SELECT count(*) n FROM member_history WHERE steam_id=?').get(c).n, 1);
     assert.equal(sql.prepare('SELECT count(*) n FROM member_history WHERE steam_id=?').get(b).n, 1);
     assert.equal(sql.prepare('SELECT count(*) n FROM claims').get().n, 3);
+    stats.cash = 700000;
+    stats.wardogLevel = 20;
+    await run();
+    await run();
+    const news = await worker.fetch(new Request('https://example.org/intelligence'), env);
+    const rows = await news.json();
+    assert.equal(rows.filter(s => s.type === 'Windfall').length, 2);
+    assert.equal(rows.filter(s => s.type === 'Promotion').length, 2);
+    assert.ok(rows.every(s => !s.items && !s.stats_json));
   } finally {
     globalThis.fetch = original;
   }

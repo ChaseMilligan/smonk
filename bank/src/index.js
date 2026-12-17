@@ -1,3 +1,4 @@
+import { publish, intelligence } from './intelligence.js';
 import { captureDay, historyPage } from './history.js';
 import { AWARD_CRON, payWeeklyLeaders } from './weekly-awards.js';
 import { inventory, rewardUpdate, shopAction, shopItems } from './shop.js';
@@ -112,6 +113,7 @@ async function loadCatalog(env) {
     at: Date.now(),
     challenges,
     roster,
+    players: rosterBody.players,
     averageLevel: Number.isFinite(averageLevel) && averageLevel > 0 ? averageLevel : 100,
   };
   return catalogCache;
@@ -205,10 +207,12 @@ async function progressFor(env, steamId, challenges, averageLevel, keys) {
 async function seedBaselines(env) {
   const catalog = await loadCatalog(env);
   const failures = [];
+  const readings = {};
   for (const steamId of catalog.roster) {
     try {
       const stats = await fetchTrackerStats(steamId, true);
-      if (!stats) continue;
+      if (!stats) { readings[steamId] = null; continue; }
+      readings[steamId] = stats;
       const capturedAt = new Date();
       const keys = periodKeys(capturedAt);
       const live = snapshotStats(stats);
@@ -224,6 +228,7 @@ async function seedBaselines(env) {
       failures.push(error);
     }
   }
+  await publish(env.DB, catalog.players.filter(p => catalog.roster.has(p.steamId) && readings[p.steamId] !== null), readings);
   if (failures.length) throw new AggregateError(failures, 'Some scheduled stats could not be recorded.');
 }
 
@@ -428,6 +433,9 @@ export default {
       }
       if (request.method === 'POST' && url.pathname === '/session') return await postSession(request, env, origin);
       if (request.method === 'GET' && url.pathname === '/balances') return await getBalances(env, origin);
+      if (request.method === 'GET' && url.pathname === '/intelligence') {
+        return json(await intelligence(env.DB, (await loadCatalog(env)).roster), 200, origin);
+      }
       if (request.method === 'GET' && url.pathname === '/history') return await getHistory(request, env, origin, url.searchParams);
       if (request.method === 'GET' && url.pathname === '/me') return await getMe(request, env, origin);
       if (request.method === 'POST' && url.pathname === '/shop') return await postShop(request, env, origin);

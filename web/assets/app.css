@@ -1568,3 +1568,32 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   from { background-position: -100% bottom; }
   to { background-position: 200% bottom; }
 }
+
+#intel {
+  margin: 26px 0;
+  padding: clamp(14px, 2vw, 26px);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--brand);
+  border-radius: 10px;
+  background: linear-gradient(115deg, #22291b, var(--raise) 45%);
+}
+#intel header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px }
+#intel h2 { margin:0; font-size:clamp(20px, 3vw, 28px) }
+#intel button, #intel input { border:1px solid #535f44; border-radius:6px; padding:8px 12px; background:var(--bg); font:inherit; font-size:14px }
+#intel button { color:var(--brand); cursor:pointer }
+#intel button:hover { border-color:var(--brand) }
+#intel input { width:100%; margin-bottom:12px }
+#intel input:not([hidden]) + div { max-height:60vh; overflow:auto }
+#intel article { display:grid; grid-template-columns:36px minmax(0,1fr) auto; gap:12px; align-items:center; padding:15px 0; border-top:1px solid var(--line); overflow-wrap:anywhere }
+#intel small, #intel b { font:bold 11px monospace; text-transform:uppercase; letter-spacing:.09em; margin-right:10px; color:var(--brand) }
+#intel b { margin-left:8px; background:var(--brand); color:var(--bg); padding:2px 4px }
+#intel :is([data-type=Victory],[data-type=Leadership],[data-type=Medals]) small { color:var(--amber) }
+#intel :is([data-type=Shop],[data-type=Spending]) small { color:var(--down) }
+#intel :is([data-type=Promotion],[data-type=Arsenal]) small { color:#83d7fa }
+#intel p { margin:4px 0 0; color:#c4bfaf; font-size:14px }
+#intel time { color:var(--muted); font-size:12px }
+@media(max-width:600px) {
+  #intel article { grid-template-columns:32px minmax(0,1fr); align-items:start; row-gap:4px }
+  #intel strong { display:block }
+  #intel time { grid-column:2 }
+}

@@ -1345,6 +1345,7 @@ function challengeCard(challenge, showPersonal) {
 }
 
 function renderBank() {
+  renderIntel();
   if (!bankRoot) return;
   const session = readSession();
   const isMember = page === 'member';
@@ -1436,6 +1437,77 @@ async function claimChallenge(id, button) {
   renderAccount();
 }
 
+const intelRoot = document.querySelector('#intel');
+let dispatches;
+let seenAt = '';
+const seenKey = 'smonk-intel-' + (page === 'member' ? memberId : 'home');
+try { seenAt = localStorage.getItem(seenKey) || ''; } catch {}
+
+function intelName(id) {
+  return snapshot?.players.find(p => p.steamId === id)?.name ||
+    clanData?.memberProfiles?.find(p => p.steamId === id)?.name || 'Clan member';
+}
+
+function intelTime(at) {
+  const seconds = Math.max(0, (Date.now() - Date.parse(at)) / 1000);
+  for (const [unit, duration] of [['day',86400], ['hour',3600], ['minute',60]]) {
+    if (seconds >= duration) return new Intl.RelativeTimeFormat('en').format(-Math.floor(seconds / duration), unit);
+  }
+  return 'Just now';
+}
+
+function renderIntel() {
+  if (!intelRoot || !dispatches) return;
+  const personal = page === 'member';
+  const rows = dispatches.filter(s => !personal || s.id === memberId || s.other === memberId);
+  intelRoot.hidden = personal && !rows.length;
+  if (intelRoot.hidden) return;
+  if (!intelRoot.children.length) {
+    intelRoot.innerHTML = '<header><h2>' + (personal ? 'Service History' : 'SMONK Intelligence') +
+      '</h2><button type="button" aria-expanded="false">View all ' + (personal ? 'history' : 'intelligence') +
+      '</button></header><input hidden type="search" aria-label="Search dispatches" placeholder="Search dispatches…"><div class="dispatches"></div>';
+    const button = intelRoot.querySelector('button');
+    const search = intelRoot.querySelector('input');
+    const label = button.textContent;
+    button.onclick = () => {
+      search.hidden = !search.hidden;
+      button.setAttribute('aria-expanded', String(!search.hidden));
+      button.textContent = search.hidden ? label : 'Close archive';
+      search.value = '';
+      if (!search.hidden) search.focus();
+      renderIntel();
+    };
+    search.oninput = renderIntel;
+  }
+  const input = intelRoot.querySelector('input');
+  const query = input.value.trim().toLowerCase();
+  const matches = input.hidden ? rows.slice(0, 5) : rows.filter(s =>
+    [s.type, s.title, s.detail, s.at.slice(0,10), intelName(s.id), s.other && intelName(s.other)].join(' ').toLowerCase().includes(query));
+  const link = id => '<a href="member.html?steam=' + encodeURIComponent(id) + '">' + styledName(id, intelName(id)) + '</a>';
+  intelRoot.querySelector('.dispatches').innerHTML = matches.map(s => {
+    const face = s.id ? memberAvatar(s.id, intelName(s.id)) : '<img src="favicon.svg" width="32" alt="">';
+    const fresh = seenAt && s.at > seenAt ? '<b>New</b>' : '';
+    return '<article data-type="' + esc(s.type) + '"><span class="member-list-avatar">' + face +
+      '</span><div><small>' + esc(s.type) + fresh + '</small><strong>' + esc(s.title) +
+      '</strong><p>' + (s.id ? link(s.id) + ' · ' : '') + esc(s.detail) + (s.other ? link(s.other) + '.' : '') +
+      '</p></div><time datetime="' + esc(s.at) + '" title="' + esc(new Date(s.at).toLocaleString()) + '">' +
+      esc(intelTime(s.at)) + '</time></article>';
+  }).join('') || '<p>' + (query ? 'No matching dispatches.' : 'Awaiting the first field report.') + '</p>';
+  if (rows.length) {
+    try { localStorage.setItem(seenKey, rows[0].at); } catch {}
+  }
+}
+
+async function loadIntel() {
+  if (!intelRoot || !bankState.api) return;
+  try {
+    const response = await fetch(bankEndpoint('/intelligence'), { cache: 'no-store' });
+    if (!response.ok) return;
+    dispatches = await response.json();
+    renderIntel();
+  } catch { /* Keep the last successful bulletin during outages. */ }
+}
+
 async function loadBank() {
   if (!bankRoot) return;
   try {
@@ -1454,6 +1526,7 @@ async function loadBank() {
         && metrics.has(item.metric) && Number.isInteger(item.goal) && item.goal > 0;
     }) : [];
     if (bankState.api) {
+      loadIntel();
       const balancesResponse = await fetch(bankEndpoint('/balances'), { cache: 'no-store' });
       if (balancesResponse.ok) {
         const body = await balancesResponse.json();
@@ -1518,6 +1591,7 @@ loadClan();
 loadBank();
 loadSnapshot();
 setInterval(loadSnapshot, POLL_MS);
+setInterval(loadIntel, POLL_MS);
 
 function scheduleChallengeReset() {
   // Refresh progress as well as the cards, including after a background tab wakes.
