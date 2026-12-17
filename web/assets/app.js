@@ -868,6 +868,9 @@ board.addEventListener('input', (event) => {
   filterUnlocks();
 });
 
+let rankMode = 'level';
+try { if (localStorage.getItem('smonk-rank') === 'average') rankMode = 'average'; } catch {}
+
 function renderClan(clan) {
   const root = document.querySelector('#clan');
   if (!root || !clan || !clan.name) return;
@@ -886,10 +889,14 @@ function renderClan(clan) {
       + '" aria-label="Clan progress to level ' + esc(String(clan.nextLevel)) + '"></progress>'
       + '<small>' + (progress < 100 ? Math.min(99, Math.round(progress)) : 100) + '%</small></div>'
     : '';
-  const levelRank = clan.place && clan.place.rank ? clan.place.rank : clan.rank;
+  const switcher = clan.byAverage && clan.place
+    ? '<div class="rank-mode" role="group" aria-label="Rank clans by">'
+      + '<button type="button" data-rank="level">Clan level</button>'
+      + '<button type="button" data-rank="average">Average level</button></div>'
+    : '';
   const tiles = [
     ['Clan level', String(clan.level), meter],
-    ['Rank', '#' + formatNumber(levelRank) + ' / ' + formatNumber(clan.clans)],
+    ['Rank', ''],
     ['Members', formatNumber(clan.members)],
     ['Average level', String(clan.averageLevel)],
     ['Highest level', formatNumber(clan.highestLevel)],
@@ -897,7 +904,7 @@ function renderClan(clan) {
     ['This week', '+' + clan.weekXp],
     ['To level ' + clan.nextLevel, clan.xpToNext + ' XP'],
   ].map(([label, value, extra = '']) => {
-    return '<div class="clan-stat"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong>' + extra + '</div>';
+    return '<div class="clan-stat"' + (label === 'Rank' ? ' id="clan-rank" aria-live="polite"' : '') + '><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong>' + extra + '</div>';
   }).join('');
   const since = clan.since || '';
   const done = Number(clan.challengeDone);
@@ -919,20 +926,45 @@ function renderClan(clan) {
     + '<div class="overview-head"><h2>Clan stats</h2><p class="clan-meta">' + esc(clan.region || '') + (clan.language ? ' · ' + esc(clan.language) : '')
     + (since ? ' · since ' + esc(since) : '') + '</p>'
     + '</div><div class="clan-stats">' + tiles + '</div>'
-    + '<h2 class="standings-title">Standings</h2>' + renderStandings(clan)
+    + '<div class="standings-head"><h2 class="standings-title">Standings</h2>' + switcher + '</div>' + renderStandings(clan)
     + '<p class="clan-note">' + esc(clan.recruitingNote || clan.recruiting || '') + '</p>';
+
+  function showRank() {
+    const average = Boolean(clan.byAverage && rankMode === 'average');
+    const board = average ? clan.byAverage : clan;
+    const rank = root.querySelector('#clan-rank');
+    rank.querySelector('span').textContent = average ? 'Avg. level rank' : 'Clan level rank';
+    rank.querySelector('strong').textContent = '#' + formatNumber(board.rank) + ' / ' + formatNumber(board.clans);
+    for (const button of root.querySelectorAll('[data-rank]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.rank === (average ? 'average' : 'level')));
+    }
+    const around = root.querySelector('.around-us');
+    if (!around) return;
+    around.querySelector('.standings-note').textContent = average ? 'Clans with a published average' : 'By clan level';
+    around.querySelector('ol').innerHTML = [board.ahead, board.place, board.behind]
+      .map(entry => standingRow(entry, entry === board.place, average)).join('');
+  }
+  for (const button of root.querySelectorAll('[data-rank]')) {
+    button.onclick = () => {
+      rankMode = button.dataset.rank;
+      try { localStorage.setItem('smonk-rank', rankMode); } catch {}
+      showRank();
+    };
+  }
+  showRank();
 }
 
-function standingRow(entry, ours) {
+function standingRow(entry, ours, average) {
   if (!entry || !entry.name) return '';
   const tag = entry.tag ? '[' + entry.tag + '] ' : '';
   const details = [entry.clanXp + ' XP', entry.members + ' members'];
-  if (entry.averageLevel && entry.averageLevel !== '—') details.push('avg ' + entry.averageLevel);
+  if (average) details.unshift('Level ' + entry.level);
+  else if (entry.averageLevel && entry.averageLevel !== '—') details.push('avg ' + entry.averageLevel);
   return '<li class="' + (ours ? 'us' : '') + '"><a href="' + esc(safeUrl(entry.url)) + '">'
     + '<b class="standing-rank">#' + esc(String(entry.rank)) + '</b>'
     + '<span class="standing-name"><strong>' + esc(tag + entry.name) + '</strong>'
     + '<em>' + esc(details.join(' · ')) + '</em></span>'
-    + '<span class="standing-avg"><small>Level</small>' + esc(String(entry.level)) + '</span>'
+    + '<span class="standing-avg"><small>' + (average ? 'Average' : 'Level') + '</small>' + esc(String(average ? entry.averageLevel : entry.level)) + '</span>'
     + '</a></li>';
 }
 
@@ -967,16 +999,10 @@ function renderCashLeaders(players) {
 }
 
 function renderStandings(clan) {
-  const rows = [
-    standingRow(clan.ahead, false),
-    standingRow(clan.place, true),
-    standingRow(clan.behind, false),
-  ].join('');
   const weeklyRows = (clan.weeklyLeaders || []).map((entry) => weeklyLeaderRow(entry)).join('');
-  const around = clan.place && rows
-    ? '<section class="standings"><p class="clan-kicker">Around us</p>'
-      + '<p class="standings-note">By clan level</p>'
-      + '<ol>' + rows + '</ol></section>'
+  const around = clan.place
+    ? '<section class="standings around-us"><p class="clan-kicker">Around us</p>'
+      + '<p class="standings-note"></p><ol></ol></section>'
     : '';
   const weekly = weeklyRows
     ? '<section class="standings weekly-standings"><p class="clan-kicker">Weekly clan XP</p>'

@@ -185,21 +185,19 @@ function attachNeighbors(clan, html) {
     if (a.clanXp !== b.clanXp) return b.clanXp - a.clanXp;
     return String(a.name).localeCompare(String(b.name));
   });
-  const index = ranked.findIndex((row) => row.id === CLAN_SLUG);
-  if (index < 0) {
-    console.warn('SMONK was not on the clan leaderboard, so neighbors were skipped.');
-    clan.place = null;
-    clan.ahead = null;
-    clan.behind = null;
-    return;
+  function standings(list) {
+    const index = list.findIndex(row => row.id === CLAN_SLUG);
+    if (index < 0) return null;
+    const entry = i => list[i] ? boardEntry(list[i], i + 1, week[list[i].id]) : null;
+    return {
+      rank: index + 1, clans: list.length,
+      place: entry(index), ahead: entry(index - 1), behind: entry(index + 1),
+    };
   }
-  clan.rank = index + 1;
-  clan.clans = ranked.length;
-  clan.place = boardEntry(ranked[index], index + 1, week[ranked[index].id]);
-  clan.ahead = index > 0 ? boardEntry(ranked[index - 1], index, week[ranked[index - 1].id]) : null;
-  clan.behind = index < ranked.length - 1
-    ? boardEntry(ranked[index + 1], index + 2, week[ranked[index + 1].id])
-    : null;
+  Object.assign(clan, standings(ranked));
+  // Stable sort keeps clan level and XP as tiebreakers for identical averages.
+  clan.byAverage = standings(ranked.filter(row => Number.isFinite(row.avgLevel))
+    .sort((a, b) => b.avgLevel - a.avgLevel));
 }
 
 const headers = { 'User-Agent': 'smonk-board/1.0 (+https://chasemilligan.github.io/smonk/)' };

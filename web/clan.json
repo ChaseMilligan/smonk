@@ -3,27 +3,28 @@
   "tag": "SMNK",
   "url": "https://wardogstracker.gg/clan/cmxk6s4dyeswkqwnhel1yvzns",
   "members": 5,
-  "rank": 58,
+  "rank": 54,
   "clans": 78,
   "region": "North America",
   "language": "English",
   "since": "2026-12-12",
-  "level": 2,
-  "xpToNext": "87K",
-  "nextLevel": 3,
-  "weekXp": "513K",
+  "level": 3,
+  "levelProgress": 17.016533333333335,
+  "xpToNext": "622K",
+  "nextLevel": 4,
+  "weekXp": "728K",
   "contributing": 3,
-  "averageLevel": 106.6,
-  "highestLevel": 130,
-  "careerXp": 7334157,
+  "averageLevel": 107.8,
+  "highestLevel": 132,
+  "careerXp": 7548895,
   "challenge": "Gain 10 Driver levels together",
-  "challengeDone": 3,
+  "challengeDone": 5,
   "challengeGoal": 10,
   "challengeReward": "1.0M",
   "recruiting": "Invite only",
   "recruitingNote": "Invite only — ask a member for the invite link.",
   "about": "SMONK ON TOP. KINGS OF THE HOG.",
-  "fetchedAt": "2026-12-16T07:12:18.986Z",
+  "fetchedAt": "2026-12-17T21:40:27.267Z",
   "source": "WARDOGS Tracker",
   "sourceUrl": "https://wardogstracker.gg/clan/cmxk6s4dyeswkqwnhel1yvzns",
   "weeklyLeaders": [
@@ -31,19 +32,19 @@
       "rank": 1,
       "steamId": "76561198045937278",
       "name": "Terry H. Fobertson",
-      "weekXp": "+283K"
+      "weekXp": "+345K"
     },
     {
       "rank": 2,
       "steamId": "76561198058722648",
       "name": "Eagle",
-      "weekXp": "+213K"
+      "weekXp": "+283K"
     },
     {
       "rank": 3,
       "steamId": "76561198327731408",
       "name": "Lamdog",
-      "weekXp": "+17K"
+      "weekXp": "+100K"
     }
   ],
   "memberProfiles": [
@@ -74,36 +75,73 @@
     }
   ],
   "place": {
-    "rank": 58,
+    "rank": 54,
     "tag": "SMNK",
     "name": "SMONK ONE WEED",
     "url": "https://wardogstracker.gg/clan/cmxk6s4dyeswkqwnhel1yvzns",
-    "level": 2,
-    "clanXp": "512,886",
-    "averageLevel": "106.6",
+    "level": 3,
+    "clanXp": "727,624",
+    "averageLevel": "107.8",
     "members": 5,
-    "weekXp": "512,886"
+    "weekXp": "727,624"
   },
   "ahead": {
-    "rank": 57,
-    "tag": "GRFR",
-    "name": "Gaming Room FR",
-    "url": "https://wardogstracker.gg/clan/cmvwvon4n1atx6m09k3zn1o7c",
-    "level": 2,
-    "clanXp": "551,991",
-    "averageLevel": "—",
-    "members": 3,
+    "rank": 53,
+    "tag": "6228",
+    "name": "STFU",
+    "url": "https://wardogstracker.gg/clan/cmx28lexo5l5lqwnhkr8778b6",
+    "level": 3,
+    "clanXp": "1,101,295",
+    "averageLevel": "132.8",
+    "members": 6,
     "weekXp": "—"
   },
   "behind": {
-    "rank": 59,
-    "tag": "KFC",
-    "name": "Kian is Fat",
-    "url": "https://wardogstracker.gg/clan/cmvvf1by704d06m09q24d1njp",
-    "level": 2,
-    "clanXp": "467,581",
-    "averageLevel": "36",
+    "rank": 55,
+    "tag": "LOGI",
+    "name": "Giter'done Delivery",
+    "url": "https://wardogstracker.gg/clan/logi",
+    "level": 3,
+    "clanXp": "709,800",
+    "averageLevel": "55.5",
     "members": 2,
     "weekXp": "—"
+  },
+  "byAverage": {
+    "rank": 14,
+    "clans": 55,
+    "place": {
+      "rank": 14,
+      "tag": "SMNK",
+      "name": "SMONK ONE WEED",
+      "url": "https://wardogstracker.gg/clan/cmxk6s4dyeswkqwnhel1yvzns",
+      "level": 3,
+      "clanXp": "727,624",
+      "averageLevel": "107.8",
+      "members": 5,
+      "weekXp": "727,624"
+    },
+    "ahead": {
+      "rank": 13,
+      "tag": "FAUS",
+      "name": "FAUS",
+      "url": "https://wardogstracker.gg/clan/cmvkrsedt001chsrid6710hc8",
+      "level": 5,
+      "clanXp": "3,489,371",
+      "averageLevel": "116",
+      "members": 4,
+      "weekXp": "378,247"
+    },
+    "behind": {
+      "rank": 15,
+      "tag": "84TH",
+      "name": "The 84th Wardogs Community",
+      "url": "https://wardogstracker.gg/clan/84wardogs",
+      "level": 8,
+      "clanXp": "9,538,411",
+      "averageLevel": "107.7",
+      "members": 8,
+      "weekXp": "793,388"
+    }
   }
 }

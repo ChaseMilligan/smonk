@@ -565,7 +565,16 @@ button:disabled { opacity: 0.55; cursor: wait; }
   gap: 6px 14px;
 }
 .overview-head .clan-meta { margin: 0; font-size: 14px; }
-.clan-panel .standings-title {
+.rank-mode { display:flex; border:1px solid var(--line); background:var(--bg) }
+.rank-mode button { border:0; background:transparent; color:var(--olive); padding:9px 11px; font-size:13px; font-weight:700; cursor:pointer }
+.rank-mode button:hover { color:var(--brand) }
+.rank-mode button[aria-pressed=true] { background:var(--brand); color:var(--brand-ink) }
+.clan-panel .standings-head {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
   margin-top: 24px;
   border-top: 1px solid var(--line);
   padding-top: 20px;
