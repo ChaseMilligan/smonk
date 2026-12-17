@@ -1061,8 +1061,8 @@ function nameStyle(id) {
   return 'color:' + colour + backing;
 }
 
-function styledName(steamId, name, preview) {
-  const styles = { ...bankState.styles[steamId] };
+function styledName(steamId, name, preview, base = bankState.styles[steamId]) {
+  const styles = { ...base };
   if (preview) styles[preview.slot] = preview.id;
   const style = nameStyle(styles.colour);
   const classes = [styles.font, styles.effect].filter(id => /^(font|effect)-[a-z0-9-]+$/.test(id));
@@ -1070,33 +1070,89 @@ function styledName(steamId, name, preview) {
   return '<span class="' + classes.join(' ') + '" style="' + style + '">' + esc(name) + '</span>';
 }
 
+const shopView = { slot: 'frame', tier: '', filter: '', page: 0, picks: {} };
+const shopSlots = { frame: 'Frames', colour: 'Colours', font: 'Fonts', effect: 'Animations' };
+
 function renderShop(session) {
   if (!bankState.shop.length) return '';
   const me = session && bankState.me?.steamId === session.steamId ? bankState.me : null;
   const player = snapshot?.players.find(item => item.steamId === session?.steamId);
   const name = session?.name || player?.name || 'Your name';
-  const cards = bankState.shop.map(item => {
-    const isFrame = item.slot === 'frame';
-    const ultra = item.tier === 'Ultra Premium';
-    const solid = item.slot === 'colour' || item.tier === 'Solid';
-    const type = { colour: 'Name colour', font: 'Name font', effect: 'Name animation' }[item.slot];
-    const equipped = me && bankState.styles[me.steamId]?.[item.slot] === item.id;
-    const owned = me?.owned?.includes(item.id);
-    const action = equipped ? 'remove' : owned ? 'equip' : 'buy';
-    const label = equipped ? 'Remove' : owned ? 'Equip' : 'Buy for $' + formatNumber(item.price);
-    const preview = isFrame
-      ? '<span class="frame-preview">' + avatar({ avatarUrl: player?.avatarUrl, name }, solid ? 46 : 68, item.id) + '</span>'
-      : '<strong>' + styledName(session?.steamId, name, item) + '</strong>';
-    return '<article class="shop-item' + (solid ? ' solid-item' : ultra ? ' ultra-item' : !isFrame ? ' name-item' : '') + '"><div class="shop-preview">' + preview + '</div>'
-      + '<small>' + (isFrame ? esc(item.tier || 'Profile') + ' frame' : type) + '</small><h4>' + esc(item.name) + '</h4>'
-      + (me ? '<button class="claim" type="button" data-shop="' + esc(item.id) + '" data-action="' + action + '"'
-        + (bankState.shopping || (!owned && me.dollars < item.price) ? ' disabled' : '') + '>' + label + '</button>'
-        : '<span>$' + formatNumber(item.price) + '</span>') + '</article>';
+  const equipped = bankState.styles[session?.steamId] || {};
+  const { slot, tier, picks } = shopView;
+  const look = { ...equipped, ...picks };
+  const owned = item => me?.owned?.includes(item.id);
+  const items = bankState.shop.filter(item => item.slot === slot
+    && (slot !== 'frame' || !tier || item.tier === tier)
+    && (!me || !shopView.filter || (shopView.filter === 'owned' ? owned(item)
+      : !owned(item) && item.price <= me.dollars)));
+  const size = 8;
+  const pages = Math.ceil(items.length / size);
+  const index = Math.max(0, Math.min(shopView.page, pages - 1));
+  shopView.page = index;
+  const selected = bankState.shop.find(item => item.id === look[slot]);
+  const face = frame => avatar({ avatarUrl: player?.avatarUrl, name }, 64, frame);
+  const options = (values, value) => Object.entries(values).map(([key, label]) =>
+    '<option value="' + key + '"' + (value === key ? ' selected' : '') + '>' + label + '</option>').join('');
+  const tabs = Object.entries(shopSlots).map(([key, label]) =>
+    '<button type="button" data-slot="' + key + '" aria-pressed="' + (slot === key) + '">' + label + '</button>').join('');
+  let action = '';
+  if (!session) action = '<a class="claim" href="auth/start.html">Sign in to shop</a>';
+  else if (!me) action = 'Balance unavailable';
+  else if (selected) {
+    const mode = equipped[slot] === selected.id ? 'remove' : owned(selected) ? 'equip' : 'buy';
+    const short = mode === 'buy' && me.dollars < selected.price;
+    const label = short ? '$' + formatNumber(selected.price - me.dollars) + ' short'
+      : mode === 'buy' ? 'Buy for $' + formatNumber(selected.price) : mode === 'equip' ? 'Equip' : 'Remove';
+    action = '<button type="button" class="claim" data-shop="' + esc(selected.id) + '" data-action="' + mode + '"'
+      + (bankState.shopping || short ? ' disabled' : '') + '>' + label + '</button>';
+  }
+  const cards = items.slice(index * size, (index + 1) * size).map(item => {
+    const preview = slot === 'frame' ? '<span class="frame-preview">' + face(item.id) + '</span>'
+      : '<strong>' + styledName(session?.steamId, name, item, look) + '</strong>';
+    const status = equipped[slot] === item.id ? 'Equipped' : owned(item) ? 'Owned' : '$' + formatNumber(item.price);
+    return '<button type="button" class="shop-item' + (item.tier === 'Ultra Premium' ? ' ultra-item' : '') + '"'
+      + ' data-try="' + esc(item.id) + '" aria-pressed="' + (look[slot] === item.id) + '">'
+      + '<span class="shop-preview" aria-hidden="true">' + preview + '</span>'
+      + '<b>' + esc(item.name) + '</b><small>' + (item.tier ? esc(item.tier) + ' · ' : '') + status + '</small></button>';
   }).join('');
-  return '<details class="shop"' + (bankState.shopOpen ? ' open' : '') + '><summary>SMONK Shop</summary>'
-    + '<p>Keep what you buy. Combine a frame, colour, font and animation. Previews show how each option looks with your equipped styles. These styles only appear on this site.</p>'
-    + (!session ? '<a href="auth/start.html">Sign in to shop</a>' : !me ? '<p>Shop balance unavailable.</p>' : '')
-    + '<p role="status">' + esc(bankState.shopMessage) + '</p><div class="shop-grid">' + cards + '</div></details>';
+  const tiers = { '': 'All tiers', Solid: 'Solid', Deluxe: 'Deluxe', Premium: 'Premium', 'Ultra Premium': 'Ultra Premium' };
+  return '<details class="shop"' + (bankState.shopOpen ? ' open' : '') + '><summary>SMONK Shop'
+    + '<span>' + (me ? '$' + formatNumber(me.dollars) + ' available' : bankState.shop.length + ' items') + '</span></summary>'
+    + '<div class="shop-tabs">' + tabs + '</div><div class="shop-layout">'
+    + '<section class="shop-look"><div class="shop-model"><span class="frame-preview">' + face(look.frame) + '</span>'
+    + '<strong>' + styledName(session?.steamId, name, null, look) + '</strong></div>'
+    + '<div class="shop-choice"><b>' + (selected ? esc(selected.name) : 'Select an item to preview') + '</b>'
+    + action + '<button type="button" data-reset-look>Reset preview</button></div>'
+    + '<p role="status">' + esc(bankState.shopMessage) + '</p></section>'
+    + '<div class="shop-catalogue"><div class="shop-tools">'
+    + (slot === 'frame' ? '<select aria-label="Frame tier" data-filter="tier">' + options(tiers, tier) + '</select>' : '')
+    + (me ? '<select aria-label="Inventory" data-filter="filter">' + options({ '': 'All items', owned: 'Owned', affordable: 'Can afford' }, shopView.filter) + '</select>' : '')
+    + '<small>' + items.length + (items.length === 1 ? ' item' : ' items') + '</small></div>'
+    + (cards ? '<div class="shop-grid">' + cards + '</div>' : '<p>No matching items. <button type="button" data-clear-shop>Clear filters</button></p>')
+    + (pages > 1 ? '<div class="shop-pages"><button type="button" data-turn="-1"' + (!index ? ' disabled' : '') + '>Previous</button>'
+      + (index + 1) + ' / ' + pages + '<button type="button" data-turn="1"' + (index + 1 === pages ? ' disabled' : '') + '>Next</button></div>' : '')
+    + '</div></div><p>Try a frame, colour, font and animation together. Select an item to try it on before buying.</p></details>';
+}
+
+function updateShop(control) {
+  const { slot, try: id, filter, turn } = control.dataset;
+  const shop = control.closest('.shop');
+  const focus = [...control.attributes].find(attr => attr.name.startsWith('data-'));
+  bankState.shopOpen = true;
+  bankState.shopMessage = '';
+  if (slot) shopView.slot = slot;
+  if (id) shopView.picks[shopView.slot] = id;
+  if (filter) shopView[filter] = control.value;
+  if (control.hasAttribute('data-reset-look')) shopView.picks = {};
+  if (control.hasAttribute('data-clear-shop')) shopView.filter = shopView.tier = '';
+  if (turn) shopView.page += Number(turn);
+  else if (slot || filter || control.hasAttribute('data-clear-shop')) shopView.page = 0;
+  shop.outerHTML = renderShop(readSession());
+  const target = bankRoot.querySelector('[' + focus.name + '="' + CSS.escape(focus.value) + '"]:enabled')
+    || bankRoot.querySelector('.shop [aria-pressed="true"]');
+  target?.focus({ preventScroll: true });
+  if (turn) bankRoot.querySelector('.shop-tabs').scrollIntoView({ block: 'start' });
 }
 
 async function useShop(button) {
@@ -1105,7 +1161,7 @@ async function useShop(button) {
   const action = button.dataset.action;
   const item = bankState.shop.find(entry => entry.id === id);
   if (!session || !item || bankState.shopping || session.steamId !== bankState.me?.steamId) return;
-  if (action === 'buy' && !window.confirm('Buy ' + item.name + ' for $' + item.price + ' SMONK Dollars?')) return;
+  if (action === 'buy' && !window.confirm('Buy ' + item.name + ' for $' + formatNumber(item.price) + ' SMONK Dollars?')) return;
   bankState.shopping = true;
   bankState.shopOpen = true;
   button.disabled = true;
@@ -1123,6 +1179,7 @@ async function useShop(button) {
       const balance = bankState.balances.find(row => row.steamId === session.steamId);
       if (balance) balance.dollars = data.dollars;
     }
+    if (response.ok && action !== 'buy') delete shopView.picks[item.slot];
     bankState.shopMessage = response.ok
       ? item.name + ({ buy: ' purchased. Select Equip to wear it.', equip: ' equipped.', remove: ' removed.' })[action]
       : data.error || 'Shop unavailable.';
@@ -1420,10 +1477,15 @@ async function loadBank() {
 }
 
 if (bankRoot) {
+  bankRoot.addEventListener('change', event => {
+    if (event.target.matches('.shop [data-filter]')) updateShop(event.target);
+  });
   bankRoot.addEventListener('toggle', event => {
     if (event.target.matches('.shop')) bankState.shopOpen = event.target.open;
   }, true);
   bankRoot.addEventListener('click', (event) => {
+    const control = event.target.closest('.shop button:is([data-slot],[data-try],[data-reset-look],[data-clear-shop],[data-turn])');
+    if (control) return updateShop(control);
     const shopButton = event.target.closest('[data-shop]');
     if (shopButton) return useShop(shopButton);
     const button = event.target.closest('[data-claim]');
