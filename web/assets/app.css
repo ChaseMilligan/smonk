@@ -285,6 +285,32 @@ button:disabled { opacity: 0.55; cursor: wait; }
   font-weight: 600;
 }
 
+.clan-level-meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--brand);
+  font-weight: 700;
+  line-height: 1;
+  margin-top: 5px;
+}
+.clan-level-meter progress {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  background: var(--line);
+}
+.clan-level-meter progress::-webkit-progress-bar { background: var(--line); }
+.clan-level-meter progress::-webkit-progress-value { background: var(--brand); }
+.clan-level-meter progress::-moz-progress-bar { background: var(--brand); }
+@media (max-width: 420px) {
+  .clan-stat { padding-inline: 8px; }
+  .clan-stat strong { font-size: 5vw; overflow-wrap: anywhere; }
+}
+
 .standings { margin-top: 16px; }
 
 .clan-rankings {

@@ -879,9 +879,15 @@ function renderClan(clan) {
   description.textContent = clan.about || '';
   description.hidden = !description.textContent.trim();
 
+  const progress = clan.levelProgress;
+  const meter = Number.isFinite(progress) && progress >= 0 && progress <= 100
+    ? '<div class="clan-level-meter"><progress max="100" value="' + progress
+      + '" aria-label="Clan progress to level ' + esc(String(clan.nextLevel)) + '"></progress>'
+      + '<small>' + (progress < 100 ? Math.min(99, Math.round(progress)) : 100) + '%</small></div>'
+    : '';
   const levelRank = clan.place && clan.place.rank ? clan.place.rank : clan.rank;
   const tiles = [
-    ['Clan level', String(clan.level)],
+    ['Clan level', String(clan.level), meter],
     ['Rank', '#' + formatNumber(levelRank) + ' / ' + formatNumber(clan.clans)],
     ['Members', formatNumber(clan.members)],
     ['Average level', String(clan.averageLevel)],
@@ -889,8 +895,8 @@ function renderClan(clan) {
     ['Career XP', formatNumber(clan.careerXp)],
     ['This week', '+' + clan.weekXp],
     ['To level ' + clan.nextLevel, clan.xpToNext + ' XP'],
-  ].map(([label, value]) => {
-    return '<div class="clan-stat"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong></div>';
+  ].map(([label, value, extra = '']) => {
+    return '<div class="clan-stat"><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong>' + extra + '</div>';
   }).join('');
   const since = clan.since || '';
   const done = Number(clan.challengeDone);

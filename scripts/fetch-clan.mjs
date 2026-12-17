@@ -76,6 +76,8 @@ function parseClan(html) {
     'summary'
   );
   const level = read(text, /Clan level (\d+) ([\d.]+[KMB]) XP to (?:level )?(\d+)/, 'level');
+  // Read the level meter before flattening the page. XP remaining is rounded.
+  const progress = html.match(/Clan level<\/span>\s*<span\b[^>]*>\s*<i\b[^>]*?\bwidth:\s*(\d+(?:\.\d+)?)%/i);
   const week = read(text, /Clan XP this week \+?([\d.]+[KMB]) (\d+) contributing/, 'weekly XP');
   const stats = read(
     text,
@@ -104,6 +106,7 @@ function parseClan(html) {
     language: summary[5].trim(),
     since: summary[6],
     level: Number(level[1]),
+    levelProgress: progress ? Number(progress[1]) : null,
     xpToNext: level[2],
     nextLevel: Number(level[3]),
     weekXp: week[1],
