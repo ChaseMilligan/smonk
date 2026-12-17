@@ -1265,14 +1265,17 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   height: 68px;
   object-fit: cover;
 }
+.frame-serpent { --ornament: url("frame-serpent.svg"); --glow: #27ed9d; }
+.frame-corsair { --ornament: url("frame-corsair.svg"); --glow: #ff335e; }
+.frame-tempest { --ornament: url("frame-tempest.svg"); --glow: #639bff; }
 .frame-royal { --ornament: url("frame-royal.svg"); --glow: #ffb731; }
 .frame-frost { --ornament: url("frame-frost.svg"); --glow: #57deff; }
 .frame-nova { --ornament: url("frame-nova.svg"); --glow: #df65ff; }
-:is(.frame-royal, .frame-frost, .frame-nova) {
+:is(.frame-royal, .frame-frost, .frame-nova, .frame-serpent, .frame-corsair, .frame-tempest) {
   position: relative;
   box-shadow: 0 0 9px color-mix(in srgb, var(--glow) 50%, transparent);
 }
-:is(.frame-royal, .frame-frost, .frame-nova)::after {
+:is(.frame-royal, .frame-frost, .frame-nova, .frame-serpent, .frame-corsair, .frame-tempest)::after {
   content: "";
   position: absolute;
   inset: -3%;
@@ -1281,8 +1284,8 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   filter: drop-shadow(0 1px 1px #0008);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .frame-preview :is(.frame-royal, .frame-frost, .frame-nova)::after,
-  .identity :is(.frame-royal, .frame-frost, .frame-nova)::after {
+  .frame-preview :is(.frame-royal, .frame-frost, .frame-nova, .frame-serpent, .frame-corsair, .frame-tempest)::after,
+  .identity :is(.frame-royal, .frame-frost, .frame-nova, .frame-serpent, .frame-corsair, .frame-tempest)::after {
     animation: frame-glint 3s ease-in-out infinite;
   }
 }

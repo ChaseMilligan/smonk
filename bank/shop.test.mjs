@@ -66,12 +66,14 @@ assert.equal(await use('buy', 'name-red'), null);
 assert.equal(await use('equip', 'name-red'), null);
 assert.deepEqual(equipped(), ['name-red', 'toxic']);
 assert.equal(balance(), 550);
-const ultra = shopItems.filter(item => item.tier === 'Ultra Premium');
-assert.equal(ultra.length, 3);
-for (const frame of ultra) {
+const tiers = { Deluxe: 9, Premium: 6, 'Ultra Premium': 3 };
+for (const [tier, count] of Object.entries(tiers)) {
+  assert.equal(shopItems.filter(item => item.tier === tier).length, count);
+}
+for (const frame of shopItems.filter(item => Object.hasOwn(tiers, item.tier))) {
   assert.equal(frame.slot, 'frame');
   assert.ok(await use('buy', frame.id));
-  sqlite.prepare("INSERT INTO claims VALUES ('a', ?, 'test', ?, 'test')").run('credit-' + frame.id, 42069 - balance());
+  sqlite.prepare("INSERT INTO claims VALUES ('a', ?, 'test', ?, 'test')").run('credit-' + frame.id, frame.price - balance());
   assert.equal(await use('buy', frame.id), null);
   assert.equal(balance(), 0);
   assert.equal(await use('equip', frame.id), null);

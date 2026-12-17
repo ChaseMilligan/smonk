@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="gem" x2="1" y2="1">
+      <stop stop-color="#fff"/><stop offset=".35" stop-color="#639bff"/>
+      <stop offset=".6" stop-color="#161d36"/><stop offset=".82" stop-color="#639bff"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="92" height="92" rx="8" fill="none" stroke="url(#gem)" stroke-width="2"/>
+  <g id="corner">
+  <path d="M4 39 1 14 11 3 36 2 17 8 6 19Z" fill="url(#gem)"/>
+  <path d="M3 2 21 10 12 11 21 24 4 9 11 9Z" fill="#fff995" stroke="#fff" stroke-width=".8"/>
+  <path d="M3 26 9 21 4 39 9 36 3 56 4 43 1 45Z" fill="#adfbff"/>
+  </g>
+  <use href="#corner" transform="rotate(90 50 50)"/>
+  <use href="#corner" transform="rotate(180 50 50)"/>
+  <use href="#corner" transform="rotate(270 50 50)"/>
+  <path d="M25 4 43 1 50 5 58 1 75 4 55 7 50 13 45 7Z" fill="url(#gem)"/>
+  <path d="M51 0 42 10H49L46 20 59 6H52L57 0Z" fill="#ffef53" stroke="#fff"/>
+</svg>
