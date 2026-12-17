@@ -315,7 +315,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 .clan-rankings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   margin-top: 16px;
 }
@@ -342,10 +342,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
   .weekly-prizes summary { gap: 4px 12px; }
   .weekly-prizes summary span:first-child { flex-basis: 100%; }
 }
-@media (max-width: 1080px) {
-  .clan-rankings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cash-leaders { grid-column: 1 / -1; }
-}
+.clan-rankings .around-us { grid-column: 1 / -1; }
 @media (max-width: 480px) {
   .weekly-standings li a { grid-template-columns: 40px 40px minmax(0, 1fr); gap: 4px 8px; }
   .weekly-standings .standing-avg { grid-column: 3; text-align: left; font-size: 16px; }
