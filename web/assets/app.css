@@ -1574,7 +1574,6 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
   padding: clamp(14px, 2vw, 26px);
   border: 1px solid var(--line);
   border-top: 3px solid var(--brand);
-  border-radius: 10px;
   background: linear-gradient(115deg, #22291b, var(--raise) 45%);
 }
 #intel header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px }
