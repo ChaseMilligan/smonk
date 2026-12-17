@@ -526,7 +526,72 @@ button:disabled { opacity: 0.55; cursor: wait; }
 
 .back a:hover { color: var(--brand); }
 
-.carousel { margin-top: 8px; }
+/* Homepage section headers */
+[data-page="home"] {
+  --section-gap: clamp(28px, 4vw, 46px);
+  --section-pad: clamp(12px, 1.6vw, 20px);
+}
+.overview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+.overview-head .clan-meta { margin: 0; font-size: 14px; }
+.clan-panel .standings-title {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.clan-panel .clan-rankings { margin-top: 12px; }
+.clan-panel .challenge { margin-bottom: 24px; }
+[data-page="home"] .freshness { font-size: 13px; margin: 10px 0 0; }
+[data-page="home"] .sync-panel { margin-top: 24px; border-left: 4px solid var(--olive); }
+[data-page="home"] .bank { margin-top: var(--section-gap); }
+[data-page="home"] .carousel {
+  margin-top: var(--section-gap);
+  border-top: 3px solid var(--brand);
+  background: linear-gradient(180deg, #26351b, transparent 100px);
+}
+[data-page="home"] .carousel-head {
+  align-items: center;
+  padding: 14px var(--section-pad) 4px;
+  gap: 8px;
+}
+[data-page="home"] :is(.carousel-head h2, .overview-head h2, .standings-title) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+  color: var(--text);
+  font-size: clamp(21px, 2.4vw, 30px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-transform: none;
+}
+.overview-head h2 { margin: 0; }
+[data-page="home"] :is(.carousel-head h2, .overview-head h2, .standings-title)::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: var(--brand);
+  mask: var(--section-icon) center / contain no-repeat;
+}
+.overview-head { --section-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 14h5v8H2zm7-6h5v14H9zm7-6h5v20h-5z'/%3E%3C/svg%3E"); }
+.standings-title { --section-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 12h6v9H1zm8-9h6v18H9zm8 12h6v6h-6z'/%3E%3C/svg%3E"); }
+.carousel { --section-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='9' cy='7' r='5'/%3E%3Cpath d='M0 22a9 9 0 0 1 18 0zm16-10a5 5 0 0 0 0-10q3 5 0 10m1 2q7 1 7 8h-4q0-5-3-8'/%3E%3C/svg%3E"); }
+.carousel.leaders { --section-icon: url("leader-rank-wolf-howl.png"); }
+@media (max-width: 520px) {
+  [data-page="home"] .carousel-actions { gap: 4px; }
+  [data-page="home"] .carousel-actions button { padding: 10px 8px; font-size: 12px; }
+  [data-page="home"] .carousel-head h2 { gap: 6px; font-size: 19px; }
+  [data-page="home"] .carousel-head { padding-inline: 6px; }
+}
+
 
 .carousel-head {
   display: flex;

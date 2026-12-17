@@ -296,7 +296,7 @@ function renderCarousel(players) {
   const levels = ordered.map((player) => numeric(player, 'level')).filter((value) => value != null && !Number.isNaN(value));
   const topLevel = levels.length ? Math.max(...levels) : null;
   return '<section class="carousel">'
-    + '<div class="carousel-head"><h2>The clan</h2><div class="carousel-actions">'
+    + '<div class="carousel-head"><h2>Clan roster</h2><div class="carousel-actions">'
     + '<button type="button" class="nav-button" data-scroll="prev" aria-label="Show previous members">Prev</button>'
     + '<button type="button" class="nav-button" data-scroll="next" aria-label="Show next members">Next</button>'
     + '</div></div>'
@@ -909,10 +909,10 @@ function renderClan(clan) {
     + '<p class="challenge-meta"><strong>' + esc(String(safeDone)) + ' / ' + esc(String(safeGoal)) + '</strong>'
     + '<span>' + pct + '% · +' + esc(clan.challengeReward || '') + ' clan XP</span></p>'
     + '</section>'
-    + '<p class="clan-meta">' + esc(clan.region || '') + (clan.language ? ' · ' + esc(clan.language) : '')
+    + '<div class="overview-head"><h2>Clan stats</h2><p class="clan-meta">' + esc(clan.region || '') + (clan.language ? ' · ' + esc(clan.language) : '')
     + (since ? ' · since ' + esc(since) : '') + '</p>'
-    + '<div class="clan-stats">' + tiles + '</div>'
-    + renderStandings(clan)
+    + '</div><div class="clan-stats">' + tiles + '</div>'
+    + '<h2 class="standings-title">Standings</h2>' + renderStandings(clan)
     + '<p class="clan-note">' + esc(clan.recruitingNote || clan.recruiting || '') + '</p>';
 }
 
