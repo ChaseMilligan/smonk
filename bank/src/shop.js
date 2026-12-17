@@ -30,7 +30,7 @@ const originalColours = { toxic: 'lime', aurora: 'ice', ember: 'peach' };
 export const shopItems = [
   ...frames.filter(frame => frame.tier === 'Solid').map(frame => ({
     id: originalColours[frame.id] || 'name-' + frame.id,
-    slot: 'colour', name: frame.name, price: 100,
+    slot: 'colour', name: frame.name, price: 1000,
   })),
   ...frames,
 ];
