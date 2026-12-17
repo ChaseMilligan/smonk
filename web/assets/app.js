@@ -217,7 +217,7 @@ function renderLeaders(players) {
     return '<article class="leader"><h3 class="leader-label">' + leaderIcon(key) + '<span>' + esc(label) + '</span></h3><div class="podium">' + steps + '</div></article>';
   }).join('');
   if (!cards) return '';
-  return '<section class="leaders carousel"><div class="carousel-head"><h2>Stat leaders</h2><div class="carousel-actions">'
+  return '<section id="leaders" class="leaders carousel"><div class="carousel-head"><h2>Stat leaders</h2><div class="carousel-actions">'
     + '<button type="button" class="nav-button" data-scroll="prev" aria-label="Show previous stat leaders">Prev</button>'
     + '<button type="button" class="nav-button" data-scroll="next" aria-label="Show next stat leaders">Next</button>'
     + '</div></div><div class="leader-grid scroller" tabindex="0" aria-label="Stat leader categories">'
@@ -295,7 +295,7 @@ function renderCarousel(players) {
   const ordered = rosterOrder(players);
   const levels = ordered.map((player) => numeric(player, 'level')).filter((value) => value != null && !Number.isNaN(value));
   const topLevel = levels.length ? Math.max(...levels) : null;
-  return '<section class="carousel">'
+  return '<section id="roster" class="carousel">'
     + '<div class="carousel-head"><h2>Clan roster</h2><div class="carousel-actions">'
     + '<button type="button" class="nav-button" data-scroll="prev" aria-label="Show previous members">Prev</button>'
     + '<button type="button" class="nav-button" data-scroll="next" aria-label="Show next members">Next</button>'
@@ -343,7 +343,7 @@ function unlockCard(item, ownership) {
 
 function renderCosmetics(player) {
   const items = player.cosmetics;
-  const heading = '<section class="cosmetics"><h2>Cosmetics</h2>';
+  const heading = '<section id="cosmetics" class="cosmetics"><h2>Cosmetics</h2>';
   if (!items?.length) {
     return heading + '<p class="synced">' + (items ? 'No cosmetics owned.' : 'Cosmetics unavailable.')
       + '</p></section>';
@@ -375,7 +375,7 @@ function renderCosmetics(player) {
 
 function renderUnlocks(player, players) {
   if (player.error && !player.unlocks) return '';
-  const heading = '<section class="unlocks"><h2>Unlocks</h2>';
+  const heading = '<section id="unlocks" class="unlocks"><h2>Unlocks</h2>';
   if (!player.unlocks) {
     return heading + '<p class="synced">' + (player.unlockError ? 'Unlocks unavailable.' : 'Hidden by the player.') + '</p></section>';
   }
@@ -516,7 +516,7 @@ function renderDossier(player, players) {
     + '</div></header>'
     + problem
     + '<div class="stat-grid">' + tiles + '</div>'
-    + '<h2 class="role-title">Role breakdown</h2><p class="role-caption">Progress toward the next level in each role</p><div class="role-grid">' + roles + '</div>'
+    + '<h2 id="roles" class="role-title">Role breakdown</h2><p class="role-caption">Progress toward the next level in each role</p><div class="role-grid">' + roles + '</div>'
     + '<p class="synced">' + esc(synced) + '</p>'
     + renderUnlocks(player, players)
     + renderCosmetics(player)
@@ -995,7 +995,7 @@ function renderStandings(clan) {
   return '<div class="clan-rankings">' + around + weekly + cash + '</div>'
     + '<details class="weekly-prizes"><summary><span>Weekly SMONK prizes</span>'
     + '<span>1st <b>$500</b></span><span>2nd <b>$300</b></span><span>3rd <b>$100</b></span>'
-    + '</summary><p>Each board pays SMONK Dollars on Monday at 5:59 PM Regina time, one minute before reset. Place on both to collect both prizes.</p>'
+    + '</summary><p>Each board pays $MONK on Monday at 5:59 PM Regina time, one minute before reset. Place on both to collect both prizes.</p>'
     + '<p>Cash estimates count wallet increases between syncs. Spending between syncs can hide earnings.</p></details>';
 }
 
@@ -1177,7 +1177,7 @@ async function useShop(button) {
   const action = button.dataset.action;
   const item = bankState.shop.find(entry => entry.id === id);
   if (!session || !item || bankState.shopping || session.steamId !== bankState.me?.steamId) return;
-  if (action === 'buy' && !window.confirm('Buy ' + item.name + ' for $' + formatNumber(item.price) + ' SMONK Dollars?')) return;
+  if (action === 'buy' && !window.confirm('Buy ' + item.name + ' for ' + formatNumber(item.price) + ' $MONK?')) return;
   bankState.shopping = true;
   bankState.shopOpen = true;
   button.disabled = true;
@@ -1228,12 +1228,12 @@ function renderSyncPanel(session) {
   const today = 'day:' + new Date().toISOString().slice(0, 10);
   const available = me?.periods?.daily === today ? me.bonusAvailable : undefined;
   reward.classList.toggle('available', available === true);
-  if (!session) reward.textContent = 'Earn $50 SMONK Dollars on your first successful update each day.';
-  else if (available === true) reward.textContent = '$50 SMONK Dollars available on your next successful update.';
-  else if (available === false) reward.textContent = '$50 SMONK Dollars already collected. Resets daily at 6 PM Regina time.';
+  if (!session) reward.textContent = 'Earn 50 $MONK on your first successful update each day.';
+  else if (available === true) reward.textContent = '50 $MONK available on your next successful update.';
+  else if (available === false) reward.textContent = '50 $MONK already collected. Resets daily at 6 PM Regina time.';
   else reward.textContent = bankState.checkingBonus
-    ? 'Checking your $50 SMONK Dollar bonus…'
-    : 'Could not verify your $50 SMONK Dollar bonus. Refresh to try again.';
+    ? 'Checking your 50 $MONK bonus…'
+    : 'Could not verify your 50 $MONK bonus. Refresh to try again.';
 }
 
 function renderAccount() {
@@ -1409,16 +1409,16 @@ function renderBank() {
     ? '<div class="member-balance"><span>' + (visitor || !session ? 'Member balance' : 'Your balance')
       + '</span><strong>' + (dollars == null && bankState.error ? '—' : '$' + formatNumber(dollars || 0)) + '</strong></div>'
     : '';
-  const intro = isMember ? '' : '<p>I made up SMONK Dollars so we could flex on each other. Finish challenges, watch the number go up, get a little dopamine. Every successful manual stats update earns $50. Spend it on frames, name colours, fonts and animations.</p>';
+  const intro = isMember ? '' : '<p>I made up $MONK so we could flex on each other. Finish challenges, watch the number go up, get a little dopamine. Every successful manual stats update earns $50. Spend it on frames, name colours, fonts and animations.</p>';
   const link = visitor
     ? '<a href="member.html?steam=' + encodeURIComponent(session.steamId) + '#bank">View my challenges →</a>'
-    : (!session ? '<a href="auth/start.html">Sign in with Steam to earn SMONK Dollars →</a>' : '');
+    : (!session ? '<a href="auth/start.html">Sign in with Steam to earn $MONK →</a>' : '');
   const challenges = (items, label, reset, deadline) => items.map((item) =>
     '<div class="bank-column"><div class="bank-time"><div><h3>' + label + '</h3><span>' + reset + '</span></div>'
     + '<strong role="timer" aria-label="Time until ' + label.toLowerCase() + ' reset" data-reset="' + deadline + '"></strong></div>'
     + challengeCard(item, !visitor) + '</div>').join('');
   bankRoot.hidden = false;
-  bankRoot.innerHTML = '<div class="bank-head"><div><h2>SMONK Dollars</h2>' + intro + link + '</div>' + wallet + '</div>'
+  bankRoot.innerHTML = '<div class="bank-head"><div><h2>$MONK</h2>' + intro + link + '</div>' + wallet + '</div>'
     + (bankState.error ? '<p class="bank-error">' + esc(bankState.error) + '</p>' : '')
     + '<div class="bank-columns">'
     + challenges(dailies, 'Daily challenge', 'Resets at 6 PM Regina time', period.dailyReset)
@@ -1587,7 +1587,7 @@ async function loadBank() {
       }
     }
   } catch {
-    bankState.error = 'Could not load SMONK Dollars.';
+    bankState.error = 'Could not load $MONK.';
   }
   bankState.checkingBonus = false;
   if (snapshot) render();
@@ -1620,7 +1620,7 @@ function showUpdateBonus() {
   const notice = document.createElement('p');
   notice.className = 'update-bonus';
   notice.setAttribute('role', 'status');
-  notice.textContent = 'Stats updated! +$50 SMONK Dollars added to your balance.';
+  notice.textContent = 'Stats updated! 50 $MONK added to your balance.';
   document.querySelector('header')?.after(notice);
 }
 

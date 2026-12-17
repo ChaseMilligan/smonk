@@ -98,7 +98,7 @@ export async function shopAction(db, steamId, action, id) {
        WHERE (SELECT COALESCE(SUM(amount), 0) FROM claims WHERE steam_id = ?) >= ?
        ON CONFLICT (steam_id, challenge_id, period_key) DO NOTHING`
     ).bind(steamId, item.id, -item.price, new Date().toISOString(), steamId, item.price).run();
-    if (!purchase.meta.changes) return 'Already owned or not enough SMONK Dollars.';
+    if (!purchase.meta.changes) return 'Already owned or not enough $MONK.';
   } else if (action === 'equip') {
     const result = await db.prepare(
       `INSERT INTO shop_equipment (steam_id, slot, item_id)

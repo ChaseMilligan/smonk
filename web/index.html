@@ -6,23 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Cache-Control" content="no-cache">
   <title>SMNK · SMONK ONE WEED</title>
-  <link rel="stylesheet" href="assets/app.css?v=63">
+  <link rel="stylesheet" href="assets/app.css?v=65">
 </head>
 <body data-page="home">
-  <header class="top">
+  <nav class="section-nav" aria-label="Page sections">
+    <a class="section-nav-brand" href="#top">[SMNK]</a>
+    <div class="section-nav-links">
+      <a href="#clan">Clan</a>
+      <a href="#roster">Roster</a>
+      <a href="#leaders">Leaders</a>
+      <a href="#bank">$MONK</a>
+    </div>
+    <a class="account" id="account" href="auth/start.html">Sign in</a>
+  </nav>
+  <header class="top" id="top">
     <div class="brand">
       <p class="mark">[SMNK]</p>
       <h1><a id="clan-title">Smonk One Weed</a></h1>
       <p class="lede" id="clan-description" hidden></p>
     </div>
-    <a class="account" id="account" href="auth/start.html">Sign in</a>
   </header>
 
   <section class="sync-panel" id="home-sync">
     <div>
       <h2>Sign in to update your stats</h2>
       <p>Close WARDOGS before signing in with Steam.</p>
-      <p class="sync-reward" role="status">Earn $50 SMONK Dollars on your first successful update each day.</p>
+      <p class="sync-reward" role="status">Earn 50 $MONK on your first successful update each day.</p>
     </div>
     <a class="sync-button" href="auth/start.html">Sign in with Steam</a>
   </section>
@@ -40,6 +49,8 @@
     SMONK CLAN · Data from <a href="https://wardogstracker.gg">WARDOGS Tracker</a> · Icons by Delapouite, Lorc &amp; Skoll via <a href="https://game-icons.net">Game-icons.net</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>)
   </footer>
 
-  <script src="assets/app.js?v=71"></script>
+  <button class="back-to-top" type="button" aria-label="Back to top" title="Back to top" hidden>↑</button>
+  <script src="assets/app.js?v=73"></script>
+  <script src="assets/navigation.js?v=1"></script>
 </body>
 </html>

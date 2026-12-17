@@ -3,6 +3,7 @@ const profileHistory = (() => {
   const dayMs = 86400000;
   const panel = document.createElement('section');
   panel.className = 'performance';
+  panel.id = 'performance';
   panel.setAttribute('aria-labelledby', 'history-title');
   let rows = [];
   let metric = 'careerXp';
@@ -17,7 +18,7 @@ const profileHistory = (() => {
   const metrics = {
     careerXp: 'Career XP', wardogLevel: 'Wardog level', unlocks: 'Unlocks',
     cash: 'Cash balance', gains: 'Estimated cash earned', gold: 'Gold bars',
-    smonkDollars: 'SMONK Dollars',
+    smonkDollars: '$MONK',
   };
 
   function options() {

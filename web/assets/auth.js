@@ -95,7 +95,7 @@ async function openDollarSession(code) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.token) {
-    return { error: data.error || 'Could not open a SMONK Dollar session.' };
+    return { error: data.error || 'Could not open a $MONK session.' };
   }
   sessionStorage.setItem('smonk-session', JSON.stringify({
     token: data.token,
@@ -124,7 +124,7 @@ async function finish() {
   if (code) {
     const session = await openDollarSession(code);
     if (session.error) {
-      show('Stats were read, but SMONK Dollars did not sign in', [session.error]);
+      show('Stats were read, but $MONK did not sign in', [session.error]);
       return;
     }
     if (session.synced) result = '1';

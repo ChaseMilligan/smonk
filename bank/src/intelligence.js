@@ -115,10 +115,10 @@ export async function intelligence(db, roster) {
     if (!roster.has(id)) continue;
     if (period === 'shop') {
       const item = shopItems.find(x => x.id === key);
-      if (item) stories.push({id, at, type:'Shop', title:'High roller', detail:'Spent $' + fmt(-amount) + ' SMONK Dollars on ' + item.name + ' (' + item.slot + ').'});
+      if (item) stories.push({id, at, type:'Shop', title:'High roller', detail:'Spent ' + fmt(-amount) + ' $MONK on ' + item.name + ' (' + item.slot + ').'});
     } else if (key.startsWith('leader-')) {
       if (amount === 500) stories.push({id, at, type:'Victory', title:'Weekly champion',
-        detail:'Won the weekly ' + (key === 'leader-cash' ? 'cash' : 'clan XP') + ' board and earned $500 SMONK Dollars.'});
+        detail:'Won the weekly ' + (key === 'leader-cash' ? 'cash' : 'clan XP') + ' board and earned 500 $MONK.'});
     } else {
       const group = id + periodKeys(new Date(at)).weekly;
       if (!weeks.has(group)) weeks.set(group, new Set());
