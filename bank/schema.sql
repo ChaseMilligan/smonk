@@ -21,3 +21,13 @@ CREATE TABLE IF NOT EXISTS shop_equipment (
   item_id TEXT NOT NULL,
   PRIMARY KEY (steam_id, slot)
 );
+
+CREATE TABLE IF NOT EXISTS member_history (
+  steam_id TEXT NOT NULL,
+  day TEXT NOT NULL,
+  captured_at TEXT NOT NULL,
+  stats_json TEXT NOT NULL,
+  smonk_dollars INTEGER,
+  source TEXT NOT NULL CHECK (source IN ('baseline', 'tracker')),
+  PRIMARY KEY (steam_id, day)
+);

@@ -1,3 +1,4 @@
+import { captureDay, historyPage } from './history.js';
 import { AWARD_CRON, payWeeklyLeaders } from './weekly-awards.js';
 import { inventory, rewardUpdate, shopAction, shopItems } from './shop.js';
 import { challengeForPeriod, periodKeys } from './period.js';
@@ -146,18 +147,20 @@ function openChallenge(challenge) {
     && challenge.goal > 0;
 }
 
-async function fetchStats(steamId) {
+async function fetchTrackerStats(steamId, optional = false) {
   const response = await fetch('https://wardogstracker.gg/api/v1/players/' + steamId, {
     headers: {
       accept: 'application/json',
       'user-agent': 'smonk-bank/1.0 (+https://smonk.valhallamc.ca/)',
     },
   });
+  if (optional && response.status === 404) return null;
   if (!response.ok) throw new Error('Could not read WARDOGS stats.');
   const body = await response.json();
   const player = body.player || body;
+  if (optional && !player?.stats) return null;
   if (!player || !player.stats) throw new Error('WARDOGS Tracker did not return stats.');
-  return snapshotStats(player.stats);
+  return player.stats;
 }
 
 async function baselineFor(env, steamId, periodKey, live) {
@@ -189,7 +192,7 @@ async function baselineFor(env, steamId, periodKey, live) {
 }
 
 async function progressFor(env, steamId, challenges, averageLevel, keys) {
-  const live = await fetchStats(steamId);
+  const live = snapshotStats(await fetchTrackerStats(steamId));
   const daily = await baselineFor(env, steamId, keys.daily, live);
   const weekly = await baselineFor(env, steamId, keys.weekly, live);
   return activeChallenges(challenges.filter(openChallenge), keys, averageLevel).map((challenge) => {
@@ -201,12 +204,43 @@ async function progressFor(env, steamId, challenges, averageLevel, keys) {
 
 async function seedBaselines(env) {
   const catalog = await loadCatalog(env);
-  const keys = periodKeys();
+  const failures = [];
   for (const steamId of catalog.roster) {
-    const live = await fetchStats(steamId);
-    await baselineFor(env, steamId, keys.daily, live);
-    await baselineFor(env, steamId, keys.weekly, live);
+    try {
+      const stats = await fetchTrackerStats(steamId, true);
+      if (!stats) continue;
+      const capturedAt = new Date();
+      const keys = periodKeys(capturedAt);
+      const live = snapshotStats(stats);
+      const results = await Promise.allSettled([
+        baselineFor(env, steamId, keys.daily, live),
+        baselineFor(env, steamId, keys.weekly, live),
+        captureDay(env.DB, steamId, stats, capturedAt),
+      ]);
+      for (const result of results) {
+        if (result.status === 'rejected') failures.push(result.reason);
+      }
+    } catch (error) {
+      failures.push(error);
+    }
   }
+  if (failures.length) throw new AggregateError(failures, 'Some scheduled stats could not be recorded.');
+}
+
+async function getHistory(request, env, origin, params) {
+  const session = await readSession(env, request);
+  if (!session) return json({ error: 'Sign in to view your history.' }, 401, origin);
+  const limit = Number(params.get('limit') ?? 30);
+  const before = params.get('before') ?? '9999-12-31';
+  if (!Number.isInteger(limit) || limit < 1 || limit > 365 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(before) || !Number.isFinite(Date.parse(before)) ||
+      new Date(before).toISOString().slice(0, 10) !== before) {
+    return json({ error: 'Use a limit of 1–365 and a valid YYYY-MM-DD date.' }, 400, origin);
+  }
+  if (!(await loadCatalog(env)).roster.has(session.steamId)) {
+    return json({ error: 'That Steam account is not on the SMNK roster.' }, 403, origin);
+  }
+  return json(await historyPage(env.DB, session.steamId, before, limit), 200, origin);
 }
 
 async function dollarsFor(env, steamId) {
@@ -394,6 +428,7 @@ export default {
       }
       if (request.method === 'POST' && url.pathname === '/session') return await postSession(request, env, origin);
       if (request.method === 'GET' && url.pathname === '/balances') return await getBalances(env, origin);
+      if (request.method === 'GET' && url.pathname === '/history') return await getHistory(request, env, origin, url.searchParams);
       if (request.method === 'GET' && url.pathname === '/me') return await getMe(request, env, origin);
       if (request.method === 'POST' && url.pathname === '/shop') return await postShop(request, env, origin);
       if (request.method === 'POST' && url.pathname === '/claims') return await postClaim(request, env, origin);
