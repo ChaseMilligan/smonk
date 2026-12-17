@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMONK · Match log check</title>
+<style>
+body{background:#10120e;color:#eeeede;font:17px/1.5 system-ui;max-width:720px;margin:8vh auto;padding:20px}main{background:#1b2018;padding:24px;border-top:3px solid #80ff00}b,code{color:#aff578}code{overflow-wrap:anywhere}button{font:inherit;font-weight:bold;background:#80ff00;color:#111;border:0;padding:10px 16px;cursor:pointer}p,ol{color:#cccfc4}output{display:block;white-space:pre-line;margin-top:18px}button:disabled{opacity:.5}
+</style>
+<main><b>SMONK / WARDOGS</b><h1>Match log check</h1>
+<p>Open this file in Edge or Chrome on your gaming PC. This check stays on your device. It reads local text reports and only checks sizes for binary saves.</p>
+<ol><li>Launch WARDOGS. Before joining a match, select <code>%LOCALAPPDATA%\Wardogs\Saved</code> below.</li>
+<li>After a kill or death, check again. Repeat on the results screen and after closing the game. Keep this tab open.</li>
+<li>Share the counts and when you checked. Keep raw logs private.</li></ol>
+<button id="choose">Select Saved folder</button> <button id="check" disabled>Check for changes</button>
+<output id="result" aria-live="polite"></output>
+<p>Matches count lines containing keywords, not confirmed events. Large files are sampled from the last 8 MB.</p></main>
+<script>
+const choose=document.querySelector('#choose'), check=document.querySelector('#check'), result=document.querySelector('#result');
+const patterns={Match:/match[_ -]?(start|end|id|result)|round[_ -]?(start|end)/i,Combat:/kill|death|assist|headshot|respawn|eliminat/i,Economy:/cash|profit|earned|spent/i,Progress:/career[_ -]?xp|role[_ -]?xp|experience/i};
+let folder, previous=new Map();
+async function* reports(dir,prefix=''){
+  for await(const entry of dir.values()){
+    if(entry.kind==='directory'){
+      if(!/^(config|cache|crashes)$/i.test(entry.name)) yield* reports(entry,prefix+entry.name+'/');
+    }else if(/\.(log|txt|csv|jsonl?|ndjson|xml|sav|replay)$/i.test(entry.name)){
+      yield [prefix+entry.name,entry];
+    }
+  }
+}
+async function scan(initial){
+  choose.disabled=check.disabled=true;
+  try{
+    const offsets=new Map(), counts={Match:0,Combat:0,Economy:0,Progress:0};
+    let binary=0,text=0,failed=0;
+    for await(const [path,entry] of reports(folder)){
+      try{
+        const file=await entry.getFile(), old=previous.get(path);
+        if(!initial && (!old || old.size!==file.size || old.time!==file.lastModified)){
+          if(/\.(sav|replay)$/i.test(path)) binary++;
+          else{
+            const start=old && file.size>old.size ? old.size : 0;
+            const data=await file.slice(Math.max(start,file.size-8388608)).text();
+            text++;
+            for(const line of data.split('\n')){
+              for(const [key,re] of Object.entries(patterns)) if(re.test(line)) counts[key]++;
+            }
+          }
+        }
+        offsets.set(path,{size:file.size,time:file.lastModified});
+      }catch{failed++;if(previous.has(path)) offsets.set(path,previous.get(path))}
+    }
+    previous=offsets;
+    result.textContent=(initial?'Baseline saved for '+offsets.size+' files. Check again after playing.':
+      'Changed text files '+text+' · Changed binary files '+binary+'\n'+Object.entries(counts).map(([k,v])=>k+' '+v).join(' · '))+'\nUnreadable files '+failed;
+  }catch{result.textContent='Could not read this folder. Select the WARDOGS Saved folder again.'}
+  finally{choose.disabled=false;check.disabled=!folder}
+}
+choose.onclick=async()=>{
+  try{
+    const selected=await window.showDirectoryPicker({mode:'read'});
+    if(selected.name.toLowerCase()!=='saved'){result.textContent='Select the Saved folder inside Wardogs.';return}
+    folder=selected;previous.clear();await scan(true);
+  }catch(e){if(e.name!=='AbortError')result.textContent='Folder access unavailable. Open the file locally in Edge or Chrome.'}
+};
+check.onclick=()=>scan(false);
+</script></html>
