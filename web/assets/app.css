@@ -1357,11 +1357,12 @@ a.claim:hover, .claim:hover { background: #9dff33; color: var(--brand-ink); }
 .font-bungee { font-family: "Shop bungee", sans-serif; font-weight: 400; }
 
 @font-face {
-  font-family: "Shop Saira Stencil One";
-  src: url("fonts/saira-stencil-one.woff2") format("woff2");
+  font-family: "Shop DSEG14 Classic";
+  src: url("fonts/dseg14-classic.woff2") format("woff2");
+  unicode-range: U+0030-0039, U+0041-005A, U+0061-007A;
   font-display: swap;
 }
-.font-lobster { font-family: "Shop Saira Stencil One", sans-serif; font-weight: 400; }
+.font-lobster { font-family: "Shop DSEG14 Classic", sans-serif; font-weight: 400; }
 
 @font-face {
   font-family: "Shop vt323";
