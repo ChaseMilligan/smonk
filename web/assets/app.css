@@ -652,6 +652,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
 .leader-entry > .avatar-frame {
   justify-self: center;
   border-radius: 6px;
+  padding: 4px !important;
 }
 
 .leader-entry .avatar-frame img, .leader-entry .avatar-frame .avatar-fallback {
@@ -868,6 +869,7 @@ button:disabled { opacity: 0.55; cursor: wait; }
   flex: 0 0 auto;
   border-radius: 8px;
   line-height: 0;
+  padding: 4px !important;
 }
 
 .avatar-frame img, .avatar-frame .avatar-fallback { border-radius: 3px; }

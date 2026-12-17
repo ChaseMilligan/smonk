@@ -1258,7 +1258,7 @@ function challengeCard(challenge, showPersonal) {
       ? 'Tracking from this sync.'
       : esc(formatNumber(progress.delta)) + ' / ' + esc(formatNumber(progress.goal))) + '</p>'
     : '';
-  return '<article class="dollar-challenge"><div><h4>' + esc(title) + '</h4><p>' + esc(detail) + '</p>'
+  return '<article class="dollar-challenge"><div style="width:100%;"><h4>' + esc(title) + '</h4><p>' + esc(detail) + '</p>'
     + meter + '</div><div class="dollar-reward"><strong>' + esc(reward) + '</strong>' + action + '</div></article>';
 }
 
