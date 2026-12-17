@@ -593,6 +593,7 @@ function renderMember(players) {
   }
   document.title = player.name + ' · SMNK';
   board.innerHTML = renderDossier(player, players);
+  if (typeof profileHistory === 'function') profileHistory(board.querySelector('.dossier'));
   if (bankRoot) board.querySelector('.dossier').insertBefore(bankRoot, board.querySelector('.unlocks, .cosmetics'));
   filterUnlocks();
 }
