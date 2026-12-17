@@ -1,22 +1,22 @@
 {
   "challenges": [
     {
-      "id": "daily-unlocks-2",
+      "id": "daily-career-xp-29000",
       "cadence": "daily",
-      "title": "Add two unlocks",
-      "detail": "Pick up two new unlocks before your next sync.",
+      "title": "Earn 29,000 career XP",
+      "detail": "Earn career XP before the daily reset and sync your stats.",
       "reward": 35,
-      "metric": "unlocks",
-      "goal": 2
+      "metric": "careerXp",
+      "goal": 29000
     },
     {
-      "id": "daily-unlocks-4",
+      "id": "daily-support-xp-28000",
       "cadence": "daily",
-      "title": "Add four unlocks",
-      "detail": "Make a four-item addition to your unlock collection.",
+      "title": "Earn 28,000 Support XP",
+      "detail": "Earn Support XP before the daily reset and sync your stats.",
       "reward": 60,
-      "metric": "unlocks",
-      "goal": 4
+      "metric": "supportXp",
+      "goal": 28000
     },
     {
       "id": "daily-assault-3",
@@ -100,13 +100,13 @@
       "goal": 47500
     },
     {
-      "id": "daily-unlocks-5",
+      "id": "daily-medic-xp-40000",
       "cadence": "daily",
-      "title": "Five new finds",
-      "detail": "Add five items to your unlock collection today.",
+      "title": "Earn 40,000 Medic XP",
+      "detail": "Earn Medic XP before the daily reset and sync your stats.",
       "reward": 80,
-      "metric": "unlocks",
-      "goal": 5
+      "metric": "medicXp",
+      "goal": 40000
     },
     {
       "id": "daily-assault-4",
@@ -163,13 +163,13 @@
       "goal": 50000
     },
     {
-      "id": "daily-unlocks-6",
+      "id": "daily-assault-xp-47500",
       "cadence": "daily",
-      "title": "Expand the collection",
-      "detail": "Unlock six items and sync before 6 PM Regina time.",
+      "title": "Earn 47,500 Assault XP",
+      "detail": "Earn Assault XP before the daily reset and sync your stats.",
       "reward": 100,
-      "metric": "unlocks",
-      "goal": 6
+      "metric": "assaultXp",
+      "goal": 47500
     },
     {
       "id": "daily-xp-8000",
@@ -262,13 +262,13 @@
       "goal": 1
     },
     {
-      "id": "daily-unlocks-3",
+      "id": "daily-career-xp-34000",
       "cadence": "daily",
-      "title": "Unlock three items",
-      "detail": "Grow your collection by three items today.",
+      "title": "Earn 34,000 career XP",
+      "detail": "Earn career XP before the daily reset and sync your stats.",
       "reward": 45,
-      "metric": "unlocks",
-      "goal": 3
+      "metric": "careerXp",
+      "goal": 34000
     },
     {
       "id": "daily-assault-1",
@@ -460,22 +460,22 @@
       "goal": 1
     },
     {
-      "id": "weekly-unlocks-3",
+      "id": "weekly-career-xp-90000",
       "cadence": "weekly",
-      "title": "Unlock three items",
-      "detail": "Add three items to your collection this week.",
+      "title": "Earn 90,000 career XP",
+      "detail": "Earn career XP before the weekly reset and sync your stats.",
       "reward": 150,
-      "metric": "unlocks",
-      "goal": 3
+      "metric": "careerXp",
+      "goal": 90000
     },
     {
-      "id": "weekly-unlocks-15",
+      "id": "weekly-assault-xp-185000",
       "cadence": "weekly",
-      "title": "Unlock fifteen items",
-      "detail": "Make this a landmark week for your collection.",
+      "title": "Earn 185,000 Assault XP",
+      "detail": "Earn Assault XP before the weekly reset and sync your stats.",
       "reward": 600,
-      "metric": "unlocks",
-      "goal": 15
+      "metric": "assaultXp",
+      "goal": 185000
     },
     {
       "id": "weekly-assault-1",
@@ -586,22 +586,22 @@
       "goal": 125000
     },
     {
-      "id": "weekly-unlocks-5",
+      "id": "weekly-career-xp-120000",
       "cadence": "weekly",
-      "title": "Add five unlocks",
-      "detail": "Add five new pieces to your collection this week.",
+      "title": "Earn 120,000 career XP",
+      "detail": "Earn career XP before the weekly reset and sync your stats.",
       "reward": 250,
-      "metric": "unlocks",
-      "goal": 5
+      "metric": "careerXp",
+      "goal": 120000
     },
     {
-      "id": "weekly-unlocks-10",
+      "id": "weekly-career-xp-190000",
       "cadence": "weekly",
-      "title": "Add ten unlocks",
-      "detail": "Find ten new unlocks before the weekly reset.",
+      "title": "Earn 190,000 career XP",
+      "detail": "Earn career XP before the weekly reset and sync your stats.",
       "reward": 450,
-      "metric": "unlocks",
-      "goal": 10
+      "metric": "careerXp",
+      "goal": 190000
     },
     {
       "id": "weekly-medic-5",
