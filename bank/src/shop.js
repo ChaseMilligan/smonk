@@ -37,11 +37,17 @@ export const shopItems = [
 
 export async function rewardUpdate(db, steamId, syncedAt) {
   if (!syncedAt || !Number.isFinite(Date.parse(syncedAt))) return 0;
+  const syncDay = new Date(syncedAt).toISOString().slice(0, 10);
   const result = await db.prepare(
     `INSERT INTO claims (steam_id, challenge_id, period_key, amount, claimed_at)
-     VALUES (?, 'stats-update', ?, 50, ?)
+     SELECT ?, 'stats-update', ?, 50, ?
+     WHERE NOT EXISTS (
+       SELECT 1 FROM claims
+       WHERE steam_id = ? AND challenge_id = 'stats-update'
+         AND substr(period_key, 6, 10) = ?
+     )
      ON CONFLICT (steam_id, challenge_id, period_key) DO NOTHING`
-  ).bind(steamId, 'sync:' + new Date(syncedAt).toISOString(), new Date().toISOString()).run();
+  ).bind(steamId, 'sync:' + syncDay, new Date().toISOString(), steamId, syncDay).run();
   return result.meta.changes ? 50 : 0;
 }
 

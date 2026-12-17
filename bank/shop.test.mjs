@@ -20,14 +20,20 @@ assert.equal(await rewardUpdate(db, 'a', null), 0);
 assert.equal(await rewardUpdate(db, 'a', 'bad'), 0);
 assert.equal(await rewardUpdate(db, 'a', '2026-12-16T00:00:00Z'), 50);
 assert.equal(await rewardUpdate(db, 'a', '2026-12-16T00:00:00.000Z'), 0);
+assert.equal(await rewardUpdate(db, 'a', '2026-12-16T00:01:00Z'), 0);
 assert.equal(await rewardUpdate(db, 'b', '2026-12-16T00:00:00Z'), 50);
+sqlite.prepare(
+  "INSERT INTO claims (steam_id, challenge_id, period_key, amount, claimed_at) VALUES ('c', 'stats-update', 'sync:2026-12-16T03:00:00.000Z', 50, '2026-12-16T03:00:00.000Z')"
+).run();
+assert.equal(await rewardUpdate(db, 'c', '2026-12-16T04:00:00Z'), 0);
 assert.ok(await use('buy', 'toxic'));
 assert.ok(await use('equip', 'ice'));
 assert.ok(await use('buy', 'unknown'));
 assert.equal(balance(), 50);
-for (let i = 1; i <= 6; i++) {
-  assert.equal(await rewardUpdate(db, 'a', '2026-12-16T00:0' + i + ':00Z'), 50);
+for (let day = 17; day <= 22; day++) {
+  assert.equal(await rewardUpdate(db, 'a', '2026-12-' + day + 'T00:01:00Z'), 50);
 }
+assert.equal(balance(), 350);
 assert.equal(await use('buy', 'lime'), null);
 assert.ok(await use('buy', 'lime'));
 assert.equal(balance(), 250);
@@ -47,8 +53,10 @@ assert.equal(new Set(shopItems.map(item => item.id)).size, shopItems.length);
 assert.deepEqual(colours.map(item => item.name),
   shopItems.filter(item => item.tier === 'Solid').map(item => item.name));
 for (const item of colours) assert.equal(item.price, 100);
-await rewardUpdate(db, 'a', '2026-12-17T01:00:00Z');
-await rewardUpdate(db, 'a', '2026-12-17T02:00:00Z');
+assert.equal(await rewardUpdate(db, 'a', '2026-12-17T01:00:00Z'), 0);
+assert.equal(await rewardUpdate(db, 'a', '2026-12-23T01:00:00Z'), 50);
+assert.equal(await rewardUpdate(db, 'a', '2026-12-23T02:00:00Z'), 0);
+assert.equal(await rewardUpdate(db, 'a', '2026-12-24T01:00:00Z'), 50);
 assert.equal(await use('buy', 'name-red'), null);
 assert.equal(await use('equip', 'name-red'), null);
 assert.deepEqual(equipped(), ['name-red', 'toxic']);
