@@ -4,6 +4,7 @@ import { AWARD_CRON, payWeeklyLeaders } from './weekly-awards.js';
 import { inventory, rewardUpdate, updateBonusAvailable, shopAction, shopItems } from './shop.js';
 import { challengeForPeriod, periodKeys } from './period.js';
 import { knownMetric, measureChallenge, scaleCareerXpGoal, snapshotStats } from './stats.js';
+import { fetchWeeklyCash, fetchWeeklyXp } from './weekly-live.js';
 
 const TRACKER_TOKEN = 'https://wardogstracker.gg/api/v1/connect/token';
 const PAGES = 'https://smonk.valhallamc.ca';
@@ -435,6 +436,15 @@ export default {
       }
       if (request.method === 'POST' && url.pathname === '/session') return await postSession(request, env, origin);
       if (request.method === 'GET' && url.pathname === '/balances') return await getBalances(env, origin);
+      if (request.method === 'GET' && url.pathname === '/weekly') {
+        const { players } = await loadCatalog(env);
+        const [xp, cash] = await Promise.allSettled([fetchWeeklyXp(), fetchWeeklyCash(players || [])]);
+        return json({
+          weeklyLeaders: xp.status === 'fulfilled' ? xp.value.weeklyLeaders : null,
+          weekXp: xp.status === 'fulfilled' ? xp.value.weekXp : null,
+          weeklyCash: cash.status === 'fulfilled' ? cash.value : null,
+        }, 200, origin);
+      }
       if (request.method === 'GET' && url.pathname === '/intelligence') {
         return json(await intelligence(env.DB, (await loadCatalog(env)).roster), 200, origin);
       }

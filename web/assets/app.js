@@ -23,6 +23,7 @@ const page = document.body.dataset.page || 'home';
 const memberId = new URLSearchParams(window.location.search).get('steam') || '';
 let snapshot = null;
 let clanData = null;
+let liveWeekly = null;
 let lastFetchedAt = null;
 let loading = false;
 let carouselScroll = 0;
@@ -883,7 +884,7 @@ function renderClan(clan) {
     ['Average level', String(clan.averageLevel)],
     ['Highest level', formatNumber(clan.highestLevel)],
     ['Career XP', formatNumber(clan.careerXp)],
-    ['This week', '+' + clan.weekXp],
+    ['This week', '+' + (liveWeekly?.weekXp ?? clan.weekXp)],
     ['To level ' + clan.nextLevel, clan.xpToNext + ' XP'],
   ].map(([label, value, extra = '']) => {
     return '<div class="clan-stat"' + (label === 'Rank' ? ' id="clan-rank" aria-live="polite"' : '') + '><span>' + esc(label) + '</span><strong>' + esc(value) + '</strong>' + extra + '</div>';
@@ -963,6 +964,11 @@ function weeklyLeaderRow(entry, label = 'Weekly XP', value = entry.weekXp) {
 
 function renderCashLeaders(players) {
   const start = challengePeriodIndexes().weeklyReset - 7 * 86400000;
+  const liveCash = new Map((liveWeekly?.weeklyCash || []).map((entry) => [entry.steamId, entry]));
+  players = players.map((player) => {
+    const entry = liveCash.get(player.steamId);
+    return entry && !entry.error ? { ...player, weeklyCash: entry.weeklyCash } : player;
+  });
   const eligible = players.filter((player) => player.weeklyCash?.start === start
     && Number.isFinite(player.stats?.cash) && player.name && player.name !== player.steamId);
   const leaders = eligible.filter((player) => player.weeklyCash.earned > 0)
@@ -981,7 +987,7 @@ function renderCashLeaders(players) {
 }
 
 function renderStandings(clan) {
-  const weeklyRows = (clan.weeklyLeaders || []).map((entry) => weeklyLeaderRow(entry)).join('');
+  const weeklyRows = (liveWeekly?.weeklyLeaders ?? clan.weeklyLeaders ?? []).map((entry) => weeklyLeaderRow(entry)).join('');
   const around = clan.place
     ? '<section class="standings around-us"><p class="clan-kicker">Around us</p>'
       + '<p class="standings-note"></p><ol></ol></section>'
@@ -1011,6 +1017,23 @@ async function loadClan() {
     renderBank();
   } catch {
     if (root) root.hidden = true;
+  }
+}
+
+async function loadWeekly() {
+  if (page !== 'home' || !bankState.api) return;
+  try {
+    const response = await fetch(bankEndpoint('/weekly'), { cache: 'no-store' });
+    if (!response.ok) return;
+    const data = await response.json();
+    liveWeekly = {
+      weeklyLeaders: data.weeklyLeaders ?? liveWeekly?.weeklyLeaders ?? null,
+      weekXp: data.weekXp ?? liveWeekly?.weekXp ?? null,
+      weeklyCash: data.weeklyCash ?? liveWeekly?.weeklyCash ?? null,
+    };
+    if (clanData) renderClan(clanData);
+  } catch {
+    return;
   }
 }
 
@@ -1564,6 +1587,7 @@ async function loadBank() {
         && metrics.has(item.metric) && Number.isInteger(item.goal) && item.goal > 0;
     }) : [];
     if (bankState.api) {
+      loadWeekly();
       loadIntel();
       const balancesResponse = await fetch(bankEndpoint('/balances'), { cache: 'no-store' });
       if (balancesResponse.ok) {
@@ -1629,6 +1653,8 @@ showUpdateBonus();
 loadClan();
 loadBank();
 loadSnapshot();
+setInterval(loadClan, POLL_MS);
+setInterval(loadWeekly, POLL_MS);
 setInterval(loadSnapshot, POLL_MS);
 setInterval(loadIntel, POLL_MS);
 

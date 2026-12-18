@@ -1,4 +1,5 @@
 import { periodKeys } from './period.js';
+import { fetchWeeklyCash, fetchWeeklyXp } from './weekly-live.js';
 
 // Monday 17:59 in Regina is Monday 23:59 UTC year-round.
 export const AWARD_CRON = '59 23 * * MON';
@@ -56,18 +57,19 @@ export async function payWeeklyLeaders(env, time, pages) {
   const roster = await readBoard(env.ROSTER_URL || pages + '/players.json');
   const players = roster.players.filter(p => /^7656119\d{10}$/.test(p?.steamId));
   const xp = async () => {
-    const clan = await readBoard(env.CLAN_URL || pages + '/clan.json');
-    const fetched = Date.parse(clan.fetchedAt);
-    if (!(fetched >= start && fetched < start + 7 * 86400000)) throw new Error('Wrong week for clan XP.');
+    const { weeklyLeaders: leaders } = await fetchWeeklyXp();
     const podium = PRIZES.map((_, index) => {
-      const entry = clan.weeklyLeaders?.find(row => row.rank === index + 1);
+      const entry = leaders.find(row => row.rank === index + 1);
       if (!entry || !/[1-9]/.test(entry.weekXp)) return null;
       return players.some(player => player.steamId === entry.steamId) ? entry.steamId : null;
     });
     return creditBoard(env.DB, podium, 'leader-clan-xp', week, time);
   };
   const cash = async () => {
-    const podium = await cashPodium(players, start);
+    const cashResults = await fetchWeeklyCash(players, time);
+    if (cashResults.some(result => result.error)) throw new Error('Could not refresh weekly cash standings.');
+    const cashByPlayer = new Map(cashResults.map(result => [result.steamId, result.weeklyCash]));
+    const podium = await cashPodium(players.map(player => ({ ...player, weeklyCash: cashByPlayer.get(player.steamId) })), start);
     return creditBoard(env.DB, podium, 'leader-cash', week, time);
   };
   // Allow the other board to finish even when one feed fails.

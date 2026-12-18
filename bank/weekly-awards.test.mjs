@@ -15,11 +15,23 @@ const [a, b, c] = ['76561198045937278', '76561198058722648', '76561198044966918'
 const players = [a,b,c].map(steamId => ({ steamId, weeklyCash: { start, earned: 25 } }));
 const winner = { steamId: b, rank: 1, weekXp: '+220K' };
 const clan = { fetchedAt: new Date(time - 60000).toISOString(), weeklyLeaders: [winner] };
+let failProfile = false;
 const original = globalThis.fetch;
 globalThis.fetch = async url => {
   if (url.endsWith('players.json')) return Response.json({ players });
-  if (url.endsWith('clan.json')) return Response.json(clan);
+  if (url.includes('/clan/')) {
+    return new Response('Top this week' + clan.weeklyLeaders.map(entry =>
+      '<div class="flex items-center justify-between"><a href="/profile/' + entry.steamId + '">Player</a> ' + entry.weekXp + '</div>'
+    ).join(''));
+  }
   const id = url.split('/').pop();
+  if (url.includes('/profile/')) {
+    if (failProfile) return new Response('', { status: 503 });
+    const cash = players.find(player => player.steamId === id)?.weeklyCash;
+    return new Response(JSON.stringify({ syncs: cash ? [
+      { t: cash.start - 1, cash: 0 }, { t: cash.start, cash: cash.earned },
+    ] : [] }));
+  }
   return Response.json({ player: { name: id === b ? 'Alice' : 'Bob', stats: { cash: id === c ? null : 0 } } });
 };
 const run = () => payWeeklyLeaders({ DB }, time, 'https://example.org');
@@ -61,6 +73,11 @@ try {
   players[3].weeklyCash.earned = 0;
   assert.deepEqual(await run(), [2, 2]);
   assert.deepEqual(totals(), [[c, 100], [a, 500], [b, 800]]);
+  sql.exec('DELETE FROM claims');
+  failProfile = true;
+  await assert.rejects(run(), /Could not refresh weekly cash standings/);
+  const awardedBoards = sql.prepare('SELECT DISTINCT challenge_id FROM claims').all().map(row => row.challenge_id);
+  assert.deepEqual(awardedBoards, ['leader-clan-xp']);
 } finally {
   globalThis.fetch = original;
   sql.close();
