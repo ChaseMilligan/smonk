@@ -1,0 +1,15 @@
+.download { display:block; }
+.intro, .guide { display:grid; align-items:center; grid-template-columns:minmax(0, 4fr) minmax(0, 5fr); gap:clamp(22px,5vw,68px); padding:40px 0; }
+.intro h1 { font-size:clamp(36px,5vw,68px); line-height:1.05; letter-spacing:-.04em; margin:10px 0 18px; }
+.intro img { width:100%; height:auto; border:1px solid var(--line); box-shadow:var(--shadow); }
+.download p:not(.mark) { color:var(--text); line-height:1.6; }
+.download .get { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:15px 18px; margin-top:24px; font-weight:700; color:var(--brand-ink); background:var(--brand); text-decoration:none; }
+.get span { font:600 13px monospace; }
+.download .alt { color:var(--brand); background:var(--raise); border:1px solid var(--brand); margin-top:10px; }
+.download .get:hover { background:#c6ff80; color:var(--brand-ink); }
+.download p.note { color:var(--muted); font-size:14px; }
+.guide { align-items:start; grid-template-columns:repeat(2,minmax(0,1fr)); border-top:1px solid var(--line); }
+.guide h2 { color:var(--brand); margin:0; font-size:22px; }
+@media(max-width:780px) {
+  .intro, .guide { grid-template-columns:minmax(0,1fr); padding:22px 0; }
+}
