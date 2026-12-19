@@ -1,0 +1,41 @@
+name: Publish tracker release
+
+on:
+  push:
+    tags: ['tracker-v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Check out tagged tracker source
+        uses: actions/checkout@v4
+        with:
+          repository: ChaseMilligan/smonk-tracker
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12.10'
+      - name: Build Windows packages
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.Substring('tracker-v'.Length)
+          $sourceVersion = python -c "from updates import VERSION; print(VERSION)"
+          if ($LASTEXITCODE -ne 0 -or $sourceVersion -ne $version) { throw 'Source and release versions do not match' }
+          Invoke-WebRequest https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip -OutFile runtime.zip
+          Expand-Archive runtime.zip -DestinationPath runtime
+          python -m pip install --only-binary=:all: -r requirements.txt --target runtime/Lib/site-packages
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed' }
+          & ./runtime/python.exe packaging/build.py
+          if ($LASTEXITCODE -ne 0) { throw 'Package build failed' }
+      - name: Publish release assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = '${{ github.ref_name }}'.Substring('tracker-v'.Length)
+          gh release create '${{ github.ref_name }}' "dist/SMONK-Setup-$version-x64.exe" "dist/SMONK-Portable-$version-x64.zip" dist/SHA256SUMS.txt --repo '${{ github.repository }}' --verify-tag --title "SMONK Tracker $version for Windows" --notes "Improves revive reward recognition and prevents duplicate downs during long downed periods. Received-revive recognition uses Windows English OCR. Tested on gameplay recordings; live verification is still recommended. The installer is unsigned."
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
