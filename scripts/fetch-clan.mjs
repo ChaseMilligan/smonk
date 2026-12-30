@@ -1,3 +1,5 @@
+import { parseWeeklyStats } from './weekly-stats.mjs';
+
 const CLAN_URL = 'https://wardogstracker.gg/clan/cmxk6s4dyeswkqwnhel1yvzns';
 const BOARD_URL = 'https://wardogstracker.gg/leaderboards/clans';
 const CLAN_SLUG = 'cmxk6s4dyeswkqwnhel1yvzns';
@@ -75,19 +77,14 @@ function parseClan(html) {
     /(\d+) members · #(\d+) of (\d+) clans · ([^·]+?) · ([^·]+?) · since (\d{4}-\d{2}-\d{2})/,
     'summary'
   );
-  const level = read(text, /Clan level (\d+) ([\d.]+[KMB]) XP to (?:level )?(\d+)/, 'level');
+  const level = read(text, /Clan level (\d+) ([\d,.]+[KMB]?) XP to (?:level )?(\d+)/, 'level');
   // Read the level meter before flattening the page. XP remaining is rounded.
   const progress = html.match(/Clan level<\/span>\s*<span\b[^>]*>\s*<i\b[^>]*?\bwidth:\s*(\d+(?:\.\d+)?)%/i);
-  const week = read(text, /Clan XP this week \+?([\d.]+[KMB]) (\d+) contributing/, 'weekly XP');
+  const weekly = parseWeeklyStats(text);
   const stats = read(
     text,
     /Average level ([\d.]+) Highest level (\d+) Total career XP ([\d,]+)/,
     'averages'
-  );
-  const challenge = read(
-    text,
-    /Weekly challenge Resets Monday (.+?) (\d+) \/ (\d+) \+? ?([\d.]+[KMB]) clan XP/,
-    'challenge'
   );
   const about = read(
     text,
@@ -109,15 +106,10 @@ function parseClan(html) {
     levelProgress: progress ? Number(progress[1]) : null,
     xpToNext: level[2],
     nextLevel: Number(level[3]),
-    weekXp: week[1],
-    contributing: Number(week[2]),
+    ...weekly,
     averageLevel: Number(stats[1]),
     highestLevel: Number(stats[2]),
     careerXp: Number(stats[3].replace(/,/g, '')),
-    challenge: challenge[1].trim(),
-    challengeDone: Number(challenge[2]),
-    challengeGoal: Number(challenge[3]),
-    challengeReward: challenge[4],
     recruiting: about[1],
     recruitingNote: about[2].trim(),
     about: about[3].trim(),

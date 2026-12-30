@@ -903,7 +903,7 @@ function renderClan(clan) {
     + '<h2>' + esc(challengeTitle) + '</h2>'
     + '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + esc(String(safeGoal)) + '" aria-valuenow="' + esc(String(safeDone)) + '" aria-label="' + esc(challengeTitle) + '">'
     + '<span style="width:' + pct + '%"></span></div>'
-    + '<p class="challenge-meta"><strong>' + esc(String(safeDone)) + ' / ' + esc(String(safeGoal)) + '</strong>'
+    + '<p class="challenge-meta"><strong>' + formatNumber(safeDone) + ' / ' + formatNumber(safeGoal) + '</strong>'
     + '<span>' + pct + '% · +' + esc(clan.challengeReward || '') + ' clan XP</span></p>'
     + '</section>'
     + '<div class="overview-head"><h2>Clan stats</h2><p class="clan-meta">' + esc(clan.region || '') + (clan.language ? ' · ' + esc(clan.language) : '')
